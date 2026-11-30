@@ -6,11 +6,15 @@ import SubNav from '../components/SubNav.astro';
 import SecHead from '../components/SecHead.astro';
 import Steps from '../components/Steps.astro';
 import Faq from '../components/Faq.astro';
+import DocRow from '../components/DocRow.astro';
+import doctorsFile from '../data/doctors.json';
 import Cta from '../components/Cta.astro';
 import data from '../data/checkups.json';
 import reviewsFile from '../data/reviews.json';
 import { img } from '../lib/site.js';
 const { programs, directions } = data;
+// координатор check-up центра — назван клиникой
+const coord = doctorsFile.items.find((d) => d.id === 'aznabakieva-malika-malikovna');
 const hot = (programs.find((p) => p.hot) || programs[0])?.id;
 const count = (p) => p.groups.reduce((n, g) => n + g.items.filter((i) => i.in).length, 0);
 const groupsOf = (p) => p.groups.map((g) => ({ title: g.title, items: g.items.filter((i) => i.in).map((i) => i.n) })).filter((g) => g.items.length);
@@ -61,6 +65,7 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
   <section id="how" style="padding:96px 0 0"><div class="shell">
     <div class="rv"><SecHead eyebrow="Как проходит" title="Большинство программ — за 2–3 дня" /></div>
     <div class="rv d2" style="margin-top:40px"><Steps items={steps} /></div>
+    {coord && <div class="cucoord rv d3"><p class="kicker">Координатор check-up центра</p><DocRow d={coord} tags={[]} /></div>}
   </div></section>
 
 

@@ -7,7 +7,10 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Accordion from '../components/Accordion.astro';
 import data from '../data/checkups.json';
+import doctorsFile from '../data/doctors.json';
 import { SITE } from '../lib/site.js';
+// координатор check-up центра — назван клиникой
+const coord = doctorsFile.items.find((d) => d.id === 'aznabakieva-malika-malikovna');
 const { programs } = data;
 const hot = (programs.find((p) => p.hot) || programs[0])?.id;
 const goals = [['Профилактика, жалоб нет', 'ЖКТ: боли, вздутие, изжога', 'Печень: анализы, гепатит'], ['Сердце и сосуды', 'Гормоны и щитовидная железа', 'Вес и обмен веществ'], ['Наследственность: онкология', 'Перед операцией или беременностью']];
@@ -90,7 +93,7 @@ const g5 = C('channel', 'Как с вами связаться', '', ['WhatsApp'
         <div class="r"><span class="ci"><span class="msr">schedule</span></span><span class="i"><b>Связь</b><small>координатор пишет в WhatsApp или звонит в рабочее время</small></span></div>
         <div class="r"><span class="ci"><span class="msr">checklist</span></span><span class="i"><b>Уточняем</b><small>жалобы, цели, программу и день</small></span></div>
       </div>
-      <div class="cq-coord rv d3"><p class="kicker">Личный координатор</p><b class="t">На каждом этапе обследования</b><p>Выясняет жалобы и цели, контролирует тайминг, собирает результаты и финальный пакет рекомендаций.</p><a class="btn btn-ghost" href={SITE.phoneHref}>{SITE.phone}</a></div>
+      <div class="cq-coord rv d3"><p class="kicker">Личный координатор</p><b class="t">На каждом этапе обследования</b>{coord && <a class="cq-cname" href={`/doctor/${coord.id}`}><b>{coord.n}</b><small>Координатор check-up центра, врач-гастроэнтеролог, гепатолог</small></a>}<p>Выясняет жалобы и цели, контролирует тайминг, собирает результаты и финальный пакет рекомендаций.</p><a class="btn btn-ghost" href={SITE.phoneHref}>{SITE.phone}</a></div>
     </aside>
   </div></div></section>
 

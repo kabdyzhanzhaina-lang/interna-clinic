@@ -419,7 +419,7 @@
       ],
       "img": "fibroscan"
     },
-    "doc": "nersesov",
+    "doc": "begedaeva-madina-muratovna",
     "faq": [
       [
         "Болезненно ли исследование FibroScan?",
@@ -520,7 +520,11 @@
           ]
         }
       ]
-    }
+    },
+    "docs": [
+      "ashimova-nazugum-adilzhanovna"
+    ],
+    "docsOnly": true
   },
   "ultrasound": {
     "icon": "radiology",

@@ -1661,3 +1661,8 @@ body:has(#cuPick) :is(#how,#dirs,#reviews,#faq){padding-top:64px!important}
 /* Показания списком-аккордеоном (фиброскан): слева заголовок, справа раскрывающиеся группы */
 .reclead{width:440px;flex:none}
 @media(max-width:1000px){.reclead{width:100%}}
+
+/* Координатор check-up центра: строка врача под шагами и имя в карточке «Личный координатор» на заявке */
+.cucoord{margin-top:48px;max-width:560px}.cucoord .kicker{margin:0 0 8px}
+.cq-cname{display:flex;flex-direction:column;gap:2px;color:#fff;text-decoration:none;padding:12px 0;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);width:100%}
+.cq-cname b{font-size:16px;font-weight:600}.cq-cname small{font-size:13px;color:rgba(255,255,255,.7)}.cq-cname:hover b{text-decoration:underline}

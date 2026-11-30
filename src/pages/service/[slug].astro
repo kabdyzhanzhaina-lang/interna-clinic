@@ -23,7 +23,8 @@ const lead = doctors.find((x) => x.id === s.doc);
 const catFor = { colonoscopy: 'endoscopy', fgds: 'endoscopy', fibroscan: 'gastro', ultrasound: 'other', gastro: 'gastro', endo: 'endo' }[slug];
 // docs — врачи, которых клиника назвала для услуги дополнительно к профильным (например, гастроэнтеролог-эндоскопист на видеоколоноскопии)
 const extra = (s.docs || []).map((id) => doctors.find((x) => x.id === id)).filter(Boolean);
-const rel = [lead, ...extra, ...doctors.filter((x) => x.id !== s.doc && !extra.includes(x) && (catFor === 'other' ? /ультразвук/i.test(x.r) : x.cat === catFor))].filter(Boolean).slice(0, 6);
+// docsOnly — клиника назвала всех, кто проводит услугу (фиброскан): остальные врачи направления не добавляются
+const rel = s.docsOnly ? [lead, ...extra].filter(Boolean) : [lead, ...extra, ...doctors.filter((x) => x.id !== s.doc && !extra.includes(x) && (catFor === 'other' ? /ультразвук/i.test(x.r) : x.cat === catFor))].filter(Boolean).slice(0, 6);
 const half = Math.ceil(rel.length / 2);
 const steps = s.steps.length > 4 ? [s.steps[0], s.steps[2], s.steps[3], s.steps[4]] : s.steps;
 const t = s.t.toLowerCase();
