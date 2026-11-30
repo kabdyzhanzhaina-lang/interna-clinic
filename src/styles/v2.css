@@ -1657,3 +1657,7 @@ body:has(#cuPick) :is(#how,#dirs,#reviews,#faq){padding-top:64px!important}
 /* Цены услуги + карточка акции под ними */
 .pcol{display:flex;flex-direction:column;gap:24px}.pcol.w560{width:560px;flex:none}
 @media(max-width:1000px){.pcol.w560{width:100%}}
+
+/* Показания списком-аккордеоном (фиброскан): слева заголовок, справа раскрывающиеся группы */
+.reclead{width:440px;flex:none}
+@media(max-width:1000px){.reclead{width:100%}}
