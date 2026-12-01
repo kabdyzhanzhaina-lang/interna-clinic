@@ -1679,3 +1679,6 @@ body:has(#cuPick) :is(#how,#dirs,#reviews,#faq){padding-top:64px!important}
 .cq-cname{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;padding:12px 0;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);width:100%}
 .cq-cname .ph{width:64px;height:80px;flex:none;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.12)}.cq-cname .ph img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}.cq-cname .i{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cq-cname b{font-size:16px;font-weight:600}.cq-cname small{font-size:13px;color:rgba(255,255,255,.7)}.cq-cname:hover b{text-decoration:underline}
+
+/* «KIDS» в меню — разноцветные буквы, как на старом сайте (просьба клиники) */
+.kidsw{font-weight:700;letter-spacing:.5px}.kidsw span:nth-child(1){color:#9814D6}.kidsw span:nth-child(2){color:#EC991C}.kidsw span:nth-child(3){color:#42C514}.kidsw span:nth-child(4){color:#0A66AE}

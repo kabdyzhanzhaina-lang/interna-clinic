@@ -78,7 +78,7 @@ const org = {
                 </div>
               </div>
             </div>
-            {NAV.slice(1).map(([href, label]) => <a href={href} class={active === href.slice(1) ? 'on' : ''}>{label}</a>)}
+            {NAV.slice(1).map(([href, label]) => <a href={href} class={active === href.slice(1) ? 'on' : ''}>{href === '/kids' ? <Fragment>Interna <span class="kidsw"><span>K</span><span>I</span><span>D</span><span>S</span></span></Fragment> : label}</a>)}
           </nav>
           <div class="hdr-cta">
             {isKk ? <a class="lang" href={ruPath} hreflang="ru" data-lang-switch>RU</a> : <a class="lang" href={`/kk${ruPath === '/' ? '/' : ruPath}`} hreflang="kk" data-lang-switch>KZ</a>}
@@ -116,7 +116,7 @@ const org = {
         <a href="/doctors">Врачи<span class="msr" aria-hidden="true">chevron_right</span></a>
         <a href="/prices">Цены<span class="msr" aria-hidden="true">chevron_right</span></a>
         <a href="/checkup">Check-up<span class="msr" aria-hidden="true">chevron_right</span></a>
-        <a href="/kids">Interna KIDS<span class="msr" aria-hidden="true">chevron_right</span></a>
+        <a href="/kids">Interna <span class="kidsw"><span>K</span><span>I</span><span>D</span><span>S</span></span><span class="msr" aria-hidden="true">chevron_right</span></a>
         <a href="/contacts">Контакты<span class="msr" aria-hidden="true">chevron_right</span></a>
       </nav>
       <div class="mn-sec">
