@@ -6,7 +6,6 @@ import SubNav from '../../components/SubNav.astro';
 import Facts from '../../components/Facts.astro';
 import SecHead from '../../components/SecHead.astro';
 import Steps from '../../components/Steps.astro';
-import DocRow from '../../components/DocRow.astro';
 import Faq from '../../components/Faq.astro';
 import Cta from '../../components/Cta.astro';
 import prices from '../../data/prices.json';
@@ -16,7 +15,8 @@ const PK = 'Услуги стационара без учёта медикаме
 const stay = prices[PK].filter((r) => /^Пребывание в стационаре/.test(r[0]));
 const treat = stay.filter((r) => !/check-up/.test(r[0]));
 const diag = stay.filter((r) => /check-up/.test(r[0]));
-const nersesov = doctorsFile.items.find((d) => d.id === 'nersesov');
+// диагностический стационар курирует координатор check-up центра (просьба клиники)
+const malika = doctorsFile.items.find((d) => d.id === 'aznabakieva-malika-malikovna');
 // Сравнение форматов — только формулировки клиники: документ «Лечебный стационар», страница и прайс check-up
 const compare = [
   ['bed', 'Лечебный стационар', 'Лечение по индивидуальному плану', [
@@ -75,12 +75,11 @@ const faq = [
   </div></section>
 
   <section id="team" style="padding:80px 0 0"><div class="shell"><div class="lay ov top">
-    <div class="main rv"><p class="kicker">Кто наблюдает пациента</p><h2 class="h ov-h">Заведующая и лечащий врач</h2>
-      <p class="ov-p">Работу стационара курирует заведующая Нургуль Алдабергеновна Алдабергенова, врач-гастроэнтеролог и гепатолог. За каждым пациентом закрепляют лечащего гастроэнтеролога. Врач следит за изменениями в состоянии пациента, оценивает результаты обследований и при необходимости корректирует лечение.</p></div>
-    <div class="rv d2">
+    <div class="main rv"><p class="kicker">Лечебный стационар</p><h2 class="h ov-h">Заведующая и лечащий врач</h2>
+      <p class="ov-p">Работу лечебного стационара курирует заведующая Нургуль Алдабергеновна Алдабергенова, врач-гастроэнтеролог и гепатолог. За каждым пациентом закрепляют лечащего гастроэнтеролога. Врач следит за изменениями в состоянии пациента, оценивает результаты обследований и при необходимости корректирует лечение.</p></div>
+    <div class="rv d2" style="width:460px;flex:none">
       {/* фото заведующей — с фотосессии клиники (Google Диск, папка «Нургуль Алдабергеновна») */}
       <div class="docrow zav"><span class="ph"><img src={img('doctors/aldabergenova-nurgul')} alt="Алдабергенова Нургуль Алдабергеновна" loading="lazy" /></span><span class="i"><b>Алдабергенова Нургуль Алдабергеновна</b><small>Врач-гастроэнтеролог, гепатолог</small><span class="tags"><span class="unit">Заведующая стационаром</span></span></span></div>
-      {nersesov && <DocRow d={nersesov} role="Врачебные обходы в стационаре" />}
     </div>
   </div></div></section>
 
@@ -88,6 +87,15 @@ const faq = [
     <SecHead eyebrow="Как проходит" title="Как проходит пребывание в стационаре" />
     <Steps items={steps} />
   </div></section>
+
+  {/* такой же блок для диагностического стационара — текст клиники; стоит после «Как проходит» (просьба клиники) */}
+  <section id="coord" style="padding:80px 0 0"><div class="shell"><div class="lay ov top">
+    <div class="main rv"><p class="kicker">Диагностический стационар</p><h2 class="h ov-h">Координатор check-up центра</h2>
+      <p class="ov-p">Работу диагностического стационара курирует Малика Маликовна Азнабакиева, координатор Check-up центра, врач-гастроэнтеролог и гепатолог. Она координирует прохождение обследований и консультаций в рамках программы Check-up. По итогам обследования врач объясняет пациенту результаты и даёт рекомендации по дальнейшим действиям.</p></div>
+    <div class="rv d2" style="width:460px;flex:none">
+      {malika && <a class="docrow zav" href={`/doctor/${malika.id}`}><span class="ph"><img src={img(malika.img)} alt={malika.n} loading="lazy" /></span><span class="i"><b>{malika.n}</b><small>Врач-гастроэнтеролог, гепатолог</small><span class="tags"><span class="unit">Координатор check-up центра</span></span></span></a>}
+    </div>
+  </div></div></section>
 
   <section id="diagnostic" style="padding:80px 0 0"><div class="shell"><div class="lay ov top">
     <div class="main rv"><p class="kicker">Диагностический стационар</p><h2 class="h ov-h">Check-up с пребыванием в палате</h2>

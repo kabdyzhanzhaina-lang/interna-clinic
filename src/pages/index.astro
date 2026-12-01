@@ -24,7 +24,7 @@ const news = (newsFile.items || newsFile).slice(0, 4);
 // карточки «В чём мы сильны» — фото аппаратов клиники (Olympus EVIS X1, FibroScan, GE LOGIQ E10s) на белом, по просьбе клиники
 const best = [
   ['Эндоскопия', 'Видеоколоноскопия и ЭГДС во сне', 'Olympus EVIS X1, заключение — сразу после процедуры.', '/service/colonoscopy', 'card-endo'],
-  ['Гепатология', 'Печень под контролем профессора', 'Фиброскан, УЗИ и анализы — в одной клинике.', '/service/fibroscan', 'card-fibro'],
+  ['Гепатология', 'Хотите узнать, в каком состоянии ваша печень?', 'FibroScan, УЗИ и анализы — в одной клинике.', '/service/fibroscan', 'card-fibro'],
   ['Check-up', 'Полное обследование за 2–3 дня', 'Личный координатор на каждом этапе.', '/checkup', 'card-checkup'],
 ];
 // направления — названия по просьбе клиники: «Гастроэнтерология — гепатология», FibroScan, эндоскопический центр, специалисты других профилей (страница /service/endo — о междисциплинарном подходе)
@@ -45,15 +45,15 @@ const hsvc = [svc('colonoscopy', 'Видеоколоноскопия'), svc('fgd
 const cuProgs = checkupsFile.programs.filter((p) => p.home?.hi?.length).slice(0, 3).map((p) => ({ ...p, eb: p.home.eb, hi: p.home.hi }));
 // Отзывы (макет ReviewsSec): три первых отзыва, цитата обрезается по границе предложения
 const srcOf = (r) => (/2ГИС/i.test(r.src) ? '2ГИС' : /google/i.test(r.src) ? 'Google' : r.src);
-const topicOf = (s) => (/эндоскоп|гастроскоп|колоноскоп|ЭГДС|ФГДС/i.test(s) ? 'Эндоскопия' : /печен|гепат|фиброскан/i.test(s) ? 'Гепатология' : /стационар|палат|лежал/i.test(s) ? 'Стационар' : /(?<![а-яё])(ребён|ребен|дет[иейскя]|сын|доч[ьке])/i.test(s) ? 'Interna KIDS' : 'Приём');
+const topicOf = (s) => (/эндоскоп|гастроскоп|колоноскоп|ЭГДС|ФГДС/i.test(s) ? 'Эндоскопия' : /печен|гепат|фиброскан|fibroscan/i.test(s) ? 'Гепатология' : /стационар|палат|лежал/i.test(s) ? 'Стационар' : /(?<![а-яё])(ребён|ребен|дет[иейскя]|сын|доч[ьке])/i.test(s) ? 'Interna KIDS' : 'Приём');
 const quote = (s, max = 170) => { if (s.length <= max) return s; const cut = s.slice(0, max); const i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! ')); return i > 80 ? cut.slice(0, i + 1) : cut.replace(/\s+\S*$/, '') + '…'; };
 const revs = reviewsFile.items.slice(0, 3);
 // справа от новостей — действующая акция (комбо «ЭГДС + видеоколоноскопия»), вместо школы диабета — просьба клиники
 const promo = activePromos(promosFile.items)[0];
 ---
-<Base title="Медицинский центр в Алматы — Interna Clinic" description="Interna Clinic — институт гастроэнтерологии, гепатологии и метаболизма в Алматы. Эндоскопия во сне, фиброскан, check-up — всё в одном здании. Запись онлайн." active="" theme="home">
+<Base title="Медицинский центр в Алматы — Interna Clinic" description="Interna Clinic — институт гастроэнтерологии, гепатологии и метаболизма в Алматы. Эндоскопия во сне, FibroScan, check-up — всё в одном здании. Запись онлайн." active="" theme="home">
   <section class="hero3" id="hero">
-    <div class="bgc" aria-hidden="true"><div class="bg" style={`background-image:url(${img('hero')});background-position:68% 30%`} data-parallax="-0.12"></div></div>
+    <div class="bgc" aria-hidden="true"><div class="bg" style={`background-image:url(${img('hero')})`} data-parallax="-0.12"></div></div>
     <div class="in">
       <div class="title">
         <p class="kicker rise d1">Interna Clinic · Алматы · с 2022 года</p>

@@ -8,17 +8,17 @@ import Note from '../components/Note.astro';
 import Accordion from '../components/Accordion.astro';
 import Cta from '../components/Cta.astro';
 import prep from '../data/prepare.json';
-const chips = ['Все', 'УЗИ', 'Фиброскан', 'Видеоколоноскопия', 'Гастроскопия', 'Видеокапсула', 'Седация'];
-const kw = (s) => (/^uzi/.test(s.id) ? 'УЗИ' : /fibro/.test(s.id) ? 'Фиброскан' : /kolono/.test(s.id) ? 'Видеоколоноскопия' : /gastro/.test(s.id) ? 'Гастроскопия' : /video/.test(s.id) ? 'Видеокапсула' : /anest/.test(s.id) ? 'Седация' : 'Все');
+const chips = ['Все', 'УЗИ', 'FibroScan', 'Видеоколоноскопия', 'Гастроскопия', 'Видеокапсула', 'Седация'];
+const kw = (s) => (/^uzi/.test(s.id) ? 'УЗИ' : /fibro/.test(s.id) ? 'FibroScan' : /kolono/.test(s.id) ? 'Видеоколоноскопия' : /gastro/.test(s.id) ? 'Гастроскопия' : /video/.test(s.id) ? 'Видеокапсула' : /anest/.test(s.id) ? 'Седация' : 'Все');
 const simple = (s) => s.body.length === 1 && s.body[0][0] === 'ul' ? s.body[0][1] : null;
 const svcOf = (s) => s.title.replace(/\s*\(.*\)/, '');
 const notes = { 'videokapsulnaya-endoskopiya': 'Приём препаратов перед исследованием желательно согласовать с врачом-эндоскопистом.', 'gastroskopiya-egds-fgds': 'После внутривенной анестезии в этот день не рекомендуется водить машину.' }; // тексты памяток старого сайта (p_prepare)
 // одна строка под заголовком свёрнутой памятки — коротко из её же текста; полная инструкция раскрывается по клику
 const gist = { 'uzi-organov-bryushnoy-polosti': 'Натощак, диета за 1–3 дня', 'uzi-mochevydelitelnoy-sistemy': 'Натощак, на полный мочевой пузырь', fibroskan: 'Без еды за 4 часа, вода без газа — можно', 'uzi-serdca': 'Особой подготовки не требуется', 'uzi-kishechnika': 'Натощак, диета накануне', kolonoskopiya: 'Диета за 3 дня, Эзиклен в два этапа', 'videokapsulnaya-endoskopiya': 'Диета за 3 дня, Эзиклен накануне и утром', 'gastroskopiya-egds-fgds': 'Натощак, время уточните при записи', 'anesteziya-i-sedaciya': 'Анализы и ЭКГ заранее, без жидкости за 3 часа' };
-const book = (s) => svcOf(s).replace(/^Фиброскан$/, 'фиброскан').replace(/^Видеоколоноскопия$/, 'видеоколоноскопию').replace(/^Гастроскопия$/, 'гастроскопию').replace(/^Видеокапсульная эндоскопия$/, 'видеокапсулу').replace(/^Анестезия и седация$/, 'приём с седацией');
+const book = (s) => svcOf(s).replace(/^Видеоколоноскопия$/, 'видеоколоноскопию').replace(/^Гастроскопия$/, 'гастроскопию').replace(/^Видеокапсульная эндоскопия$/, 'видеокапсулу').replace(/^Анестезия и седация$/, 'приём с седацией');
 ---
-<Base og="patient" title="Памятки по подготовке к исследованиям — Interna Clinic" description="Как подготовиться к УЗИ, фиброскану, видеоколоноскопии, гастроскопии, видеокапсульной эндоскопии и седации: памятки Interna Clinic и рекомендации профессора Нерсесова." active="patient">
-  <PageHero crumbs={[['Пациенту', '/patient'], ['Подготовка к исследованиям']]} title="Памятки по подготовке" sub="УЗИ, фиброскан, видеоколоноскопия, гастроскопия, видеокапсула и седация — памятки клиники." />
+<Base og="patient" title="Памятки по подготовке к исследованиям — Interna Clinic" description="Как подготовиться к УЗИ, FibroScan, видеоколоноскопии, гастроскопии, видеокапсульной эндоскопии и седации: памятки Interna Clinic и рекомендации профессора Нерсесова А.В." active="patient">
+  <PageHero crumbs={[['Пациенту', '/patient'], ['Подготовка к исследованиям']]} title="Памятки по подготовке" sub="УЗИ, FibroScan, видеоколоноскопия, гастроскопия, видеокапсула и седация — памятки клиники." />
 
   <section style="padding:0 0 40px"><div class="shell"><div class="chips center rise d3" id="prepChips">{chips.map((c, i) => <button type="button" class={`chip${i === 0 ? ' on' : ''}`} data-tag={c}>{c}</button>)}</div></div></section>
 

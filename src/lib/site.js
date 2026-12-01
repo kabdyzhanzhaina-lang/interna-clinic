@@ -18,7 +18,7 @@ export const units = (d) => {
 };
 
 export const NAV = [
-  ['/services', 'Услуги'], ['/doctors', 'Врачи'], ['/checkup', 'Check-up'], ['/prices', 'Цены'],
+  ['/services', 'Услуги'], ['/doctors', 'Врачи'], ['/checkup', 'Check-up'], ['/kids', 'Interna KIDS'], ['/prices', 'Цены'],
   ['/patient', 'Пациенту'], ['/about', 'О клинике'], ['/media', 'Блог'],
 ];
 

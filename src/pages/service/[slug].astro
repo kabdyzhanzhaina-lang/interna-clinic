@@ -23,7 +23,7 @@ const lead = doctors.find((x) => x.id === s.doc);
 const catFor = { colonoscopy: 'endoscopy', fgds: 'endoscopy', fibroscan: 'gastro', ultrasound: 'other', gastro: 'gastro', endo: 'endo' }[slug];
 // docs — врачи, которых клиника назвала для услуги дополнительно к профильным (например, гастроэнтеролог-эндоскопист на видеоколоноскопии)
 const extra = (s.docs || []).map((id) => doctors.find((x) => x.id === id)).filter(Boolean);
-// docsOnly — клиника назвала всех, кто проводит услугу (фиброскан): остальные врачи направления не добавляются
+// docsOnly — клиника назвала всех, кто проводит услугу (FibroScan): остальные врачи направления не добавляются
 const rel = s.docsOnly ? [lead, ...extra].filter(Boolean) : [lead, ...extra, ...doctors.filter((x) => x.id !== s.doc && !extra.includes(x) && (catFor === 'other' ? /ультразвук/i.test(x.r) : x.cat === catFor))].filter(Boolean).slice(0, 6);
 const half = Math.ceil(rel.length / 2);
 const steps = s.steps.length > 4 ? [s.steps[0], s.steps[2], s.steps[3], s.steps[4]] : s.steps;
@@ -56,7 +56,7 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
     <div class="imgcap rv d2"><div class="im"><img src={img(s.equip.img)} alt={s.equip.n} loading="lazy" style={s.equip.pos && `object-position:${s.equip.pos}`} /></div><span class="cap">{s.equip.n}</span></div>
   </div></div></section>
 
-  {/* recommend — «Кому рекомендовано» выпадающим списком (фиброскан, документ клиники) вместо карточек «Когда стоит записаться» */}
+  {/* recommend — «Кому рекомендовано» выпадающим списком (FibroScan, документ клиники) вместо карточек «Когда стоит записаться» */}
   {s.recommend ? <section id="indications" style="padding:80px 0 0"><div class="shell"><div class="lay g60">
     <div class="reclead rv"><p class="kicker">Показания</p><h2 class="h">{s.recommend.h}</h2><p class="ov-p">{s.recommend.lead}</p></div>
     <div class="main rv d2"><Accordion items={s.recommend.items} open={-1} /></div>

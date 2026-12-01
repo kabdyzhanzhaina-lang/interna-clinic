@@ -17,14 +17,14 @@ const total = Object.values(prices).reduce((a, v) => a + v.length, 0);
 const SEC = Object.keys(prices);
 const kidsSec = SEC.filter((k) => /детского|педиатра/.test(k));
 const recSec = SEC.filter((k) => /^Услуги /.test(k) && !/процедурного|стационара/.test(k) && !kidsSec.includes(k));
-const chipMap = [['Приёмы', recSec], ['Эндоскопия', ['Эндоскопические исследования']], ['УЗИ и УЗДГ', ['Ультразвуковое исследование', 'УЗДГ сосудов']], ['Фиброскан', ['Непрямая эластография печени']], ['Рентген', ['Рентген диагностика']], ['Стационар', ['Услуги стационара без учёта медикаментов']], ['Процедурный', ['Услуги процедурного кабинета']], ['KIDS', kidsSec]];
+const chipMap = [['Приёмы', recSec], ['Эндоскопия', ['Эндоскопические исследования']], ['УЗИ и УЗДГ', ['Ультразвуковое исследование', 'УЗДГ сосудов']], ['FibroScan', ['Непрямая эластография печени']], ['Рентген', ['Рентген диагностика']], ['Стационар', ['Услуги стационара без учёта медикаментов']], ['Процедурный', ['Услуги процедурного кабинета']], ['KIDS', kidsSec]];
 const nRows = (ks) => ks.reduce((a, k) => a + (prices[k]?.length || 0), 0);
 const cuProgs = checkupsFile.programs;
 const chips = [['Все', total, '#catalog'], ...chipMap.map(([l, ks]) => [l, nRows(ks), `/prices#${encodeURIComponent(ks[0])}`])];
 chips.splice(2, 0, ['Check-up', cuProgs.length, '/checkup']);
 
 const featured = ['colonoscopy', 'fgds', 'fibroscan', 'ultrasound'].map((k) => [k, services[k]]);
-const featTitle = { colonoscopy: 'Видеоколоноскопия во сне', fgds: 'ЭГДС (гастроскопия)', fibroscan: 'Фиброскан печени', ultrasound: 'УЗИ и ЭхоКГ' };
+const featTitle = { colonoscopy: 'Видеоколоноскопия во сне', fgds: 'ЭГДС (гастроскопия)', fibroscan: 'FibroScan печени', ultrasound: 'УЗИ и ЭхоКГ' };
 
 // группы каталога: основные услуги (с коротким описанием) + перенесённые страницы и позиции прайса (только название и цена)
 // pr — строка прайса, чья цена показана у страницы: эту строку не дублируем ниже позицией прайса.
@@ -80,7 +80,7 @@ const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'услуга' : [2, 3, 
   </div></div></section>
 
   <section style="padding:0 0 96px"><div class="shell">
-    <div class="banner rv"><div class="in"><p class="kicker">Interna KIDS</p><h3>Детское отделение Interna KIDS</h3><p>Педиатр, детские гастроэнтеролог и эндокринолог, эндоскопия и фиброскан детям.</p><div class="btns"><a class="btn btn-dark" href="/kids">Детские направления</a><a class="btn btn-line" href="/kids/shkola-diabeta-dlya-detei-i-roditelei">Школа диабета</a></div></div><div class="img" style={`background-image:url(${img('heart')})`}></div></div>
+    <div class="banner rv"><div class="in"><p class="kicker">Interna KIDS</p><h3>Детское отделение Interna KIDS</h3><p>Педиатр, детские гастроэнтеролог и эндокринолог, эндоскопия и FibroScan детям.</p><div class="btns"><a class="btn btn-dark" href="/kids">Детские направления</a><a class="btn btn-line" href="/kids/shkola-diabeta-dlya-detei-i-roditelei">Школа диабета</a></div></div><div class="img" style={`background-image:url(${img('heart')})`}></div></div>
   </div></section>
 
   <Cta title="Не нашли нужную услугу?" text="Позвоните или напишите — администратор подскажет, есть ли услуга в клинике." />

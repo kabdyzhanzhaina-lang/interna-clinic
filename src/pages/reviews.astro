@@ -7,7 +7,7 @@ import reviewsFile from '../data/reviews.json';
 import { SITE } from '../lib/site.js';
 const items = reviewsFile.items;
 const srcOf = (r) => (/2ГИС/i.test(r.src) ? '2ГИС' : /google/i.test(r.src) ? 'Google' : r.src);
-const tagsOf = (r) => { const t = [srcOf(r)]; const s = r.text; if (/эндоскоп|гастроскоп|колоноскоп|ЭГДС|ФГДС/i.test(s)) t.push('Эндоскопия'); if (/печен|гепат|фиброскан/i.test(s)) t.push('Гепатология'); if (/ребён|ребен|дет|сын|доч|kids/i.test(s)) t.push('Interna KIDS'); if (/стационар|палат|лежал|капельниц/i.test(s)) t.push('Стационар'); return t.join('|'); };
+const tagsOf = (r) => { const t = [srcOf(r)]; const s = r.text; if (/эндоскоп|гастроскоп|колоноскоп|ЭГДС|ФГДС/i.test(s)) t.push('Эндоскопия'); if (/печен|гепат|фиброскан|fibroscan/i.test(s)) t.push('Гепатология'); if (/ребён|ребен|дет|сын|доч|kids/i.test(s)) t.push('Interna KIDS'); if (/стационар|палат|лежал|капельниц/i.test(s)) t.push('Стационар'); return t.join('|'); };
 const ini = (n) => n.trim()[0].toUpperCase();
 const chips = ['Все', '2ГИС', 'Google', 'iDoctor', 'Эндоскопия', 'Гепатология', 'Interna KIDS', 'Стационар'];
 const cols = [[], [], []]; items.forEach((r, i) => cols[i % 3].push({ ...r, i }));

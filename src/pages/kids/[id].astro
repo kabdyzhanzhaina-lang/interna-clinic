@@ -1,5 +1,5 @@
 ---
-// Детское направление (макет 22): подменю, персиковый хиро с ценой и иллюстрацией, факты, описание, «С чем приходят», врач, три шага, другие направления, CTA
+// Детское направление (макет 22): подменю, персиковый хиро с ценой и фото врача направления, факты, описание, «С чем приходят», врач, три шага, другие направления, CTA
 import Base from '../../layouts/Base.astro';
 import SubNav from '../../components/SubNav.astro';
 import Facts from '../../components/Facts.astro';
@@ -14,7 +14,7 @@ const doctors = doctorsFile.items.filter((d) => !d.hidden);
 export function getStaticPaths() { return kids.services.map((s) => ({ params: { id: s.id } })); }
 const s = kids.services.find((x) => x.id === Astro.params.id);
 // врачи по ключевому слову направления
-const KEY = [[/эндокринолог|диабет/i, /эндокринолог/i], [/гастроэнтеролог/i, /гастроэнтеролог/i], [/педиатр/i, /педиатр/i], [/диетолог/i, /диетолог/i], [/ревматолог/i, /ревматолог/i], [/гематолог/i, /гематолог/i], [/гинеколог/i, /гинеколог/i], [/кардиолог/i, /кардиолог/i], [/аллерголог/i, /аллерголог/i], [/нефролог/i, /нефролог/i], [/инфекционист/i, /инфекционист/i], [/эгдс|колоноскоп|капсульн|импеданс/i, /эндоскопист/i], [/фиброскан/i, /ультразвуков/i]];
+const KEY = [[/эндокринолог|диабет/i, /эндокринолог/i], [/гастроэнтеролог/i, /гастроэнтеролог/i], [/педиатр/i, /педиатр/i], [/диетолог/i, /диетолог/i], [/ревматолог/i, /ревматолог/i], [/гематолог/i, /гематолог/i], [/гинеколог/i, /гинеколог/i], [/кардиолог/i, /кардиолог/i], [/аллерголог/i, /аллерголог/i], [/нефролог/i, /нефролог/i], [/инфекционист/i, /инфекционист/i], [/эгдс|колоноскоп|капсульн|импеданс/i, /эндоскопист/i], [/фиброскан|fibroscan/i, /ультразвуков/i]];
 const rule = KEY.find(([k]) => k.test(s.t));
 const rel = doctors.filter((d) => d.kids && rule && rule[1].test(d.kidsRole || d.r));
 // docs — врачи, которых клиника назвала для направления; иначе первый врач по профилю (другого профиля не подставляем)
@@ -38,7 +38,9 @@ const ini = (n) => n.split(' ').slice(0, 2).map((w) => w[0]).join('');
 const nav = [['Interna KIDS', '/kids'], ...others.slice(0, 5).map((o) => [o.t, `/kids/${o.id}`]), [s.t, `/kids/${s.id}`]];
 const bgs = ['mint', 'ice', 'peach', 'ice50'];
 const isSchool = /школ/i.test(s.t);
-const isProc = /ЭГДС|колоноскоп|эндоскоп|импеданс|фиброскан/i.test(s.t);
+// фото в хиро (просьба клиники) — снимок врача направления с фотосессии клиники; без фото — иллюстрация направления
+const photo = docs.find((d) => d.img);
+const isProc = /ЭГДС|колоноскоп|эндоскоп|импеданс|фиброскан|fibroscan/i.test(s.t);
 ---
 <Base og="kids" title={`${s.full} — детская клиника Interna KIDS, Алматы`} description={first.slice(0, 160)} active="kids">
   <SubNav items={nav} active={nav.length - 1} />
@@ -52,7 +54,7 @@ const isProc = /ЭГДС|колоноскоп|эндоскоп|импеданс|
       <div class="btns rise d4"><a class="btn btn-primary" href="#" data-book data-svc={s.t}>Записать ребёнка</a><a class="btn btn-wa" href="#" data-wa={`Здравствуйте! Хочу записать ребёнка: ${s.t}.`}><span class="msr">chat</span>Спросить в WhatsApp</a></div>
       {s.note && <p class="note rise d5"><span class="msr">info</span><span>{s.note}</span></p>}
     </div>
-    <div class="visual rise d3"><img src={s.icon} alt={s.t} width="260" height="260" /></div>
+    {photo ? <div class="visual ph rise d3"><img src={img(photo.img)} alt={photo.n} width="480" height="600" /></div> : <div class="visual rise d3"><img src={s.icon} alt={s.t} width="260" height="260" /></div>}
   </div></div></section>
 
   <section style="padding:48px 0 0"><div class="shell"><Facts serif md items={[[`${kids.services.length}`, 'детских направлений'], [`${doctors.filter((d) => d.kids).length}`, 'детских врачей']]} /></div></section>

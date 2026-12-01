@@ -308,7 +308,7 @@ export const COLLECTIONS = {
     fields: [
       { key: 'img', label: 'Фото', type: 'image', dir: 'equip', format: 'path', width: 1200 },
       { key: 'name', label: 'Название' },
-      { key: 'kind', label: 'Тип', hint: 'например «Фиброскан»' },
+      { key: 'kind', label: 'Тип', hint: 'например «FibroScan»' },
       { key: 'cat', label: 'Направление' },
       { key: 'desc', label: 'Описание', type: 'textarea' },
     ],

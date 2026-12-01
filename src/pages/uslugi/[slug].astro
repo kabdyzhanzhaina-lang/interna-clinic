@@ -30,7 +30,7 @@ const rel = kidsRe ? doctors.filter((d) => d.kids && kidsRe.test(`${d.r} ${d.kid
 const half = Math.ceil(rel.length / 2);
 const priceRows = uslugiPrices(slug);
 const img0 = { 'Приём врача': 'team-doctors', 'Эндоскопические процедуры': 'sedation', 'УЗИ': 'uzi', 'Стационар': 'building', 'Interna KIDS': 'heart', 'Функциональная диагностика': 'cardio' }[s.cat] || 'hero';
-const bgImg = /капсул/i.test(s.t) ? 'hero' : /фибро/i.test(s.t) ? 'fibroscan' : img0;
+const bgImg = /капсул/i.test(s.t) ? 'hero' : /фибро|fibroscan/i.test(s.t) ? 'fibroscan' : img0;
 const body = s.body || [];
 const lead = (s.lead || (body.find((b) => b[0] === 'p') || ['', ''])[1] || '').split(/(?<=\.)\s/).slice(0, 2).join(' ').slice(0, 260);
 // Показания — только короткие списки под заголовком о симптомах/показаниях (до 8 пунктов); иначе секцию не показываем.
