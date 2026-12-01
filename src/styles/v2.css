@@ -437,6 +437,7 @@ footer .top{padding:32px 0 8px}footer .top>div:nth-child(3),footer .top>div:nth-
 .photohero{position:relative;min-height:520px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;isolation:isolate;padding:72px 60px}
 .photohero .bg{position:absolute;inset:0;z-index:-2;background:var(--navy) center 30%/cover no-repeat;transform:scale(1.08);animation:zoomOut 1.8s .2s var(--ease) forwards}
 .photohero::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(7,26,48,.56)}
+.photohero.dim::after{background:rgba(7,26,48,.72)} /* яркое фото (здание на «О клинике») — сильнее затемнение под текстом */
 .photohero .in{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:1000px}
 .photohero .eb{font-family:var(--serif);font-style:normal;font-size:19px;color:#fff;margin:0}
 .photohero h1{color:#fff;font-size:clamp(40px,5vw,72px);font-weight:500;line-height:1.05;letter-spacing:-1px;max-width:900px;margin:0}
@@ -1205,9 +1206,9 @@ section[id],div[id].anchor,[data-anchor]{scroll-margin-top:150px}
 .payrow .msr{font-size:22px;color:var(--blue);flex:none}
 .payrow .i{display:flex;flex-direction:column;gap:2px}
 .payrow b{font-size:15px;font-weight:600;color:var(--black)}.payrow small{font-size:13px;color:var(--g600);line-height:1.45}
-.dkcard .pp{display:flex;align-items:baseline;gap:12px;margin-top:4px}
-.dkcard .pp .new{font-size:26px;font-weight:600;color:#fff}.dkcard .pp s{color:rgba(255,255,255,.55);font-size:15px}
-.dkcard .pp .off{font-size:13px;font-weight:700;color:var(--deep);background:var(--amber);border-radius:999px;padding:4px 10px}
+.dkcard .pp{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-top:4px}
+.dkcard .pp .new{font-size:26px;font-weight:600;color:#fff;white-space:nowrap}.dkcard .pp s{color:rgba(255,255,255,.55);font-size:15px}
+.dkcard .pp .off{font-size:13px;font-weight:700;color:var(--deep);background:var(--amber);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .srow.dl{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--g200);border-bottom:1px solid var(--g200);cursor:pointer;font:inherit}
 .srow.dl .ai:first-child{color:var(--blue)}
 @media(max-width:1000px){.lay.g60{flex-direction:column}.pside{width:100%;position:static}}
