@@ -261,13 +261,13 @@ export const COLLECTIONS = {
   },
   access: {
     label: 'Доступ', icon: 'admin_panel_settings', file: 'src/data/admin-roles.json', single: true,
-    // кто какие разделы правит: admins — всё, включая этот раздел; editors — только отмеченные; остальные с доступом к репозиторию — всё, кроме «Доступа»
+    // кто какие разделы правит: admins — всё, включая этот раздел; editors — только отмеченные; остальные, кто может войти, — всё, кроме «Доступа»
     toData: (raw) => ({ admins: raw.admins || [], editors: Object.entries(raw.editors || {}).map(([login, sections]) => ({ login, sections })), items: [] }),
     fromData: (d) => ({ admins: d.admins, editors: Object.fromEntries(d.editors.filter((e) => e.login.trim()).map((e) => [e.login.trim(), e.sections || []])) }),
     fileFields: [
-      { key: 'admins', label: 'Администраторы', type: 'lines', hint: 'GitHub-логины, по одному в строке. Видят все разделы и этот. Пока список пуст, раздел доступен всем' },
-      { key: 'editors', label: 'Редакторы с ограниченным доступом', type: 'list', add: 'Добавить редактора', hint: 'видят и публикуют только отмеченные разделы; кого нет в списках — правят всё, кроме «Доступа». Это ограничение админки: полностью закрыть файлы можно только правами в GitHub', sub: [
-        { key: 'login', label: 'GitHub-логин' },
+      { key: 'admins', label: 'Администраторы', type: 'lines', hint: 'логины для входа в админку, по одному в строке. Видят все разделы и этот. Пока список пуст, раздел доступен всем' },
+      { key: 'editors', label: 'Редакторы с ограниченным доступом', type: 'list', add: 'Добавить редактора', hint: 'видят и публикуют только отмеченные разделы; кого нет в списках — правят всё, кроме «Доступа». Сами логины и пароли выдаёт студия', sub: [
+        { key: 'login', label: 'Логин' },
         { key: 'sections', label: 'Разделы', type: 'checks', options: () => NAV.filter((n) => n.key && n.key !== 'access').map((n) => [n.key, n.label]) },
       ] },
     ],

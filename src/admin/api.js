@@ -1,17 +1,13 @@
-// Хранилище админки: локально — файлы через dev-API (scripts/admin-dev-api.mjs), на сайте — GitHub API.
+// Хранилище админки: локально — файлы через dev-API (scripts/admin-dev-api.mjs), на сайте — GitHub API через /api/gh.
 // Одна публикация = один коммит со всеми изменёнными файлами.
 
 export const REPO = 'kabdyzhanzhaina-lang/interna-clinic';
 export const BRANCH = 'main';
-const GH = 'https://api.github.com';
-const TOKEN_KEY = 'interna-admin-token';
 
 export const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
-const store = {
-  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
-};
+// токен от прежнего входа через GitHub больше не нужен — убираем из браузера
+try { localStorage.removeItem('interna-admin-token'); } catch {}
 
 export const utf8ToB64 = (s) => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
 
@@ -33,19 +29,20 @@ const local = {
   async commitFiles(sha) { const r = await fetch(`/__admin/commit-files?sha=${sha}`); return r.json(); },
 };
 
-/* ── GitHub ── */
+/* ── Сайт: GitHub через посредника /api/gh (служебный токен на сервере, вход — логин и пароль) ── */
 const gh = async (path, opts = {}) => {
-  const r = await fetch(GH + path, { ...opts, headers: { authorization: `Bearer ${store.get(TOKEN_KEY)}`, accept: 'application/vnd.github+json', ...(opts.body ? { 'content-type': 'application/json' } : {}), ...opts.headers } });
-  if (r.status === 401) { store.set(TOKEN_KEY, null); location.reload(); }
+  const r = await fetch('/api/gh?p=' + encodeURIComponent(path), { ...opts, headers: { accept: 'application/vnd.github+json', ...(opts.body ? { 'content-type': 'application/json' } : {}), ...opts.headers } });
+  if (r.status === 401) { location.reload(); throw new Error('Сессия закончилась — войдите снова'); }
   if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).message || `GitHub ${r.status}`); e.status = r.status; throw e; }
   return r;
 };
 const github = {
   async user() {
-    if (!store.get(TOKEN_KEY)) return null;
-    const u = await (await gh('/user')).json();
-    const repo = await (await gh(`/repos/${REPO}`)).json();
-    return { name: u.name || u.login, login: u.login, avatar: u.avatar_url, canWrite: !!repo.permissions?.push };
+    const r = await fetch('/api/me');
+    if (r.status === 401) return null;
+    const u = await r.json().catch(() => ({}));
+    if (!r.ok || !u.login) throw new Error(u.error || 'Вход пока не работает — напишите в студию');
+    return { ...u, canWrite: true };
   },
   async read(path, ref = BRANCH) {
     try { return await (await gh(`/repos/${REPO}/contents/${path}?ref=${ref}`, { headers: { accept: 'application/vnd.github.raw+json' } })).text(); }
@@ -77,21 +74,9 @@ const github = {
 
 export const api = isLocal ? local : github;
 
-/** Вход через GitHub: окно /api/auth → /api/callback присылает токен (протокол Decap: authorizing → authorization). */
-export function login() {
-  return new Promise((ok, fail) => {
-    const w = window.open('/api/auth?scope=repo', 'interna-auth', 'width=640,height=720');
-    if (!w) return fail(new Error('Браузер заблокировал окно входа — разрешите всплывающие окна'));
-    const onMsg = (e) => {
-      if (e.origin !== location.origin || typeof e.data !== 'string') return;
-      if (e.data === 'authorizing:github') { w.postMessage('authorizing:github', location.origin); return; }
-      const m = /^authorization:github:(success|error):(.*)$/s.exec(e.data);
-      if (!m) return;
-      window.removeEventListener('message', onMsg);
-      const d = JSON.parse(m[2]);
-      if (m[1] === 'success' && d.token) { store.set(TOKEN_KEY, d.token); ok(); } else fail(new Error(d.error || d.error_description || 'Вход не удался'));
-    };
-    window.addEventListener('message', onMsg);
-  });
+/** Вход по логину и паролю: сервер ставит cookie сессии (HttpOnly), в браузере ничего не храним. */
+export async function login(loginName, password) {
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ login: loginName, password }) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Вход не удался');
 }
-export const logout = () => { store.set(TOKEN_KEY, null); location.reload(); };
+export const logout = async () => { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); location.reload(); };

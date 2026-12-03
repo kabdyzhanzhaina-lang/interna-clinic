@@ -17,9 +17,11 @@ const useHash = () => {
 function Login({ error }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(error || '');
-  const go = async () => {
+  const go = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
     setBusy(true); setErr('');
-    try { await login(); await boot(); } catch (e) { setErr(e.message); }
+    try { await login(f.get('login'), f.get('password')); await boot(); } catch (x) { setErr(x.message); }
     setBusy(false);
   };
   return html`<div class="login">
@@ -34,13 +36,15 @@ function Login({ error }) {
         <div><${Icon} n="history" /><span>Каждая правка сохраняется в истории, её можно откатить</span></div>
       </div>
     </div>
-    <div class="login-r"><div class="login-box">
-      <div class="head"><h2>Вход</h2><div class="sub">Войдите через GitHub-аккаунт, которому студия открыла доступ к сайту.</div></div>
-      <button class="btn btn-dark" disabled=${busy} onClick=${go}><${Icon} n="login" />${busy ? 'Ждём GitHub…' : 'Войти через GitHub'}</button>
+    <div class="login-r"><form class="login-box" onSubmit=${go}>
+      <div class="head"><h2>Вход</h2><div class="sub">Логин и пароль выдаёт студия.</div></div>
+      <div class="f"><label for="ia-login">Логин</label><input class="inp" id="ia-login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required /></div>
+      <div class="f"><label for="ia-pass">Пароль</label><input class="inp" id="ia-pass" name="password" type="password" autocomplete="current-password" required /></div>
+      <button class="btn btn-dark" type="submit" disabled=${busy}><${Icon} n="login" />${busy ? 'Входим…' : 'Войти'}</button>
       ${err && html`<div class="err">${err}</div>`}
-      <div class="note"><${Icon} n="info" /><span>Нет доступа или кнопка не пускает? Напишите в студию — design@yume.business</span></div>
+      <div class="note"><${Icon} n="info" /><span>Забыли пароль или нет доступа? Напишите в студию — design@yume.business</span></div>
       <a class="back" href="/"><${Icon} n="arrow_back" />Вернуться на сайт</a>
-    </div></div>
+    </form></div>
   </div>`;
 }
 
@@ -90,7 +94,7 @@ function App() {
   if (s.boot) body = html`<div class="boot">Загружаем…</div>`;
   else if (!s.user) body = html`<${Login} error=${s.error} />`;
   else if (!s.user.local && !s.user.canWrite) body = html`<div class="boot"><div class="login-box" style="text-align:center;justify-items:center">
-    <div class="head"><h2>Нет доступа</h2><div class="sub">У аккаунта @${s.user.login} нет права менять сайт. Напишите в студию — design@yume.business — добавим.</div></div>
+    <div class="head"><h2>Нет доступа</h2><div class="sub">У логина ${s.user.login} нет права менять сайт. Напишите в студию — design@yume.business — добавим.</div></div>
     <button class="btn btn-line" onClick=${logout}>Войти другим аккаунтом</button></div></div>`;
   else if (!s.files.doctors) body = html`<div class="boot">${s.error ? html`<span class="err">${s.error}</span>` : 'Загружаем данные сайта…'}</div>`;
   else body = html`<${Shell} route=${route} />`;

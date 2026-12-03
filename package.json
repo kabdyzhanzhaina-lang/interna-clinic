@@ -8,7 +8,8 @@
     "build": "node scripts/make-kk-pages.mjs && astro build && node scripts/apply-kk.mjs && node scripts/apply-base.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "redirects": "node scripts/make-vercel-redirects.mjs"
+    "redirects": "node scripts/make-vercel-redirects.mjs",
+    "admin:user": "node scripts/admin-user.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
