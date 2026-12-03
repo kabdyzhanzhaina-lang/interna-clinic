@@ -6,6 +6,17 @@ import '../styles/global.css';
 import '../styles/v2.css';
 import services from '../data/services.json';
 import { SITE, NAV, img } from '../lib/site.js';
+import checkups from '../data/checkups.json';
+import prices from '../data/prices.json';
+// Меню «Услуги» — в порядке клиники; Check-up, KIDS и стационар — среди направлений
+const minPrice = (rows) => `от ${Math.min(...rows.map((r) => +String(typeof r === 'string' ? r : r[2]).replace(/[^\d]/g, '')).filter(Boolean)).toLocaleString('ru-RU').replace(/[\u00a0\u202f,]/g, ' ')} ₸`;
+const svc = (k, t = services[k].t) => [`/service/${k}`, services[k].icon, t, services[k].cat, services[k].price];
+const MENU = [
+  svc('gastro'), svc('colonoscopy'), svc('fgds'), svc('ultrasound'), svc('fibroscan'), svc('endo', 'Профильные специалисты'),
+  ['/kids', 'pediatrics', 'Interna KIDS', 'Для детей', minPrice(Object.entries(prices).filter(([k]) => /детского|педиатра/.test(k)).flatMap(([, v]) => v).filter((r) => /^При[её]м/.test(r[0])))],
+  ['/checkup', 'checklist', 'Check-up центр', 'Программы обследования', minPrice(checkups.programs.map((x) => x.price))],
+  ['/uslugi/station', 'local_hospital', 'Лечебный стационар', 'Палаты и наблюдение', minPrice(prices['Услуги стационара без учёта медикаментов'].filter((r) => /^Пребывание/.test(r[0])))],
+];
 
 interface Props { title: string; description?: string; lang?: string; theme?: string; active?: string; jsonld?: object; og?: string; }
 const { title, description = 'Институт гастроэнтерологии, гепатологии и метаболизма в Алматы. Помогаем определить диагноз на первом приёме.', lang = 'ru', theme = '', active = '', jsonld, og = 'home' } = Astro.props;
@@ -64,16 +75,12 @@ const org = {
                 <div class="shell dd-in">
                   <div class="dd-intro"><p class="kicker">Направления</p><h3>Услуги</h3><p>Диагностика и лечение ЖКТ, печени и эндокринной системы. Приём и обследование — в одной клинике.</p><a class="link" href="/services">Все услуги и цены <span class="msr ai">arrow_forward</span></a><div class="dd-info"><span><span class="msr">location_on</span>{SITE.address}</span><span><span class="msr">schedule</span>{SITE.hoursShort}</span></div></div>
                   <div class="dd-col"><h6>Направления</h6>
-                    {Object.entries(services).map(([k, s]) => (
-                      <a class="dd-item" href={`/service/${k}`}><span class="itile"><span class="msr">{s.icon}</span></span><span><b>{s.t}</b><small>{s.cat}</small></span><span class="price">{s.price}</span><span class="msr ai">arrow_outward</span></a>
+                    {MENU.map(([href, ic, t, cat, price]) => (
+                      <a class="dd-item" href={href}><span class="itile"><span class="msr">{ic}</span></span><span><b>{t}</b><small>{cat}</small></span><span class="price">{price}</span><span class="msr ai">arrow_outward</span></a>
                     ))}
                   </div>
-                  <div class="dd-side"><h6>Программы</h6>
-                    <a href="/checkup"><span class="msr">checklist</span>Check-up программы<span class="msr ch">chevron_right</span></a>
-                    <a href="/kids"><span class="msr">pediatrics</span>Interna KIDS<span class="msr ch">chevron_right</span></a>
-                    <a href="/prices"><span class="msr">payments</span>Цены<span class="msr ch">chevron_right</span></a>
-                    <a href="/uslugi/station"><span class="msr">local_hospital</span>Стационар<span class="msr ch">chevron_right</span></a>
-                    <div class="dd-promo"><p class="kicker on-dark">Check-up</p><b>Полное обследование за 2–3 дня</b><small>Пять программ: анализы, УЗИ, эндоскопия, консультации и итоговое резюме врача.</small><a class="btn btn-primary" href="/checkup">Подобрать программу</a></div>
+                  <div class="dd-side">
+                    <div class="dd-promo"><p class="kicker on-dark">Check-up</p><b>Полное обследование за 1–2 дня</b><small>Пять программ: анализы, УЗИ, эндоскопия, консультации и итоговое резюме врача.</small><a class="btn btn-primary" href="/checkup">Подобрать программу</a></div>
                   </div>
                 </div>
               </div>
@@ -107,9 +114,7 @@ const org = {
         <details class="mn-svc" open>
           <summary>Услуги<span class="msr" aria-hidden="true">keyboard_arrow_down</span></summary>
           <div class="sub">
-            {Object.entries(services).map(([k, s]) => <a href={`/service/${k}`}><span class="msr">{s.icon}</span>{s.t}</a>)}
-            <a href="/checkup"><span class="msr">checklist</span>Check-up</a>
-            <a href="/kids"><span class="msr">child_care</span>Interna KIDS</a>
+            {MENU.map(([href, ic, t]) => <a href={href}><span class="msr">{ic}</span>{t}</a>)}
             <a class="all" href="/services">Все услуги<span class="msr">arrow_forward</span></a>
           </div>
         </details>

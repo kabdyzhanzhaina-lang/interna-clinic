@@ -98,6 +98,7 @@ h2.h{font-weight:500;font-size:clamp(30px,3.4vw,46px);line-height:1.1}
 .dd-item b{font-size:16px;font-weight:600;color:var(--black)}
 .dd-item small{font-size:13px;color:var(--g600);font-weight:400}
 .dd-item .price{color:var(--blue);font-size:13px}
+.dd-item > span:nth-child(2){flex:1;min-width:0}
 .dd-item .ai{color:var(--black);font-size:18px}
 .dd-side{background:transparent;padding:0;color:var(--black);border-radius:0;gap:0}
 .dd-side > a{background:transparent;padding:11px 0;border-radius:0;font-weight:500;font-size:15px;color:var(--black);gap:10px}
@@ -1187,6 +1188,7 @@ section[id],div[id].anchor,[data-anchor]{scroll-margin-top:150px}
 .pgroups{display:flex;flex-direction:column;gap:56px}
 .pgroup{display:flex;flex-direction:column;scroll-margin-top:150px}
 .pgroup .gh{margin-bottom:8px}
+.pgroup .gnote{margin:0 0 8px;font-size:15px;color:var(--g600);line-height:1.5}
 .pgroup .tr.srow{cursor:default}.pgroup .tr.srow:hover{padding-left:0}
 .pgroup .srow .i b{flex:1}
 [data-collapsed] .tr.more{display:none}
@@ -1209,6 +1211,14 @@ section[id],div[id].anchor,[data-anchor]{scroll-margin-top:150px}
 .dkcard .pp{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-top:4px}
 .dkcard .pp .new{font-size:26px;font-weight:600;color:#fff;white-space:nowrap}.dkcard .pp s{color:rgba(255,255,255,.55);font-size:15px}
 .dkcard .pp .off{font-size:13px;font-weight:700;color:var(--deep);background:var(--amber);border-radius:999px;padding:4px 10px;white-space:nowrap}
+/* акция на странице услуги — широкая плашка под фактами */
+.promo-band{flex-direction:row;align-items:center;justify-content:space-between;gap:32px 56px;padding:32px 40px}
+.promo-band .pb-t{display:flex;flex-direction:column;gap:10px;max-width:640px}
+.promo-band b{font-size:26px}
+.promo-band p{font-size:15px}
+.promo-band .pb-r{display:flex;flex-direction:column;align-items:flex-start;gap:14px;flex-shrink:0}
+.promo-band .pp .new{font-size:32px}
+@media(max-width:860px){.promo-band{flex-direction:column;align-items:flex-start;padding:24px}.promo-band b{font-size:21px}}
 .srow.dl{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--g200);border-bottom:1px solid var(--g200);cursor:pointer;font:inherit}
 .srow.dl .ai:first-child{color:var(--blue)}
 @media(max-width:1000px){.lay.g60{flex-direction:column}.pside{width:100%;position:static}}

@@ -24,7 +24,9 @@ const catFor = { colonoscopy: 'endoscopy', fgds: 'endoscopy', fibroscan: 'gastro
 // docs — врачи, которых клиника назвала для услуги дополнительно к профильным (например, гастроэнтеролог-эндоскопист на видеоколоноскопии)
 const extra = (s.docs || []).map((id) => doctors.find((x) => x.id === id)).filter(Boolean);
 // docsOnly — клиника назвала всех, кто проводит услугу (FibroScan): остальные врачи направления не добавляются
-const rel = s.docsOnly ? [lead, ...extra].filter(Boolean) : [lead, ...extra, ...doctors.filter((x) => x.id !== s.doc && !extra.includes(x) && (catFor === 'other' ? /ультразвук/i.test(x.r) : x.cat === catFor))].filter(Boolean).slice(0, 6);
+const rel = s.docsOnly ? [lead, ...extra].filter(Boolean) : [lead, ...extra, ...doctors.filter((x) => x.id !== s.doc && !extra.includes(x) && (catFor === 'other' ? /ультразвук/i.test(x.r) : x.cat === catFor))].filter(Boolean)
+  // на странице гастроэнтеролога-гепатолога — все взрослые гастроэнтерологи (просьба клиники), на остальных — шесть
+  .filter((x) => slug !== 'gastro' || !/педиатр|детск/i.test(x.r)).slice(0, slug === 'gastro' ? undefined : 6);
 const half = Math.ceil(rel.length / 2);
 const steps = s.steps.length > 4 ? [s.steps[0], s.steps[2], s.steps[3], s.steps[4]] : s.steps;
 const t = s.t.toLowerCase();
@@ -50,6 +52,9 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
   <SubNav items={[['Обзор', '#overview'], ['Показания', '#indications'], ...(prep ? [['Подготовка', '#prep']] : []), ['Как проходит', '#how'], ['Врачи', '#docs'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
 
   <section style="padding:48px 0 0"><div class="shell"><Facts items={s.facts} /></div></section>
+
+  {/* Акция — сразу под фактами, на виду (просьба клиники), а не внизу у цен */}
+  {promo && <section style="padding:48px 0 0"><div class="shell"><div class="dkcard promo-band rv"><div class="pb-t"><p class="kicker">{untilLabel(promo)}</p><b>{promo.t}</b><p>{promo.d}</p></div><div class="pb-r"><div class="pp"><span class="new">{promo.p}</span>{promo.old && <s>{promo.old}</s>}<span class="off">{promo.off}</span></div><a class="link w" href="/promo">Подробнее об акции <span class="msr">arrow_forward</span></a></div></div></div></section>}
 
   <section id="overview" style="padding:80px 0 0"><div class="shell"><div class="lay ov">
     <div class="main rv"><p class="kicker">Зачем</p><h2 class="h ov-h">{w[0]}</h2>{whyP.map((p) => <p class="ov-p">{p}</p>)}<a class="link" href="/about#equip">Подробнее об оборудовании <span class="msr">arrow_forward</span></a></div>
@@ -96,7 +101,6 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
       {s.priceCat && <a class="link blue" style="margin-top:16px" href={`/prices#${encodeURIComponent(s.priceCat)}`}>Все цены раздела «{s.priceCat}»<span class="msr" aria-hidden="true">arrow_forward</span></a>}
       <div class="b"><button class="btn btn-primary" data-book data-svc={s.t}>Записаться на приём</button><a class="btn btn-wa" href="#" data-wa={`Здравствуйте! Хочу записаться: ${s.t}.`}><span class="msr">chat</span>Спросить в WhatsApp</a></div>
     </div>
-      {promo && <div class="dkcard rv d2"><p class="kicker">{untilLabel(promo)}</p><b>{promo.t}</b><p>{promo.d}</p><div class="pp"><span class="new">{promo.p}</span>{promo.old && <s>{promo.old}</s>}<span class="off">{promo.off}</span></div><a class="link w" href="/promo">Подробнее об акции <span class="msr">arrow_forward</span></a></div>}
     </div>
     <div class="main" id="faq"><Faq items={s.faq} /></div>
   </div></div></section>
