@@ -11,10 +11,14 @@ import doctorsFile from '../data/doctors.json';
 import Cta from '../components/Cta.astro';
 import data from '../data/checkups.json';
 import reviewsFile from '../data/reviews.json';
+import prices from '../data/prices.json';
 import { img } from '../lib/site.js';
 const { programs, directions } = data;
 // координатор check-up центра — назван клиникой
 const coord = doctorsFile.items.find((d) => d.id === 'aznabakieva-malika-malikovna');
+// диагностический стационар — check-up с пребыванием в палате (перенесён со страницы стационара по просьбе клиники); палаты — из прайса
+const PK = 'Услуги стационара без учёта медикаментов';
+const wards = prices[PK].filter((r) => /^Пребывание в стационаре .*check-up/.test(r[0]));
 const hot = (programs.find((p) => p.hot) || programs[0])?.id;
 const count = (p) => p.groups.reduce((n, g) => n + g.items.filter((i) => i.in).length, 0);
 const groupsOf = (p) => p.groups.map((g) => ({ title: g.title, items: g.items.filter((i) => i.in).map((i) => i.n) })).filter((g) => g.items.length);
@@ -46,7 +50,7 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
   <PhotoHero image="hero-checkup" pos="40% 50%" eyebrow="Check-up" title="Полное обследование за 1–2 дня" sub="Полная картина здоровья без хождения по разным клиникам: анализы, УЗИ, эндоскопия и консультации специалистов — в одном месте, с личным координатором и итоговым резюме врача.">
     <a class="btn btn-ghost" href="#programs">Выбрать программу</a><a class="btn btn-ghost" href="/checkup-request">Оставить заявку</a>
   </PhotoHero>
-  <SubNav items={[['Программы', '#programs'], ['Как проходит', '#how'], ['Профильные', '#dirs'], revs.length > 0 && ['Отзывы', '#reviews'], ['Вопросы', '#faq']].filter(Boolean)} />
+  <SubNav items={[['Программы', '#programs'], ['Как проходит', '#how'], ['Стационар', '#stationary'], ['Профильные', '#dirs'], revs.length > 0 && ['Отзывы', '#reviews'], ['Вопросы', '#faq']].filter(Boolean)} />
 
   <section id="programs" style="padding:80px 0 0"><div class="shell cuex">
     <div class="cuhead rv"><SecHead eyebrow="Программы" title="Выберите программу" /></div>
@@ -68,6 +72,15 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
     {coord && <div class="cucoord rv d3"><p class="kicker">Координатор check-up центра</p><DocRow d={coord} tags={[]} /></div>}
   </div></section>
 
+  <section id="stationary" style="padding:96px 0 0"><div class="shell"><div class="lay g60">
+    <div class="main rv"><p class="kicker">Диагностический стационар</p><h2 class="h ov-h">Check-up с пребыванием в палате</h2>
+      <p class="ov-p">Программу check-up можно пройти амбулаторно — без госпитализации, по согласованному графику — или в стационаре, с пребыванием в палате и полным сопровождением. Формат выбирается в заявке на check-up.</p>
+      <p class="ov-p">Работу диагностического стационара курирует Малика Маликовна Азнабакиева, координатор Check-up центра, врач-гастроэнтеролог и гепатолог. Она координирует прохождение обследований и консультаций в рамках программы Check-up. По итогам обследования врач объясняет пациенту результаты и даёт рекомендации по дальнейшим действиям.</p></div>
+    <div class="pcard w560 rv d2"><p class="kicker">Палата · сутки</p>
+      {wards.map((p) => <div class="r"><span>{p[0].replace(/^Пребывание в стационаре \((.*), check-up\)$/, '$1').replace(/^./, (c) => c.toUpperCase())}</span><span>{p[2]}</span></div>)}
+      <div class="b"><a class="btn btn-primary" href="/checkup-request">Оставить заявку</a><a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу пройти check-up в стационаре."><span class="msr">chat</span>Спросить в WhatsApp</a></div>
+    </div>
+  </div></div></section>
 
   <section id="dirs" style="padding:96px 0 0"><div class="shell">
     <div class="rv"><SecHead eyebrow="Профильные программы" title="Углублённая проверка по направлению" /></div>

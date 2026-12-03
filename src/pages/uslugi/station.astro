@@ -1,5 +1,5 @@
 ---
-// Стационар (просьба клиники): два формата — лечебный и диагностический; сравнение, текст лечебного стационара из документа клиники, заведующая, шаги пребывания, check-up в стационаре, цены и вопросы
+// Лечебный стационар: текст из документа клиники, заведующая, шаги пребывания, цены и вопросы. Диагностический стационар (check-up с палатой) — на странице Check-up центра (просьба клиники)
 import Base from '../../layouts/Base.astro';
 import PhotoHero from '../../components/PhotoHero.astro';
 import SubNav from '../../components/SubNav.astro';
@@ -9,31 +9,9 @@ import Steps from '../../components/Steps.astro';
 import Faq from '../../components/Faq.astro';
 import Cta from '../../components/Cta.astro';
 import prices from '../../data/prices.json';
-import doctorsFile from '../../data/doctors.json';
 import { img } from '../../lib/site.js';
 const PK = 'Услуги стационара без учёта медикаментов';
-const stay = prices[PK].filter((r) => /^Пребывание в стационаре/.test(r[0]));
-const treat = stay.filter((r) => !/check-up/.test(r[0]));
-const diag = stay.filter((r) => /check-up/.test(r[0]));
-// диагностический стационар курирует координатор check-up центра (просьба клиники)
-const malika = doctorsFile.items.find((d) => d.id === 'aznabakieva-malika-malikovna');
-// Сравнение форматов — только формулировки клиники: документ «Лечебный стационар», страница и прайс check-up
-const compare = [
-  ['bed', 'Лечебный стационар', 'Лечение по индивидуальному плану', [
-    ['Задача', 'Лечение заболеваний внутренних органов по индивидуальному плану'],
-    ['Кому', 'Пациентам с заболеваниями ЖКТ и печени, сахарным диабетом, артериальной гипертензией, заболеваниями сердца'],
-    ['Наблюдение', 'Круглосуточно; за каждым пациентом закрепляют лечащего гастроэнтеролога'],
-    ['При выписке', 'Выписной эпикриз с рекомендациями и папка с результатами исследований'],
-    ['Стоимость', 'от 25 000 ₸ за сутки'],
-  ], ['Подробнее о лечебном', '#lechebnyi']],
-  ['fact_check', 'Диагностический стационар', 'Обследование по программе check-up', [
-    ['Задача', 'Обследование по программе check-up'],
-    ['Формат', 'С пребыванием в палате и полным сопровождением'],
-    ['Длительность', 'Большинство программ — 1–2 дня'],
-    ['Итог', 'Итоговое резюме врача: рекомендации по лечению, питанию и дальнейшему наблюдению'],
-    ['Палата', 'от 35 000 ₸ за сутки'],
-  ], ['Программы check-up', '/checkup#programs']],
-];
+const treat = prices[PK].filter((r) => /^Пребывание в стационаре/.test(r[0]) && !/check-up/.test(r[0]));
 const steps = [
   ['Госпитализация и первичный осмотр', 'После оформления лечащий врач осматривает пациента и определяет, какие обследования нужны.'],
   ['Обследование и назначение лечения', 'В первый день пациент сдаёт анализы и проходит назначенные инструментальные исследования. После получения результатов лечащий врач составляет план лечения.'],
@@ -41,30 +19,19 @@ const steps = [
   ['Выписка', 'Пациент получает на руки выписной эпикриз с рекомендациями и папку с результатами всех лабораторных, инструментальных и других исследований, выполненных в стационаре.'],
 ];
 const faq = [
-  ['Чем лечебный стационар отличается от диагностического?', 'В лечебном стационаре лечат заболевания внутренних органов по индивидуальному плану под круглосуточным наблюдением. В диагностическом проходят обследование по программе check-up с пребыванием в палате и полным сопровождением.'],
   ['Что нужно для госпитализации?', 'Результат флюорографии. Пациентов оформляют в первой половине дня; точное время прибытия уточняют при согласовании госпитализации.'],
   ['Можно ли госпитализироваться в моём случае?', 'Возможность госпитализации в вашем случае можно уточнить у заведующей приёмным покоем.'],
   ['Нужно ли направление?', 'Нет. Госпитализация платная, без направления, вне государственной очереди.'],
   ['Что взять с собой?', 'Удостоверение личности и имеющиеся медицинские документы.'],
 ];
 ---
-<Base og="services" title="Стационар в Алматы — лечебный и диагностический | Interna Clinic" description="Лечебный стационар Interna Clinic: лечение заболеваний внутренних органов под круглосуточным наблюдением, от 25 000 ₸ за сутки. Диагностический стационар — check-up с пребыванием в палате." active="services">
-  <PhotoHero image="building" eyebrow="Стационар" title="Лечебный и диагностический стационар" sub="Лечение по индивидуальному плану под круглосуточным наблюдением медицинской команды или обследование по программе check-up с пребыванием в палате.">
-    <button class="btn btn-ghost" data-book data-svc="Стационар">Записаться</button><a class="btn btn-ghost" href="#difference">Чем отличаются</a>
+<Base og="services" title="Лечебный стационар в Алматы | Interna Clinic" description="Лечебный стационар Interna Clinic: лечение заболеваний внутренних органов под круглосуточным наблюдением, от 25 000 ₸ за сутки." active="services">
+  <PhotoHero image="building" eyebrow="Стационар" title="Лечебный стационар" sub="Лечение заболеваний внутренних органов по индивидуальному плану под круглосуточным наблюдением медицинской команды.">
+    <button class="btn btn-ghost" data-book data-svc="Стационар">Записаться</button><a class="btn btn-ghost" href="#price">Цены</a>
   </PhotoHero>
-  <SubNav items={[['Чем отличаются', '#difference'], ['Лечебный', '#lechebnyi'], ['Кто наблюдает', '#team'], ['Как проходит', '#how'], ['Диагностический', '#diagnostic'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
+  <SubNav items={[['Кого лечим', '#lechebnyi'], ['Кто наблюдает', '#team'], ['Как проходит', '#how'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
 
-  <section style="padding:48px 0 0"><div class="shell"><Facts items={[['от 25 000 ₸', 'сутки в лечебном стационаре'], ['24/7', 'наблюдение медицинской команды'], ['1–2 дня', 'большинство программ check-up'], ['Без направления', 'платная госпитализация вне очереди']]} /></div></section>
-
-  <section id="difference" style="padding:80px 0 0"><div class="shell">
-    <SecHead eyebrow="Два формата" title="Чем отличаются лечебный и диагностический стационар" />
-    <div class="stcmp">{compare.map(([ic, k, h, rows, [bt, href]], i) => (
-      <div class={`stcard rv d${i + 1}`}>
-        <span class="msr">{ic}</span><p class="kicker">{k}</p><b class="h">{h}</b>
-        <dl>{rows.map(([dt, dd]) => <div><dt>{dt}</dt><dd>{dd}</dd></div>)}</dl>
-        <a class={`btn ${i ? 'btn-primary' : 'btn-line'}`} href={href}>{bt}</a>
-      </div>))}</div>
-  </div></section>
+  <section style="padding:48px 0 0"><div class="shell"><Facts items={[['от 25 000 ₸', 'сутки в лечебном стационаре'], ['24/7', 'наблюдение медицинской команды'], ['Обходы', 'с участием профессора Нерсесова А.В.'], ['Без направления', 'платная госпитализация вне очереди']]} /></div></section>
 
   <section id="lechebnyi" style="padding:80px 0 0"><div class="shell">
     <SecHead eyebrow="Лечебный стационар" title="Лечение заболеваний внутренних органов" />
@@ -88,28 +55,9 @@ const faq = [
     <Steps items={steps} />
   </div></section>
 
-  {/* такой же блок для диагностического стационара — текст клиники; стоит после «Как проходит» (просьба клиники) */}
-  <section id="coord" style="padding:80px 0 0"><div class="shell"><div class="lay ov top">
-    <div class="main rv"><p class="kicker">Диагностический стационар</p><h2 class="h ov-h">Координатор check-up центра</h2>
-      <p class="ov-p">Работу диагностического стационара курирует Малика Маликовна Азнабакиева, координатор Check-up центра, врач-гастроэнтеролог и гепатолог. Она координирует прохождение обследований и консультаций в рамках программы Check-up. По итогам обследования врач объясняет пациенту результаты и даёт рекомендации по дальнейшим действиям.</p></div>
-    <div class="rv d2" style="width:460px;flex:none">
-      {malika && <a class="docrow zav" href={`/doctor/${malika.id}`}><span class="ph"><img src={img(malika.img)} alt={malika.n} loading="lazy" /></span><span class="i"><b>{malika.n}</b><small>Врач-гастроэнтеролог, гепатолог</small><span class="tags"><span class="unit">Координатор check-up центра</span></span></span></a>}
-    </div>
-  </div></div></section>
-
-  <section id="diagnostic" style="padding:80px 0 0"><div class="shell"><div class="lay ov top">
-    <div class="main rv"><p class="kicker">Диагностический стационар</p><h2 class="h ov-h">Check-up с пребыванием в палате</h2>
-      <p class="ov-p">Программу check-up можно пройти амбулаторно — без госпитализации, по согласованному графику — или в стационаре, с пребыванием в палате и полным сопровождением.</p>
-      <p class="ov-p">Большинство программ занимают 1–2 дня. В конце врач сводит результаты в итоговое резюме: рекомендации по лечению, питанию и дальнейшему наблюдению. Формат выбирается в заявке на check-up.</p>
-      <div class="stbtns"><a class="btn btn-primary" href="/checkup#programs">Программы check-up</a><a class="btn btn-line" href="/checkup-request">Оставить заявку</a></div></div>
-    <div class="imgcap rv d2"><div class="im"><img src={img('hero-checkup')} alt="Check-up в Interna Clinic" loading="lazy" /></div><span class="cap">Check-up — полное обследование за 1–2 дня</span></div>
-  </div></div></section>
-
   <section id="price" style="padding:80px 0 96px"><div class="shell"><div class="lay g60">
-    <div class="pcard w560 rv"><p class="kicker">Лечебный стационар · сутки</p>
+    <div class="pcard w560 rv"><p class="kicker">Стоимость · сутки</p>
       {treat.map((p) => <div class="r"><span>{p[0].replace(/^Пребывание в стационаре \((.*)\)$/, '$1').replace(/^./, (c) => c.toUpperCase())}</span><span>{p[2]}</span></div>)}
-      <p class="kicker" style="margin-top:28px">Диагностический стационар · сутки</p>
-      {diag.map((p) => <div class="r"><span>{p[0].replace(/^Пребывание в стационаре \((.*), check-up\)$/, '$1').replace(/^./, (c) => c.toUpperCase())}</span><span>{p[2]}</span></div>)}
       <a class="link blue" style="margin-top:16px" href={`/prices#${encodeURIComponent(PK)}`}>Все цены стационара<span class="msr" aria-hidden="true">arrow_forward</span></a>
       <div class="b"><button class="btn btn-primary" data-book data-svc="Стационар">Записаться</button><a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу уточнить госпитализацию в стационар.">
         <span class="msr">chat</span>Спросить в WhatsApp</a></div>
