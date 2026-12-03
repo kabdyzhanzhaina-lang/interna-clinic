@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/make-kk-pages.mjs && astro dev",
-    "build": "node scripts/make-kk-pages.mjs && astro build && node scripts/apply-kk.mjs && node scripts/apply-base.mjs",
+    "build": "node scripts/make-kk-pages.mjs && astro build && node scripts/apply-kk.mjs && node scripts/version-images.mjs && node scripts/apply-base.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "redirects": "node scripts/make-vercel-redirects.mjs",
