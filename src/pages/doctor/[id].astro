@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import SubNav from '../../components/SubNav.astro';
 import DocRow from '../../components/DocRow.astro';
 import Cta from '../../components/Cta.astro';
+import ProfMemo from '../../components/ProfMemo.astro';
 import doctorsFile from '../../data/doctors.json';
 import reviewsFile from '../../data/reviews.json';
 import prices from '../../data/prices.json';
@@ -58,6 +59,8 @@ const bookLabel = isProf ? 'Записаться к профессору' : 'З�
       <div class="btns rise d4"><button class="btn btn-primary" data-book data-svc={`Приём · ${d.n}`}>{bookLabel}</button><a class="btn btn-wa" href="#" data-wa={`Здравствуйте! Хочу записаться к врачу: ${d.n}.`}><span class="msr">chat</span>Спросить в WhatsApp</a></div>
     </div>
   </div></div></section>
+  {/* памятка клиники о консультации профессора — на виду, сразу под профилем */}
+  {d.id === 'nersesov' && <section style="padding:56px 0 0"><div class="shell"><ProfMemo /></div></section>}
   <div style="height:56px"></div>
   <SubNav items={[['Образование', '#edu'], priceRows.length > 0 && ['Цены', '#price'], quotes.length > 0 && ['Отзывы', '#reviews']].filter(Boolean)} />
 

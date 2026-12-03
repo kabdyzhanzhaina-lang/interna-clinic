@@ -7,6 +7,7 @@ import Body from '../components/Body.astro';
 import Note from '../components/Note.astro';
 import Accordion from '../components/Accordion.astro';
 import Cta from '../components/Cta.astro';
+import ProfMemo from '../components/ProfMemo.astro';
 import prep from '../data/prepare.json';
 const chips = ['Все', 'УЗИ', 'FibroScan', 'Видеоколоноскопия', 'Гастроскопия', 'Видеокапсула', 'Седация'];
 const kw = (s) => (/^uzi/.test(s.id) ? 'УЗИ' : /fibro/.test(s.id) ? 'FibroScan' : /kolono/.test(s.id) ? 'Видеоколоноскопия' : /gastro/.test(s.id) ? 'Гастроскопия' : /video/.test(s.id) ? 'Видеокапсула' : /anest/.test(s.id) ? 'Седация' : 'Все');
@@ -39,6 +40,7 @@ const book = (s) => svcOf(s).replace(/^Видеоколоноскопия$/, 'в
       <article class="parts rv" id="professor" data-tag="Все">
         <details class="pm"><summary><span class="n">{String(prep.sections.length + 1).padStart(2, '0')}</span><span class="t"><h2>{prep.professor.name}</h2><small>Рекомендации профессора: анализы перед приёмом</small></span><span class="msr ic">expand_more</span></summary>
           <div class="pmb">
+            <ProfMemo />
             <Accordion items={prep.professor.lists.map((l) => ({ q: l.title, a: [], list: l.items }))} />
             <div class="btns"><a class="btn btn-dark" href={`/doctor/${prep.professor.doc}`}>Записаться к профессору</a><button type="button" class="pill" data-print><span class="msr">print</span>Распечатать</button><button type="button" class="pill" data-share><span class="msr">share</span>Поделиться</button></div>
           </div>

@@ -1695,3 +1695,16 @@ body:has(#cuPick) :is(#how,#dirs,#reviews,#faq){padding-top:64px!important}
 /* хиро главной: текст на месте, сдвигается только фото — лицо врача правее надписи (просьба клиники) */
 @media(min-width:1001px){.hero3 .bg{background-size:max(120%,1400px) auto;background-position:0% 30%}}
 @media(max-width:700px){.hero3 .bg{background-position:53% 30%}}
+/* Памятка о консультации профессора (ProfMemo) — выделенная тёмная карточка */
+.profmemo{background:var(--deep);color:#fff;border-radius:22px;padding:36px 40px;display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;align-items:start}
+.profmemo .kicker{color:rgba(255,255,255,.7);margin:0 0 10px}
+.profmemo .h b{display:block;font-size:24px;font-weight:600;line-height:1.25;color:#fff}
+.profmemo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.profmemo li{display:flex;gap:10px;font-size:16px;line-height:1.45;color:#fff}
+.profmemo li .msr{color:var(--amber);font-size:20px;flex:none;margin-top:1px}
+.profmemo .nt{grid-column:1/-1;background:rgba(255,255,255,.08);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.profmemo .nt p{margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.88)}
+.profmemo .nt b{color:#fff;font-weight:600}
+.profmemo .nt .link{align-self:flex-start;margin-top:4px}
+.pmb .profmemo{grid-template-columns:1fr;padding:28px;margin-bottom:24px}
+@media(max-width:860px){.profmemo{grid-template-columns:1fr;padding:24px;gap:20px}.profmemo .h b{font-size:20px}.profmemo .nt{padding:16px 18px}}
