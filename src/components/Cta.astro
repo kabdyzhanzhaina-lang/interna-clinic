@@ -1,15 +1,16 @@
 ---
 // CTA (макет CTA): по центру, айбрау «Спланируйте визит», H2 46, текст, Button/Primary + Button/Line с телефоном; фон — один тон $ice50
 import { SITE } from '../lib/site.js';
+// quick — короткая заявка на check-up (окно CuQuick на странице) вместо онлайн-записи
 // ask — кнопка «Оставить вопрос» (статьи): та же форма, заголовок формы — «Оставить вопрос»
-interface Props { kicker?: string; title?: string; text?: string; btn?: string; svc?: string; ask?: boolean; }
-const { kicker = 'Спланируйте визит', title = 'Запишитесь на приём', text = 'Администратор ответит в рабочее время и подберёт удобное время.', btn = 'Записаться на приём', svc, ask = false } = Astro.props;
+interface Props { kicker?: string; title?: string; text?: string; btn?: string; svc?: string; ask?: boolean; quick?: boolean; }
+const { kicker = 'Спланируйте визит', title = 'Запишитесь на приём', text = 'Администратор ответит в рабочее время и подберёт удобное время.', btn = 'Записаться на приём', svc, ask = false, quick = false } = Astro.props;
 ---
 <section class="cta rv">
   <div class="shell">
     <p class="kicker">{kicker}</p>
     <h2 class="h" set:html={title} />
     <p>{text}</p>
-    <div class="row"><button class="btn btn-primary" data-book data-svc={svc} data-ask={ask ? '' : undefined}>{btn}</button><a class="btn btn-line hide-m" href={SITE.phoneHref}>{SITE.phone}</a><a class="btn btn-wa hide-d" href="#" data-wa="Здравствуйте! Хочу записаться на приём."><span class="msr">chat</span>Написать в WhatsApp</a></div>
+    <div class="row"><button class="btn btn-primary" data-book={quick ? undefined : ''} data-cuq={quick ? '' : undefined} data-svc={svc} data-ask={ask ? '' : undefined}>{btn}</button><a class="btn btn-line hide-m" href={SITE.phoneHref}>{SITE.phone}</a><a class="btn btn-wa hide-d" href="#" data-wa="Здравствуйте! Хочу записаться на приём."><span class="msr">chat</span>Написать в WhatsApp</a></div>
   </div>
 </section>

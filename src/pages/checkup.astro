@@ -9,6 +9,7 @@ import Faq from '../components/Faq.astro';
 import DocRow from '../components/DocRow.astro';
 import doctorsFile from '../data/doctors.json';
 import Cta from '../components/Cta.astro';
+import CuQuick from '../components/CuQuick.astro';
 import data from '../data/checkups.json';
 import reviewsFile from '../data/reviews.json';
 import prices from '../data/prices.json';
@@ -29,6 +30,7 @@ const keyOf = (p) => p.home?.hi?.length ? p.home.hi : [...groupsOf(p)].sort((a, 
 const steps = [['Заявка', 'Координатор уточняет жалобы и цели и подбирает программу.'], ['День 1', 'Лабораторные анализы, функциональная диагностика и УЗ-исследования.'], ['День 2', 'Эндоскопическое обследование и консультации профильных специалистов.'], ['Итоговое резюме', 'Врач сводит результаты в итоговое резюме по check-up: рекомендации по лечению, питанию и дальнейшему наблюдению.']];
 const faq = [
   ['Сколько времени занимает check-up?', 'Большинство программ — 1–2 дня. В первый день — лабораторные анализы, функциональная диагностика и УЗ-исследования, во второй — эндоскопическое обследование и консультации профильных специалистов. Затем — итоговое резюме по check-up.'],
+  ['Я живу не в Алматы — подойдёт ли мне check-up?', 'Да. Большинство программ проходят за 1–2 дня, поэтому обследование удобно совместить с поездкой в Алматы. Программу можно пройти в диагностическом стационаре — с пребыванием в палате и полным сопровождением.'],
   ['Амбулаторно или в стационаре — в чём разница?', 'Амбулаторно — без госпитализации, по согласованному графику; в стационаре — с пребыванием в палате и полным сопровождением.'],
   ['На каком оборудовании проходит обследование?', 'На оборудовании экспертного класса: УЗИ — на аппаратах GE LOGIQ E10s и GE Versana Premier, печень — на FibroScan 630 Expert, состав тела — на анализаторе InBody 770.'],
   ['Какие эндоскопические стойки используются?', 'Видеоколоноскопия и ЭГДС проходят на эндоскопической системе Olympus EVIS X1. В ней внедрены новейшие технологии для точной диагностики предраковых состояний и заболеваний ЖКТ на ранних стадиях.'],
@@ -48,20 +50,21 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
 ---
 <Base og="checkup" title="Check-up программы в Алматы — полное обследование за 1–2 дня | Interna Clinic" description="5 программ check-up с полным составом и ценами: базовая, гастро стандарт и расширенный, премиум мужской и женский. Профильные программы: гастро, кардио, эндокринология, женское здоровье." active="checkup">
   <PhotoHero image="hero-checkup" pos="40% 50%" eyebrow="Check-up" title="Полное обследование за 1–2 дня" sub="Полная картина здоровья без хождения по разным клиникам: анализы, УЗИ, эндоскопия и консультации специалистов — в одном месте, с личным координатором и итоговым резюме врача.">
-    <a class="btn btn-ghost" href="#programs">Выбрать программу</a><a class="btn btn-ghost" href="/checkup-request">Оставить заявку</a>
+    <a class="btn btn-build" href="/checkup-request">Собрать программу<span class="msr">arrow_forward</span></a>
   </PhotoHero>
   <SubNav items={[['Программы', '#programs'], ['Как проходит', '#how'], ['Стационар', '#stationary'], ['Профильные', '#dirs'], revs.length > 0 && ['Отзывы', '#reviews'], ['Вопросы', '#faq']].filter(Boolean)} />
 
   <section id="programs" style="padding:80px 0 0"><div class="shell cuex">
-    <div class="cuhead rv"><SecHead eyebrow="Программы" title="Выберите программу" /></div>
+    <div class="cuhead rv"><SecHead eyebrow="Программы" title="Подберите свою программу check-up" /></div>
     <div class="cupick rv d2" id="cuPick">
       <div class="vtabs">{programs.map((p) => <button type="button" class={`vtab${p.id === hot ? ' on' : ''}`} data-prog={p.id}><span class="n">{p.title}</span><span class="s">{short(p.title)}</span><span class="p">{p.price}</span><span class="msr">chevron_right</span></button>)}</div>
       <div class="cutrack" id="cuTrack">{programs.map((p) => <div class="cudet" data-det={p.id} hidden={p.id !== hot}>
         <div class="dh"><p class="kicker">{p.sub || 'Самая востребованная'}</p><h3>{p.title}</h3><p class="d">{p.desc || cnt(count(p))}</p></div>
         <div class="dp"><b>{p.price}</b></div>
         <div class="dk">{keyOf(p).map((x) => <span class="r"><span class="msr">check</span>{isFree(x) ? <span>{x} <span class="free">бесплатно</span></span> : x}</span>)}</div>
-        <details class="dfull"><summary>Полный состав · {cnt(count(p))}<span class="msr">expand_more</span></summary><div class="dg">{groupsOf(p).map((g) => <div class="g"><span class="t">{g.title}</span>{g.items.map((x) => <span class="r"><span class="msr">check</span>{isFree(x) ? <span>{x} <span class="free">бесплатно</span></span> : x}</span>)}</div>)}</div></details>
-        <div class="db"><a class="btn btn-primary" href="/checkup-request">Оставить заявку</a></div>
+        <details class="dfull"><summary><span class="st">Полный состав программы<small>{cnt(count(p))}</small></span><span class="tg"><span class="op">Раскрыть</span><span class="cl">Свернуть</span><span class="msr">expand_more</span></span></summary><div class="dg">{groupsOf(p).map((g) => <div class="g"><span class="t">{g.title}</span>{g.items.map((x) => <span class="r"><span class="msr">check</span>{isFree(x) ? <span>{x} <span class="free">бесплатно</span></span> : x}</span>)}</div>)}</div></details>
+        <a class="dst" href="#stationary"><span class="msr">bed</span><span>Можно пройти амбулаторно или в стационаре — с пребыванием в палате и полным сопровождением</span><span class="msr ar">arrow_forward</span></a>
+        <div class="db"><button type="button" class="btn btn-primary" data-cuq data-svc={`Check-up · ${p.title}`}>Оставить заявку</button></div>
       </div>)}</div>
     </div>
   </div></section>
@@ -75,10 +78,11 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
   <section id="stationary" style="padding:96px 0 0"><div class="shell"><div class="lay g60">
     <div class="main rv"><p class="kicker">Диагностический стационар</p><h2 class="h ov-h">Check-up с пребыванием в палате</h2>
       <p class="ov-p">Программу check-up можно пройти амбулаторно — без госпитализации, по согласованному графику — или в стационаре, с пребыванием в палате и полным сопровождением. Формат выбирается в заявке на check-up.</p>
+      <p class="ov-p"><b>Пациентам из регионов.</b> Большинство программ проходят за 1–2 дня, поэтому обследование удобно совместить с поездкой в Алматы. В стационаре — палата, сопровождение и все обследования в одном месте.</p>
       <p class="ov-p">Работу диагностического стационара курирует Малика Маликовна Азнабакиева, координатор Check-up центра, врач-гастроэнтеролог и гепатолог. Она координирует прохождение обследований и консультаций в рамках программы Check-up. По итогам обследования врач объясняет пациенту результаты и даёт рекомендации по дальнейшим действиям.</p></div>
     <div class="pcard w560 rv d2"><p class="kicker">Палата · сутки</p>
       {wards.map((p) => <div class="r"><span>{p[0].replace(/^Пребывание в стационаре \((.*), check-up\)$/, '$1').replace(/^./, (c) => c.toUpperCase())}</span><span>{p[2]}</span></div>)}
-      <div class="b"><a class="btn btn-primary" href="/checkup-request">Оставить заявку</a><a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу пройти check-up в стационаре."><span class="msr">chat</span>Спросить в WhatsApp</a></div>
+      <div class="b"><button type="button" class="btn btn-primary" data-cuq data-svc="Check-up в стационаре">Оставить заявку</button><a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу пройти check-up в стационаре."><span class="msr">chat</span>Спросить в WhatsApp</a></div>
     </div>
   </div></div></section>
 
@@ -93,7 +97,7 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
       <div class="dircards">{d.programs.map((p, j) => <article class={`dcard rv d${(j % 3) + 1}`}>
         <b class="t">{p.name}</b><span class="n">{cnt(p.items.length)}</span>
         <details><summary>Состав программы<span class="msr">expand_more</span></summary><ul>{p.items.map((x) => <li><span class="msr">check</span>{isFree(x) ? <span>{x} <span class="free">бесплатно</span></span> : x}</li>)}</ul>{p.note && <p class="note">{p.note}</p>}</details>
-        <button type="button" class="btn btn-line" data-book data-svc={`Check-up · ${p.name}`}>Оставить заявку</button>
+        <button type="button" class="btn btn-line" data-cuq data-svc={`Check-up · ${p.name}`}>Оставить заявку</button>
       </article>)}</div>
     </div>)}
   </div></section>
@@ -109,7 +113,8 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
 
   <section id="faq" style="padding:96px 0 0"><div class="shell"><Faq items={faq} kicker="Вопросы" title="Частые вопросы о check-up" /></div></section>
 
-  <Cta title="Подобрать программу check-up" text="Координатор выяснит жалобы и цели и подберёт программу." btn="Оставить заявку" svc="Check-up" />
+  <Cta title="Подобрать программу check-up" text="Координатор выяснит жалобы и цели и подберёт программу." btn="Оставить заявку" svc="Check-up" quick />
+  <CuQuick />
 
   <script is:inline>
     (() => {

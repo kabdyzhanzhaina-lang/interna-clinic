@@ -1,0 +1,39 @@
+---
+// Короткая заявка на check-up (просьба клиники): ФИО, телефон, город, способ связи — окно по кнопкам [data-cuq] на странице check-up;
+// подробный конструктор программы — /checkup-request. Хуки public/scripts/site.js: #cuQuick, #qName, #qPhone, #qCity, #qContact, #qAgree, #qSubmit, #qDone…
+---
+<div class="modal" id="cuQuick" role="dialog" aria-modal="true" aria-labelledby="qTitle">
+  <div class="mbox">
+    <div id="qForm">
+      <div class="mhead">
+        <div><p class="eyebrow">Check-up</p><h3 id="qTitle">Оставить заявку</h3></div>
+        <button type="button" class="x" id="qX" aria-label="Закрыть"><span class="msr">close</span></button>
+      </div>
+      <p class="sub">Координатор check-up центра свяжется с вами, подберёт программу и согласует день.</p>
+      <p class="qsvc" id="qSvc" hidden></p>
+      <div class="field"><label for="qName">ФИО</label><input id="qName" placeholder="Фамилия, имя, отчество" autocomplete="name" /></div>
+      <div class="mrow names">
+        <div class="field"><label for="qPhone">Телефон</label><input id="qPhone" placeholder="+7 ___ ___ __ __" inputmode="tel" autocomplete="tel" /></div>
+        <div class="field"><label for="qCity">Город</label><input id="qCity" placeholder="Например, Алматы" autocomplete="address-level2" /></div>
+      </div>
+      <div class="field"><span class="lbl">Как с вами связаться</span>
+        <div class="mpick" id="qContact"><button type="button" class="on">WhatsApp</button><button type="button">Звонок</button></div></div>
+      <label class="chk"><input type="checkbox" id="qAgree" /><span>Согласен(на) с <a href="/legal">политикой конфиденциальности</a> и обработкой персональных данных</span></label>
+      <div class="mbtns">
+        <button type="button" class="btn btn-deep" id="qSubmit">Отправить заявку</button>
+        <a class="btn btn-wa" href="#" data-wa="Здравствуйте! Хочу пройти check-up."><span class="msr">chat</span><span class="hide-d">Написать в WhatsApp</span><span class="hide-m">WhatsApp</span></a>
+      </div>
+      <p class="note">Заявка ни к чему не обязывает. Хотите сразу выбрать программу, формат и дату — <a href="/checkup-request">соберите программу</a>.</p>
+    </div>
+    <div id="qDone" hidden>
+      <div class="done">
+        <div class="ok"><span class="msr">check</span></div>
+        <p class="eyebrow">Check-up</p>
+        <h3>Заявка отправлена</h3>
+        <p class="sub" id="qDoneTxt"></p>
+        <p class="note">Координатор свяжется с вами в рабочее время.</p>
+        <button type="button" class="btn btn-line" id="qClose2">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>

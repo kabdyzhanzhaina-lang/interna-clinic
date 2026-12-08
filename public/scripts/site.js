@@ -397,6 +397,40 @@
   const waHref = (txt) => (window.WA || "https://wa.me/77007110550") + "?text=" + encodeURIComponent(txt + "\n— " + document.title.split(" — ")[0] + "\n" + location.href.split("?")[0]);
   $$("[data-wa]").forEach((a) => { a.href = waHref(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 
+  /* ── короткая заявка на check-up (окно #cuQuick по кнопкам [data-cuq]): ФИО, телефон, город, способ связи ── */
+  const qm = $("#cuQuick");
+  if (qm) {
+    document.body.appendChild(qm);   // окно стоит внутри .page (там transform) — переносим в body, чтобы fixed считался от экрана
+    let qSvc = "Check-up";
+    const qOpen = (svc) => {
+      qSvc = svc || "Check-up"; $("#qSvc").textContent = qSvc; $("#qSvc").hidden = qSvc === "Check-up";
+      qm.classList.add("open"); $("#qForm").hidden = false; $("#qDone").hidden = true; document.body.style.overflow = "hidden";
+      if (matchMedia("(min-width:701px)").matches) setTimeout(() => $("#qName").focus(), 320);
+    };
+    const qClose = () => { qm.classList.remove("open"); document.body.style.overflow = ""; };
+    document.addEventListener("click", (e) => { const b = e.target.closest("[data-cuq]"); if (b) { e.preventDefault(); qOpen(b.dataset.svc); } });
+    $("#qX").addEventListener("click", qClose); $("#qClose2").addEventListener("click", qClose);
+    qm.addEventListener("click", (e) => { if (e.target === qm) qClose(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") qClose(); });
+    $("#qContact").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#qContact button").forEach((x) => x.classList.toggle("on", x === b)); });
+    $("#qSubmit").addEventListener("click", async () => {
+      const name = $("#qName").value.trim(), phone = $("#qPhone").value.trim(), city = $("#qCity").value.trim(), contact = ($("#qContact .on") || {}).textContent || "";
+      if (!phone || !window.phoneOk(phone)) { $("#qPhone").focus(); $("#qPhone").style.borderColor = "#B4342C"; return; }
+      if (!$("#qAgree").checked) { $("#qAgree").focus(); $("#qAgree").parentElement.classList.add("err"); return; }
+      const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|yclid|ymclid|fbclid)/.test(k)));
+      // город — в message: воркер API хранит только известные поля
+      const payload = { type: "checkup", name, phone, service: qSvc, contact, message: city ? "Город: " + city : "", agree: true, page: location.pathname, referrer: document.referrer, ...utm };
+      const api = window.SITE_API ? window.SITE_API.replace(/\/$/, "") + "/lead" : null;
+      $("#qSubmit").disabled = true;
+      const sent = await window.sendLead(api, payload);
+      $("#qSubmit").disabled = false;
+      if (!sent) { window.leadFail($("#qForm .note"), T); return; }
+      $("#qDoneTxt").textContent = `${name ? name + ", " : ""}${qSvc}. ${T.confirm}${contact === "WhatsApp" ? "WhatsApp " : T.callTo}${phone}.`;
+      $("#qForm").hidden = true; $("#qDone").hidden = false;
+    });
+    $("#qAgree").addEventListener("change", () => $("#qAgree").parentElement.classList.remove("err"));
+  }
+
   /* ── подробная заявка на check-up ── */
   const cr = $("#cuReq");
   if (cr) {
@@ -414,6 +448,10 @@
       if (!phone || !window.phoneOk(phone)) { $("#cuPhone").focus(); $("#cuPhone").style.borderColor = "#B4342C"; return; }
       const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|ymclid|fbclid)/.test(k)));
       const payload = { type: "checkup", name, phone, program: val("program")[0] || "", format: val("format")[0] || "", who: val("who")[0] || "", sex: val("sex")[0] || "", age: val("age")[0] || "", goals: val("goals"), comment: $("#cuComment").value.trim(), date: $("#cuDate").value, time: val("time")[0] || "", channel: val("channel")[0] || "", agree: true, page: location.pathname, referrer: document.referrer, ...utm };
+      // воркер API хранит только известные поля (service, contact, message…) — раскладываем ответы конструктора по ним, иначе программа, цели и жалобы теряются
+      payload.service = "Check-up" + (payload.program ? " · " + payload.program : "");
+      payload.contact = payload.channel;
+      payload.message = [payload.who && "Для кого: " + payload.who, payload.sex && "Пол: " + payload.sex, payload.age && "Возраст: " + payload.age, payload.goals.length && "Что проверить: " + payload.goals.join(", "), payload.comment && "Жалобы: " + payload.comment].filter(Boolean).join("\n");
       const api = window.SITE_API ? window.SITE_API.replace(/\/$/, "") + "/lead" : null;
       $("#cuSubmit").disabled = true;
       const sent = await window.sendLead(api, payload);
