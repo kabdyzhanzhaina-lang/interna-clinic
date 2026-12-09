@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import PhotoHero from '../../components/PhotoHero.astro';
 import SubNav from '../../components/SubNav.astro';
 import Facts from '../../components/Facts.astro';
+import AgeList from '../../components/AgeList.astro';
 import SecHead from '../../components/SecHead.astro';
 import Steps from '../../components/Steps.astro';
 import DocRow from '../../components/DocRow.astro';
@@ -14,7 +15,7 @@ import ProfMemo from '../../components/ProfMemo.astro';
 import services from '../../data/services.json';
 import doctorsFile from '../../data/doctors.json';
 import promosFile from '../../data/promos.json';
-import { img, SITE, activePromos, untilLabel } from '../../lib/site.js';
+import { img, SITE, activePromos, untilLabel, hl, plain } from '../../lib/site.js';
 const doctors = doctorsFile.items.filter((d) => !d.hidden);
 
 export function getStaticPaths() { return Object.keys(services).map((slug) => ({ params: { slug } })); }
@@ -33,7 +34,7 @@ const steps = s.steps.length > 4 ? [s.steps[0], s.steps[2], s.steps[3], s.steps[
 const t = s.t.toLowerCase();
 // Падежи для заголовков: [зачем нужна…, кто проводит…, запишитесь на…]
 const w = { colonoscopy: ['Зачем нужна видеоколоноскопия', 'Кто проводит видеоколоноскопию', 'Запишитесь на видеоколоноскопию'], fgds: ['Зачем нужна ЭГДС', 'Кто проводит ЭГДС', 'Запишитесь на ЭГДС'], fibroscan: ['Зачем нужен FibroScan', 'Кто проводит FibroScan', 'Запишитесь на FibroScan'], ultrasound: ['Зачем нужно УЗИ', 'Кто проводит УЗИ', 'Запишитесь на УЗИ'], gastro: ['Зачем нужен приём гастроэнтеролога-гепатолога', 'Кто принимает', 'Запишитесь на приём'], endo: ['Зачем нужен приём эндокринолога', 'Кто принимает', 'Запишитесь на приём'] }[slug] || [`Зачем нужна ${t}`, 'Кто проводит', 'Запишитесь на приём'];
-const jsonld = { '@context': 'https://schema.org', '@type': 'MedicalProcedure', name: s.t, description: s.sub, offers: s.prices.map((p) => ({ '@type': 'Offer', name: p[0], price: p[2].replace(/[^\d]/g, ''), priceCurrency: 'KZT' })) };
+const jsonld = { '@context': 'https://schema.org', '@type': 'MedicalProcedure', name: s.t, description: s.sub, offers: s.prices.map((p) => ({ '@type': 'Offer', name: p[0], price: plain(p[2]).replace(/[^\d]/g, ''), priceCurrency: 'KZT' })) };
 const whyP = s.why.split(/(?<=\.)\s+(?=[А-ЯA-Z])/);
 const specs = s.equip.specs || [];
 // Подготовка (макет Prep): короткие шаги из данных услуги, полная памятка — на /prepare#id
@@ -61,19 +62,31 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
   {slug === 'gastro' && <section style="padding:48px 0 0"><div class="shell"><ProfMemo /></div></section>}
 
   <section id="overview" style="padding:80px 0 0"><div class="shell"><div class="lay ov">
-    <div class="main rv"><p class="kicker">Зачем</p><h2 class="h ov-h">{w[0]}</h2>{whyP.map((p) => <p class="ov-p">{p}</p>)}<a class="link" href="/about#equip">Подробнее об оборудовании <span class="msr">arrow_forward</span></a></div>
+    {/* ov — текст клиники блоками [{h, ps}]: первый заголовок h2, следующие h3; ==маркер== — выделенные клиникой фразы */}
+    <div class="main rv">{s.ov ? <><p class="kicker">Обзор</p>{s.ov.map((b, i) => <>{i === 0 ? <h2 class="h ov-h">{b.h}</h2> : <h3 class="ov-h3">{b.h}</h3>}{b.ps.map((x) => <p class="ov-p" set:html={hl(x)} />)}</>)}</> : <><p class="kicker">Зачем</p><h2 class="h ov-h">{w[0]}</h2>{whyP.map((p) => <p class="ov-p">{p}</p>)}</>}<a class="link" href="/about#equip">Подробнее об оборудовании <span class="msr">arrow_forward</span></a></div>
     <div class="imgcap rv d2"><div class="im"><img src={img(s.equip.img)} alt={s.equip.n} loading="lazy" style={s.equip.pos && `object-position:${s.equip.pos}`} /></div><span class="cap">{s.equip.n}</span></div>
   </div></div></section>
 
+  {/* age.first — блок «Профилактика» до показаний (порядок в тексте клиники для ЭГДС) */}
+  {s.age && s.age.first && <AgeList id="age" eb={s.age.eb || 'Профилактика'} h={s.age.h} lead={s.age.lead} items={s.age.items} />}
+
   {/* recommend — «Кому рекомендовано» выпадающим списком (FibroScan, документ клиники) вместо карточек «Когда стоит записаться» */}
   {s.recommend ? <section id="indications" style="padding:80px 0 0"><div class="shell"><div class="lay g60">
-    <div class="reclead rv"><p class="kicker">Показания</p><h2 class="h">{s.recommend.h}</h2><p class="ov-p">{s.recommend.lead}</p></div>
-    <div class="main rv d2"><Accordion items={s.recommend.items} open={-1} /></div>
+    <div class="reclead rv"><p class="kicker">Показания</p><h2 class="h">{s.recommend.h}</h2><p class="ov-p">{s.recommend.lead}</p>
+      {s.recommend.key && <div class="reckey"><b set:html={hl(s.recommend.key.h)} /><ul>{s.recommend.key.list.map((x) => <li set:html={hl(x)} />)}</ul></div>}</div>
+    <div class="main rv d2">{s.recommend.accH && <p class="acch">{s.recommend.accH}</p>}<Accordion items={s.recommend.items} open={-1} /></div>
   </div></div></section> : <section id="indications" style="padding:80px 0 0"><div class="shell">
-    <SecHead eyebrow="Показания" title="Когда стоит записаться" />
-    <div class="ind3">{s.checks.map((c, i) => <div class={`ind rv d${(i % 3) + 1}`}><span class="msr">check_circle</span><span class="i"><b>{c}</b></span></div>)}</div>
+    <SecHead eyebrow="Показания" title={s.checksH || 'Когда стоит записаться'} />
+    {s.checksLead && <p class="indlead rv">{s.checksLead}</p>}
+    <div class="ind3">{s.checks.map((c, i) => <div class={`ind rv d${(i % 3) + 1}`}><span class="msr">check_circle</span><span class="i"><b set:html={hl(c)} /></span></div>)}</div>
     {s.checksNote && <p class="indnote rv">{s.checksNote}</p>}
+    {s.checksAlert && <p class="indalert rv"><span class="msr" aria-hidden="true">local_hospital</span><span set:html={hl(s.checksAlert)} /></p>}
   </div></section>}
+
+  {/* age — «С какого возраста…» (текст клиники для видеоколоноскопии): строки [жирный вывод, пояснение] */}
+  {s.age && !s.age.first && <AgeList id="age" eb={s.age.eb || 'Профилактика'} h={s.age.h} lead={s.age.lead} items={s.age.items} />}
+  {/* freq — «Как часто проходить» (ЭГДС): тот же список */}
+  {s.freq && <AgeList id="freq" eb={s.freq.eb || 'Наблюдение'} h={s.freq.h} lead={s.freq.lead} items={s.freq.items} />}
 
   {/* more — смысловые блоки из текста клиники: [иконка, заголовок, [абзацы]] */}
   {s.more && <section style="padding:80px 0 0"><div class="shell"><div class="grid2">{s.more.map(([ic, h, ps], i) => <div class={`icard ice big rv d${i + 1}`}><span class="msr">{ic}</span><b>{h}</b>{ps.map((x) => <p>{x}</p>)}</div>)}</div></div></section>}
@@ -95,12 +108,15 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
 
   <section id="docs" style="padding:80px 0 0"><div class="shell">
     <SecHead eyebrow="Врачи" title={w[1]} link={['Все врачи', '/doctors']} />
+    {s.docsNote && <p class="indlead rv" set:html={hl(s.docsNote)} />}
     <div class="cols2 rv"><div>{rel.slice(0, half).map((d) => <DocRow d={d} />)}</div><div>{rel.slice(half).map((d) => <DocRow d={d} />)}</div></div>
   </div></section>
 
   <section id="price" style="padding:80px 0 96px"><div class="shell"><div class="lay g60">
     <div class="pcol w560"><div class="pcard rv"><p class="kicker">Стоимость</p>
-      {s.prices.map((p) => <div class="r"><span>{p[0]}{p[1] && <small> · {p[1]}</small>}</span><span>{p[2]}</span></div>)}
+      {s.prices.map((p) => <div class="r"><span>{p[0]}{p[1] && <small> · {p[1]}</small>}</span><span set:html={hl(p[2])} /></div>)}
+      {/* promoRow — комбо из акции строкой в ценах, только пока акция действует */}
+      {s.promoRow && promo && <div class="r"><span>{s.promoRow[0]}<small> · {s.promoRow[1]}</small></span><span>{promo.p}</span></div>}
       {/* priceCat — раздел прайса этой услуги: ссылка на все позиции раздела */}
       {s.priceCat && <a class="link blue" style="margin-top:16px" href={`/prices#${encodeURIComponent(s.priceCat)}`}>Все цены раздела «{s.priceCat}»<span class="msr" aria-hidden="true">arrow_forward</span></a>}
       <div class="b"><button class="btn btn-primary" data-book data-svc={s.t}>Записаться на приём</button><a class="btn btn-wa" href="#" data-wa={`Здравствуйте! Хочу записаться: ${s.t}.`}><span class="msr">chat</span>Спросить в WhatsApp</a></div>
@@ -118,5 +134,5 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
     </a>)}</div>
   </div></section>}
 
-  <Cta title={w[2]} text="Позвоните или оставьте заявку — администратор подберёт время." svc={s.t} />
+  <Cta title={s.ctaT || w[2]} text={s.ctaText || 'Позвоните или оставьте заявку — администратор подберёт время.'} svc={s.t} />
 </Base>

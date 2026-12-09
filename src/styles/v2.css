@@ -1737,3 +1737,29 @@ body:has(#cuPick) :is(#how,#dirs,#reviews,#faq){padding-top:64px!important}
 .cudet .dst .msr{font-size:22px;color:var(--blue);flex:none}
 .cudet .dst .ar{margin-left:auto;font-size:20px;transition:transform .3s var(--ease)}.cudet .dst:hover .ar{transform:translateX(3px)}
 @media(max-width:700px){.cudet .dfull summary .tg{font-size:14px;gap:8px}.cudet .dst{font-size:14px;padding:12px 14px}}
+
+/* Тексты клиники для видеоколоноскопии и FibroScan: ==маркер== — фразы, выделенные клиникой жёлтым */
+mark.hl{background:linear-gradient(transparent 52%,#FBE3B0 52%,#FBE3B0 92%,transparent 92%);color:inherit;font-weight:600;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ov-h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.2;color:var(--black);margin:36px 0 4px}
+.dfacts.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.dfacts.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.dfacts.c5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.indlead{margin:-8px 0 28px;max-width:760px;font-size:17px;line-height:1.55;color:var(--g600)}
+.reckey{margin:28px 0 0;padding:24px 24px 20px;border-radius:16px;background:var(--ice50);border:1px solid #D6ECF8}
+.reckey b{display:block;font-size:17px;color:var(--black);margin-bottom:12px}
+.reckey ul{list-style:none;margin:0;padding:0}
+.reckey li{position:relative;padding-left:22px;font-size:15px;line-height:1.5;color:var(--g600);margin:0 0 10px}
+.reckey li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.acch{font-size:15px;font-weight:600;color:var(--black);margin:0 0 12px}
+.agel .r{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;padding:28px 0;border-top:1px solid var(--g200)}
+.agel .r:last-child{border-bottom:1px solid var(--g200)}
+.agel b{font-size:19px;line-height:1.35;font-weight:600;color:var(--black)}
+.agel p{margin:0;font-size:16px;line-height:1.6;color:var(--g600);max-width:640px}
+@media(max-width:800px){.agel .r{grid-template-columns:1fr;gap:10px;padding:22px 0}.agel b{font-size:17px}.ov-h3{font-size:24px}}
+.acc2 .acc-a b{color:var(--black);font-weight:600}
+.dfacts.long .dfact b{font-size:24px;line-height:1.2}
+/* срочное предупреждение в показаниях (ЭГДС: признаки кровотечения) */
+.indalert{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;max-width:760px;padding:16px 20px;border-radius:14px;background:#FDEDEC;color:#5B1A16;font-size:16px;line-height:1.55}
+.indalert .msr{color:#C8372D;font-size:22px;flex:none;margin-top:1px}
+.indalert b{color:#9F1F17}
+.agel b mark.hl{font-weight:inherit}

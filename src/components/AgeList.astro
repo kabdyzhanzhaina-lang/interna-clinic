@@ -1,0 +1,13 @@
+---
+// Список «жирный вывод — пояснение» из текстов клиники (возраст обследования, частота ЭГДС).
+// ==маркер== и **жирный** — выделения клиники (hl в lib/site.js).
+import SecHead from './SecHead.astro';
+import { hl } from '../lib/site.js';
+interface Props { id: string; eb: string; h: string; lead?: string; items: [string, string][] }
+const { id, eb, h, lead, items } = Astro.props;
+---
+<section id={id} style="padding:80px 0 0"><div class="shell">
+  <SecHead eyebrow={eb} title={h} />
+  {lead && <p class="indlead rv" set:html={hl(lead)} />}
+  <div class="agel">{items.map(([b, t]) => <div class="r rv"><b set:html={hl(b)} /><p set:html={hl(t)} /></div>)}</div>
+</div></section>

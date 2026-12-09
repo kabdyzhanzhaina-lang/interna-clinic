@@ -30,3 +30,9 @@ export const priceRank = (name) => { const i = PRICE_FIRST.findIndex((re) => re.
 const GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 export const activePromos = (items) => { const today = new Date().toISOString().slice(0, 10); return (items || []).filter((p) => !p.hidden && (!p.until || p.until >= today)); };
 export const untilLabel = (p) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p?.until || ''); return m ? `До ${+m[3]} ${GEN[+m[2] - 1]}` : 'Акция'; };
+
+// Выделение в текстах клиники: ==фраза== — маркер (жёлтым отмечено в документе клиники), **фраза** — полужирный.
+// Текст сначала экранируется, поэтому результат можно отдавать в set:html. plain — то же без разметки (JSON-LD, meta).
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const hl = (s) => esc(s).replace(/==(.+?)==/g, '<mark class="hl">$1</mark>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+export const plain = (s) => String(s ?? '').replace(/==|\*\*/g, '');

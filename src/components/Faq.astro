@@ -1,8 +1,9 @@
 ---
 // Вопросы (макет FAQ-блока в правой колонке / отдельной секции): айбрау, H 36, аккордеон макета + FAQPage JSON-LD
 import Accordion from './Accordion.astro';
+import { plain } from '../lib/site.js';
 const { items, kicker = 'Вопросы', title = 'Частые вопросы' } = Astro.props;
-const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((q) => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) };
+const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((q) => ({ '@type': 'Question', name: plain(Array.isArray(q) ? q[0] : q.q), acceptedAnswer: { '@type': 'Answer', text: plain(Array.isArray(q) ? q[1] : [...q.a, ...(q.list || []), ...(q.post || [])].join(' ')) } })) };
 ---
 <div class="faqb">
   <div class="rv"><p class="kicker">{kicker}</p><h2 class="h" set:html={title} /></div>
