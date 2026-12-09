@@ -1739,7 +1739,7 @@ body:has(#cuPick) :is(#how,#dirs,#reviews,#faq){padding-top:64px!important}
 @media(max-width:700px){.cudet .dfull summary .tg{font-size:14px;gap:8px}.cudet .dst{font-size:14px;padding:12px 14px}}
 
 /* Тексты клиники для видеоколоноскопии и FibroScan: ==маркер== — фразы, выделенные клиникой жёлтым */
-mark.hl{background:linear-gradient(transparent 52%,#FBE3B0 52%,#FBE3B0 92%,transparent 92%);color:inherit;font-weight:600;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.hl{background:none;color:inherit;font-weight:600;padding:0;text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-skip-ink:auto}
 .ov-h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.2;color:var(--black);margin:36px 0 4px}
 .dfacts.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1100px){.dfacts.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1763,3 +1763,5 @@ mark.hl{background:linear-gradient(transparent 52%,#FBE3B0 52%,#FBE3B0 92%,trans
 .indalert .msr{color:#C8372D;font-size:22px;flex:none;margin-top:1px}
 .indalert b{color:#9F1F17}
 .agel b mark.hl{font-weight:inherit}
+/* tall — выше обычного хиро: фасад клиники на акциях виден от крыши до входа (просьба клиники) */
+@media(min-width:801px){.photohero.tall{min-height:680px}}
