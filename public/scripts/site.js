@@ -282,6 +282,19 @@
   const mnavSet = (on) => { mnav.classList.toggle("open", on); document.body.classList.toggle("mn-open", on); $("#burger").setAttribute("aria-expanded", on ? "true" : "false"); };
   $("#burger").addEventListener("click", () => mnavSet(true));
   $("#mnavX").addEventListener("click", () => mnavSet(false));
+  // текущая страница в меню: раздел подсвечен; «Услуги» раскрыты только на страницах услуг
+  {
+    const norm = (u) => (u.replace(/^\/kk(?=\/|$)/, "").replace(/\/+$/, "") || "/");
+    const here = norm(location.pathname);
+    const sect = /^\/doctor\//.test(here) ? "/doctors" : /^\/article\//.test(here) ? "/media" : /^\/news\//.test(here) ? "/news" : /^\/checkup-request/.test(here) ? "/checkup" : here;
+    let svc = /^\/(service|uslugi|services)(\/|$)/.test(here);
+    $$(".mn-nav > a, .mn-svc .sub a, .mn-sec a", mnav).forEach((a) => {
+      const h = norm(new URL(a.href, location.href).pathname);
+      if (h === here || h === sect) { a.classList.add("on"); a.setAttribute("aria-current", "page"); if (a.closest(".sub")) svc = true; }
+    });
+    const det = $(".mn-svc", mnav);
+    if (det) { det.open = svc; if (svc) $("summary", det).classList.add("on"); }
+  }
   $$(".mn-nav a, .mn-sec a, .mn-lang a", mnav).forEach((a) => a.addEventListener("click", () => mnavSet(false)));
   addEventListener("keydown", (e) => { if (e.key === "Escape") mnavSet(false); });
   const w = $("#ddWrap");

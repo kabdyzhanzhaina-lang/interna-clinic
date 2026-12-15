@@ -1784,9 +1784,40 @@ label.chk + .ferr{margin:-4px 0 0 30px}
 @media(max-width:1000px){.arail{display:none!important}}
 .pnone{margin:8px 0 24px;padding:20px 24px;border-radius:16px;background:var(--ice50);font-size:16px;color:var(--g600)}.pnone a{color:var(--blue);font-weight:600}
 /* карточки check-up на главной: на 1024 содержимое распирало сетку шире экрана */
-.cucards{grid-template-columns:repeat(3,minmax(0,1fr))}.cuc .btn{white-space:normal;text-align:left}
+@media(min-width:1001px){.cucards{grid-template-columns:repeat(3,minmax(0,1fr))}}.cuc .btn{white-space:normal;text-align:left}
 /* иконки шапки на телефоне: область нажатия 44×44 вместо 22×22, иконка того же размера */
 @media(max-width:1100px){.hdr .hcall,.hdr .hsearch,.hdr .burger{min-width:44px;min-height:44px;margin:-11px -6px;place-items:center;justify-content:center;align-items:center}}
 /* казахский заголовок главной длиннее русского: на 1001–1200 уменьшаем, чтобы влезал в экран */
 @media(min-width:1001px) and (max-width:1200px){.hero3 h1.kkh{font-size:76px}.hero3 h1.kkh em{font-size:76px}}
 @media(min-width:701px) and (max-width:1000px){.hero3 h1.kkh{font-size:52px;gap:18px}.hero3 h1.kkh em{font-size:52px}}
+/* иконка в карточках «Часто проходят вместе»: общий .tile давал отступ 26px и сдвигал значок в угол */
+.relcard .tile{padding:0;gap:0}
+/* мобильное меню: «Interna KIDS» одной строкой, текущая страница подсвечена */
+.mnav .mn-nav>a .kidsw{margin:0 auto 0 .3em}
+.mnav .mn-nav>a.on,.mnav .mn-svc summary.on{color:var(--blue)}
+.mnav .mn-nav>a.on .msr{color:var(--blue)}
+.mnav .mn-nav>a.on::before,.mnav .mn-svc summary.on::before{content:"";position:absolute;left:-20px;top:50%;width:4px;height:28px;margin-top:-14px;border-radius:0 4px 4px 0;background:var(--blue)}
+.mnav .mn-nav>a,.mnav .mn-svc summary{position:relative}
+.mnav .mn-svc .sub a.on{color:var(--blue);background:var(--ice50);border-radius:12px;margin:0 -10px;padding:8px 10px;font-weight:600}
+.mnav .mn-sec a.on{color:var(--blue);font-weight:600}
+/* блог: обложки видео и подкастов 16:9 — надписи на кадрах не обрезаются */
+.mv3 .item .img{height:auto!important;aspect-ratio:16/9}
+.mv3 .item .img img{width:100%;height:100%;object-fit:cover}
+.mhero .img{height:auto;aspect-ratio:16/9;max-height:none}
+/* Check-up на телефоне, новая схема: программы — список строк с ценой (всё видно сразу, без ленты вбок),
+   под ним одна карточка выбранной программы во всю ширину */
+@media(max-width:700px){
+#cuPick .vtabs{flex-direction:column;gap:8px;width:auto;margin:0;padding:0;overflow:visible}
+#cuPick .vtab{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;padding:14px 16px;border:1.5px solid var(--g200);border-radius:16px;background:#fff;text-align:left}
+#cuPick .vtab::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--g300,#C9D3DB);box-sizing:border-box;transition:border .2s}
+#cuPick .vtab .s{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:normal;color:var(--black)}
+#cuPick .vtab .p{flex:none;font-size:15px;font-weight:600;color:var(--g600)}
+#cuPick .vtab.on{background:var(--ice50);border-color:var(--blue)}
+#cuPick .vtab.on::before{border:6px solid var(--blue)}
+#cuPick .vtab.on .s{color:var(--black)}#cuPick .vtab.on .p{color:var(--blue)}
+#cuPick .cutrack{display:block;overflow:visible;margin:0;padding:0;scroll-snap-type:none}
+#cuPick .cutrack .cudet{display:flex!important;width:auto;flex:none;padding:24px 20px;gap:18px;border-radius:20px;animation:fadeUp .4s var(--ease)}
+#cuPick .cutrack .cudet[hidden]{display:none!important}
+#cuPick .cutrack .cudet .kicker{font-size:13px}
+#cuPick .cutrack .cudet h3{font-size:23px;hyphens:auto;overflow-wrap:normal}
+}

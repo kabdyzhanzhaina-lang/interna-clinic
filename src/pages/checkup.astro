@@ -60,7 +60,7 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
     <div class="cupick rv d2" id="cuPick">
       <div class="vtabs">{programs.map((p) => <button type="button" class={`vtab${p.id === hot ? ' on' : ''}`} data-prog={p.id}><span class="n">{p.title}</span><span class="s">{short(p.title)}</span><span class="p">{p.price}</span><span class="msr">chevron_right</span></button>)}</div>
       <div class="cutrack" id="cuTrack">{programs.map((p) => <div class="cudet" data-det={p.id} hidden={p.id !== hot}>
-        <div class="dh"><p class="kicker">{p.sub || 'Самая востребованная'}</p><h3>{p.title}</h3><p class="d">{p.desc || cnt(count(p))}</p></div>
+        <div class="dh"><p class="kicker">{p.id === hot ? 'Самая востребованная' : (p.sub || 'Программа check-up')}</p><h3>{p.title}</h3><p class="d">{p.desc || cnt(count(p))}</p></div>
         <div class="dp"><b>{p.price}</b></div>
         <div class="dk">{keyOf(p).map((x) => <span class="r"><span class="msr">check</span>{isFree(x) ? <span>{x} <span class="free">бесплатно</span></span> : x}</span>)}</div>
         <details class="dfull"><summary><span class="st">Полный состав программы<small>{cnt(count(p))}</small></span><span class="tg"><span class="op">Раскрыть</span><span class="cl">Свернуть</span><span class="msr">expand_more</span></span></summary><div class="dg">{groupsOf(p).map((g) => <div class="g"><span class="t">{g.title}</span>{g.items.map((x) => <span class="r"><span class="msr">check</span>{isFree(x) ? <span>{x} <span class="free">бесплатно</span></span> : x}</span>)}</div>)}</div></details>
@@ -131,7 +131,8 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
         pick.querySelectorAll('.vtab').forEach((x) => x.classList.toggle('on', x === b));
         pick.querySelectorAll('.cudet').forEach((d) => { d.hidden = d.dataset.det !== b.dataset.prog; });
         // телефон: все карточки в ленте — листаем к выбранной, чип — в видимую часть строки
-        if (mob.matches) { const c = track.querySelector(`[data-det="${b.dataset.prog}"]`); if (c) slide(track, c, syncing); reveal(b.parentElement, b, syncing); }
+        // телефон: список программ над карточкой — если карточка ушла за экран, показываем её начало
+        if (mob.matches && !syncing) { const c = track.querySelector(`[data-det="${b.dataset.prog}"]`); if (c && c.getBoundingClientRect().top > innerHeight - 160) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       });
       // свайп ленты подсвечивает чип текущей программы
       let t;

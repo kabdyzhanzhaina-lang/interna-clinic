@@ -42,7 +42,7 @@ const cuMin = checkupsFile.programs.map((p) => p.price).filter(Boolean).sort((a,
 const hsvc = [svc('colonoscopy', 'Видеоколоноскопия'), svc('fgds'), svc('fibroscan'), svc('gastro'), { t: 'Check-up', price: cuMin, icon: 'checklist', href: '/checkup' }];
 // Программы check-up (макет CheckupSec): три карточки — название и цена из данных, три главных пункта программы
 // на главной — программы с заполненной карточкой «home» (eb — надпись сверху, hi — 3 пункта)
-const cuProgs = checkupsFile.programs.filter((p) => p.home?.hi?.length).slice(0, 3).map((p) => ({ ...p, eb: p.home.eb, hi: p.home.hi }));
+const cuProgs = checkupsFile.programs.filter((p) => p.home?.hi?.length).slice(0, 3).map((p) => ({ ...p, eb: p.hot ? p.home.eb : (p.sub || p.home.eb), hi: p.home.hi }));
 // Отзывы (макет ReviewsSec): три первых отзыва, цитата обрезается по границе предложения
 const srcOf = (r) => (/2ГИС/i.test(r.src) ? '2ГИС' : /google/i.test(r.src) ? 'Google' : r.src);
 const topicOf = (s) => (/эндоскоп|гастроскоп|колоноскоп|ЭГДС|ФГДС/i.test(s) ? 'Эндоскопия' : /печен|гепат|фиброскан|fibroscan/i.test(s) ? 'Гепатология' : /стационар|палат|лежал/i.test(s) ? 'Стационар' : /(?<![а-яё])(ребён|ребен|дет[иейскя]|сын|доч[ьке])/i.test(s) ? 'Interna KIDS' : 'Приём');
