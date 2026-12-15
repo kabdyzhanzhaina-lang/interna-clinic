@@ -69,6 +69,44 @@ const leadCard = (lead) => [
   lead.utm_source ? `Реклама: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}${lead.utm_term ? ' / ' + lead.utm_term : ''}` : '',
 ].filter(Boolean).join('\n');
 
+// Поля сделки «Колл центр» в Битрикс24 internaclinic (коды из crm.deal.fields). Лид их не переносит — заполняем в сделке после конвертации.
+// «Дата и время записи» намеренно не трогаем: с сайта приходит желаемое время, а не запись; от этого поля зависят роботы и уведомления пациенту.
+const DF = {
+  direction: 'UF_CRM_1748430318121',   // Направление услуги: 1060 Стационар, 1062 Видеокапсула, 1064 Баллон, 1066 Запись к врачу, 1092 Чек-ап
+  checkupType: 'UF_CRM_1789014768781', // Тип Чекап: 3111 Стационар, 3113 Амбулаторно
+  checkup: 'UF_CRM_1787745817351',     // Какой чекап Вас интересует?
+  doctor: 'UF_CRM_1771783582854',      // Врач (строка)
+  comment: 'UF_CRM_1688101424934',     // Комментарий.
+  city: 'UF_CRM_1710360213098',        // Город обращения (строка)
+  heard: 'UF_CRM_1776662771370',       // Откуда узнали о нас: 2901 Google, 2903 Instagram, 2905 2GIS
+};
+function dealFields(lead) {
+  const t = leadType(lead), svc = String(lead.service || '').trim(), low = `${svc} ${lead.page || ''}`.toLowerCase();
+  const f = {};
+  if (t === 'checkup') f[DF.direction] = 1092;
+  else if (/баллон|baloon/.test(low)) f[DF.direction] = 1064;
+  else if (/капсул|capsule/.test(low)) f[DF.direction] = 1062;
+  else if (/стационар/.test(low)) f[DF.direction] = 1060;
+  else if (t !== 'vacancy') f[DF.direction] = 1066;
+  if (t === 'checkup') {
+    const prog = svc.replace(/^check-?up\s*·?\s*/i, '').trim();
+    if (prog) f[DF.checkup] = prog;
+    if (/амбулатор/i.test(lead.format)) f[DF.checkupType] = 3113;
+    else if (/стационар/i.test(lead.format)) f[DF.checkupType] = 3111;
+  }
+  const doc = svc.match(/^Приём\s*·\s*(.+)$/);
+  if (doc) f[DF.doctor] = doc[1].trim();
+  const city = String(lead.message || '').match(/Город:\s*([^\n]+)/);
+  if (city) f[DF.city] = city[1].trim();
+  const src = `${lead.utm_source || ''} ${lead.gclid ? 'google' : ''} ${lead.referrer || ''}`.toLowerCase();
+  if (/google/.test(src)) f[DF.heard] = 2901; else if (/instagram|\big\b/.test(src)) f[DF.heard] = 2903; else if (/2gis/.test(src)) f[DF.heard] = 2905;
+  f[DF.comment] = [
+    svc && `Услуга: ${svc}`, (lead.date || lead.time) && `Желаемое время: ${[lead.date, lead.time].filter(Boolean).join(', ')}`,
+    lead.format && `Формат: ${lead.format}`, lead.contact && `Связь: ${lead.contact}`, lead.message && String(lead.message).replace(/\n/g, '; '),
+  ].filter(Boolean).join(' · ').slice(0, 1000);
+  return f;
+}
+
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
@@ -129,6 +167,7 @@ async function commentDeal(lead, leadId, cfg) {
     const deals = await call('crm.deal.list', { filter: { LEAD_ID: leadId }, select: ['ID'] }).catch(() => null);
     if (deals?.length) { target = { ENTITY_TYPE: 'deal', ENTITY_ID: deals[0].ID }; break; }
   }
+  if (target.ENTITY_TYPE === 'deal') await call('crm.deal.update', { id: target.ENTITY_ID, fields: dealFields(lead) }).catch(() => null);
   await call('crm.timeline.comment.add', { fields: { ...target, COMMENT: leadCard(lead) } }).catch(() => null);
 }
 
