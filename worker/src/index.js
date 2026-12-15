@@ -48,6 +48,27 @@ const leadComment = (lead) => [
   lead.gclid ? `gclid: ${lead.gclid}` : '', lead.yclid ? `yclid: ${lead.yclid}` : '', lead.fbclid ? `fbclid: ${lead.fbclid}` : '',
 ].filter(Boolean).join('\n');
 
+// +77015141992 → +7 (701) 514-19-92 — как в заявках со старого сайта
+const fmtPhone = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 && /^[78]/.test(d) ? `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9)}` : p; };
+// что за заявка — в заголовок сделки и в поле «Форма» (UF_CRM_FORMNAME, то же поле, куда Tilda писала «Записаться»)
+const FORM_NAMES = { visit: 'Запись на приём', checkup: 'Check-up', kids: 'Interna KIDS', vacancy: 'Вакансия', promo: 'Акция' };
+const formName = (lead) => {
+  const kind = FORM_NAMES[leadType(lead)], svc = String(lead.service || '').trim();
+  if (!svc) return kind;
+  return svc.toLowerCase().startsWith(kind.toLowerCase()) ? svc : `${kind} · ${svc}`;
+};
+const pageUrl = (p) => { const page = String(p || '/'); return 'https://internaclinic.kz' + (page === '/' ? '/' : page.replace(/\/+$/, '')); };
+// карточка заявки для ленты сделки: построчно, только заполненное
+const leadCard = (lead) => [
+  `Заявка с сайта: ${formName(lead)}`,
+  lead.name ? `Имя: ${lead.name}` : '', `Телефон: ${fmtPhone(lead.phone)}`,
+  lead.date ? `Дата: ${lead.date}` : '', lead.time ? `Время: ${lead.time}` : '', lead.slot && !lead.date ? `Желаемое время: ${lead.slot}` : '',
+  lead.format ? `Формат: ${lead.format}` : '', lead.contact ? `Как связаться: ${lead.contact}` : '',
+  lead.position ? `Должность: ${lead.position}` : '', lead.message ? `\n${lead.message}\n` : '', lead.resumeName ? `Резюме: ${lead.resumeName} (во вложении письма)` : '',
+  `Страница заявки: ${pageUrl(lead.page)}`, lead.referrer ? `Пришёл со страницы: ${lead.referrer}` : '',
+  lead.utm_source ? `Реклама: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}${lead.utm_term ? ' / ' + lead.utm_term : ''}` : '',
+].filter(Boolean).join('\n');
+
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 
@@ -74,15 +95,15 @@ async function toBitrix(lead, cfg) {
   // Время — московское, как в заявках Tilda и в часовом поясе портала.
   const ts = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
     .format(new Date()).replace(',', '');
-  const page = String(lead.page || '/');
   const fields = {
-    TITLE: `Заявка с сайта ${lead.phone} от ${ts}`,
+    TITLE: `Заявка с сайта ${fmtPhone(lead.phone)} от ${ts} · ${formName(lead)}`,
     NAME: lead.name || '',
     PHONE: [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }],
     STATUS_ID: cfg.statusId || 'NEW',               // стадия «Новый лид» (код из CRM → Настройки → Стадии лидов)
     SOURCE_ID: cfg.sourceId || 'WEB',
-    SOURCE_DESCRIPTION: 'https://internaclinic.kz' + (page === '/' ? '/' : page.replace(/\/+$/, '')),
-    COMMENTS: leadComment(lead),
+    SOURCE_DESCRIPTION: pageUrl(lead.page),
+    UF_CRM_FORMNAME: formName(lead),
+    COMMENTS: leadCard(lead).replace(/\n/g, '<br>'),
     UTM_SOURCE: lead.utm_source || '', UTM_MEDIUM: lead.utm_medium || '', UTM_CAMPAIGN: lead.utm_campaign || '', UTM_CONTENT: lead.utm_content || '', UTM_TERM: lead.utm_term || '',
   };
   if (cfg.assignedById) fields.ASSIGNED_BY_ID = cfg.assignedById;
@@ -92,6 +113,23 @@ async function toBitrix(lead, cfg) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok || data.error) throw new Error(`Битрикс24: ${data.error_description || data.error || r.status}`);
   return { id: data.result, tags };
+}
+
+// Робот портала сразу превращает лид в сделку «Колл центр → Новый лид», а поле «Комментарий» в карточке сделки не выведено.
+// Поэтому детали заявки дублируем комментарием в ленту сделки — колл-центр видит их сразу под «Создана сделка».
+async function commentDeal(lead, leadId, cfg) {
+  if (!cfg.webhook || !leadId) return;
+  const call = async (method, body) => {
+    const r = await fetch(cfg.webhook.replace(/\/+$/, '') + `/${method}.json`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return (await r.json().catch(() => ({}))).result;
+  };
+  let target = { ENTITY_TYPE: 'lead', ENTITY_ID: leadId };
+  for (let i = 0; i < 6; i++) {
+    await new Promise((res) => setTimeout(res, 1500));
+    const deals = await call('crm.deal.list', { filter: { LEAD_ID: leadId }, select: ['ID'] }).catch(() => null);
+    if (deals?.length) { target = { ENTITY_TYPE: 'deal', ENTITY_ID: deals[0].ID }; break; }
+  }
+  await call('crm.timeline.comment.add', { fields: { ...target, COMMENT: leadCard(lead) } }).catch(() => null);
 }
 
 /* ───────── запасной канал: письмо ───────── */
@@ -299,7 +337,7 @@ document.getElementById('test').onclick=async()=>{msg.textContent='Отправ�
 /* ───────── роутер ───────── */
 export default {
   async scheduled(_ev, env, ctx) { ctx.waitUntil(retryPending(env)); },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     const C = cors(req, env);
@@ -321,6 +359,7 @@ export default {
         page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), yclid: S(body.yclid, 120), fbclid: S(body.fbclid, 120), ip: req.headers.get('cf-connecting-ip') || '' };
       const settings = await getSettings(env);
       const result = await dispatch(lead, settings, env);
+      if (result.bitrix?.id) ctx.waitUntil(commentDeal(lead, result.bitrix.id, settings.bitrix || {}));
       const id = crypto.randomUUID();
       const stored = { ...lead, resume: undefined };
       await log(env, { id, at: Date.now(), lead: stored, result });
