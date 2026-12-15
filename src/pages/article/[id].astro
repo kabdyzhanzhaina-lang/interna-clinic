@@ -52,7 +52,7 @@ const topic = a.tag.split(' · ')[1] || 'Блог';
         return <p class={cls}>{b[1]}</p>;
       })}
       {a.video && <p class="small" style="margin-top:28px;font-weight:600"><a class="btn btn-line sm" href={`https://www.youtube.com/watch?v=${a.video}`} target="_blank" rel="noopener">Смотреть на YouTube-канале клиники <span class="msr ai">open_in_new</span></a></p>}
-      <div class="share"><span>Поделиться</span><a href="#" data-share>Скопировать ссылку</a><a href={`https://wa.me/?text=${encodeURIComponent(a.t)}`} target="_blank" rel="noopener">WhatsApp</a><a href={`https://t.me/share/url?url=&text=${encodeURIComponent(a.t)}`} target="_blank" rel="noopener" data-share-tg>Telegram</a></div>
+      <div class="share"><span>Поделиться</span><a href="#" data-share="copy">Скопировать ссылку</a><a href={`https://wa.me/?text=${encodeURIComponent(a.t)}`} target="_blank" rel="noopener">WhatsApp</a><a href={`https://t.me/share/url?url=&text=${encodeURIComponent(a.t)}`} target="_blank" rel="noopener" data-share-tg>Telegram</a></div>
       {d && <div class="author"><span class="ph">{d.img && <img src={img(d.img)} alt="" />}</span><span><b>{d.n}</b><small>{d.r}</small></span><button class="btn btn-primary sm" data-book data-ask data-svc="Вопрос по статье">Оставить вопрос</button></div>}
     </article>
     <aside class="side rv d2">

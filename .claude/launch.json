@@ -18,7 +18,10 @@
     {
       "name": "crm",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve-crm.mjs", "4600"],
+      "runtimeArgs": [
+        "scripts/serve-crm.mjs",
+        "4600"
+      ],
       "port": 4600
     },
     {
@@ -29,6 +32,18 @@
         "4400"
       ],
       "port": 4400
+    },
+    {
+      "name": "dist-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4500"
+      ],
+      "port": 4500
     }
   ]
 }

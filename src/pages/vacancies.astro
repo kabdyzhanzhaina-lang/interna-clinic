@@ -71,9 +71,7 @@ const jsonld = { '@context': 'https://schema.org', '@graph': items.map((v) => ({
       f.addEventListener('submit', async function (e) {
         e.preventDefault();
         var name = $('#vName').value.trim(), phone = $('#vPhone').value.trim();
-        if (!$('#vAgree').checked) { $('#vAgree').focus(); $('#vAgree').parentElement.classList.add('err'); return; }
-        if (!name) { $('#vName').focus(); $('#vName').style.borderColor = '#B4342C'; return; }
-        if (!phone || !window.phoneOk(phone)) { $('#vPhone').focus(); $('#vPhone').style.borderColor = '#B4342C'; return; }
+        if (!window.fcheck([[$('#vName'), !!name, FT.name], [$('#vPhone'), window.phoneOk(phone), FT.phone], [$('#vAgree'), $('#vAgree').checked, FT.agree]])) return;
         var utm = Object.fromEntries([].slice.call(new URLSearchParams(location.search)).filter(function (p) { return /^(utm_|gclid|yclid|ymclid|fbclid)/.test(p[0]); }));
         var payload = Object.assign({ type: 'vacancy', name: name, phone: phone, service: $('#vPos').value || 'Вакансия', position: $('#vPos').value, message: $('#vMsg').value.trim(), resume: await toB64(file.files[0]), website: f.website.value, agree: true, page: location.pathname, referrer: document.referrer }, utm);
         var api = window.SITE_API ? window.SITE_API.replace(/\/$/, '') + '/lead' : null;

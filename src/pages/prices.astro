@@ -67,7 +67,7 @@ const pay = [['verified', 'Актуальные цены', 'Прайс клин�
       var s = document.getElementById('psearch'); var go = document.getElementById('psearch-go');
       if (s) { s.addEventListener('input', function () { if (s.value.trim()) { groups.forEach(expand); tabs && tabs.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('on'); }); } }); }
       if (go && s) go.addEventListener('click', function () { s.dispatchEvent(new Event('input')); s.focus(); });
-      if (location.hash) { var g = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (g && g.hasAttribute('data-price-tab')) { expand(g); } }
+      if (location.hash) { var h = location.hash.slice(1), g = document.getElementById(h) || document.getElementById(decodeURIComponent(h)) || document.getElementById(encodeURIComponent(decodeURIComponent(h))); if (g && g.hasAttribute('data-price-tab')) { expand(g); } }
     })();
   </script>
 </Base>

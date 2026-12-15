@@ -5,7 +5,7 @@
 :root{
   --black:#111111; --g600:#555E66; --g400:#8A939B; --g200:#E4E7EA; --g100:#F2F2F3; --ice50:#EEF8FE;
   --lav:#BFE6FF; --peach:#FFE9E0; --mint:#E0F6EE;
-  --serif:"Manrope",system-ui,sans-serif; /* курсив Playfair убран по просьбе клиники — нечитабелен */
+  --serif:var(--font); /* курсив Playfair убран по просьбе клиники — нечитабелен */
   --ink:var(--black); --body:var(--g600); --faint:var(--g400); --line:var(--g200); --paper:var(--ice50);
   --r-lg:24px; --r-md:20px; --r-sm:14px;
   --hdr-h:0px;
@@ -284,7 +284,14 @@ footer .dirs{display:none}
 .burger .msr{font-size:26px}
 .hcall{display:none;color:var(--black)}
 .hcall .msr{font-size:22px}
-@media(max-width:1180px){.hdr-phone{display:none}.navcard{gap:24px}.nav{gap:20px}}
+/* шапка на ноутбуках: кнопка «Записаться на приём» всегда в кадре — телефон уходит в иконку, меню плотнее, бургер раньше */
+@media(max-width:1380px){.hdr-phone{display:none}.hcall{display:grid}.navcard,.hdr.stuck .navcard{gap:28px}.nav{gap:22px}}
+@media(max-width:1240px){.navcard,.hdr.stuck .navcard{gap:20px}.nav{gap:16px}.nav a{font-size:14px}.hdr-cta{gap:16px}.hdr-cta .btn-primary{padding:12px 18px;min-height:44px;font-size:14px}}
+@media(max-width:1100px){.nav,.lang{display:none}.burger{display:grid}}
+/* казахские пункты меню длиннее — те же шаги на 60–100px раньше */
+@media(max-width:1480px){html:lang(kk) .hdr-phone{display:none}html:lang(kk) .hcall{display:grid}}
+@media(max-width:1320px){html:lang(kk) .navcard,html:lang(kk) .hdr.stuck .navcard{gap:20px}html:lang(kk) .nav{gap:16px}html:lang(kk) .nav a{font-size:14px}html:lang(kk) .hdr-cta{gap:16px}html:lang(kk) .hdr-cta .btn-primary{padding:12px 18px;min-height:44px;font-size:14px}}
+@media(max-width:1180px){html:lang(kk) .nav,html:lang(kk) .lang{display:none}html:lang(kk) .burger{display:grid}}
 @media(max-width:980px){.navcard,.hdr.stuck .navcard{padding:14px 0}.hdr-cta{gap:18px}.hdr-cta .btn{display:none}.hcall{display:grid}.lang{display:none}.logo-mark{width:32px;height:32px}}
 
 .btn-deep{background:var(--deep);color:#fff}.btn-deep:hover{background:#0D3D5C}
@@ -475,7 +482,7 @@ footer .top{padding:32px 0 8px}footer .top>div:nth-child(3),footer .top>div:nth-
 .steps.g32{gap:32px}.steps.c3{grid-template-columns:repeat(3,1fr)}
 .step{display:flex;flex-direction:column;gap:12px;padding-top:24px;border-top:1px solid var(--g200)}
 .steps.dark .step{border-color:var(--black);gap:14px}
-.step .n{font-family:var(--serif);font-style:normal;font-size:34px;color:var(--blue);line-height:1}
+.step .n{color:var(--blue);white-space:nowrap}.step .n::after{content:":"}
 .step b{font-size:20px;font-weight:600;color:var(--black);line-height:1.25}
 .step p{margin:0;font-size:15px;color:var(--g600);line-height:1.55}
 @media(max-width:900px){.steps,.steps.c3{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.steps,.steps.c3{grid-template-columns:1fr}}
@@ -692,10 +699,10 @@ body.kids .card,body.kids .bcard{border-radius:20px}
 .arail button{display:grid;place-items:center;color:var(--navy)}
 .arail .msr{font-size:20px}
 .abody{padding-top:0;position:relative}
-.abody .lead-p{font-family:"Manrope",sans-serif;font-size:21px;line-height:1.5;color:var(--black);font-weight:400}
+.abody .lead-p{font-family:var(--font);font-size:21px;line-height:1.5;color:var(--black);font-weight:400}
 .abody .lead-p::first-letter{all:unset}
 .abody p{font-family:var(--serif);font-size:18px;line-height:1.7;color:var(--black);max-width:none}
-.anum{font-family:"Manrope",sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--blue);margin:48px 0 16px}
+.anum{font-family:var(--font);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--blue);margin:48px 0 16px}
 .anum::before{display:none}
 .ghost{position:absolute;left:-380px;font-family:var(--serif);font-style:normal;font-size:200px;line-height:1;color:var(--ice);pointer-events:none;user-select:none;z-index:-1}
 .apull{font-family:var(--serif);font-style:normal;font-weight:400;font-size:28px;line-height:1.35;text-align:center;color:var(--black);background:transparent;border:0;padding:36px 20px;margin:36px 0;border-top:1px solid var(--g200);border-bottom:1px solid var(--g200);position:relative;isolation:isolate}
@@ -858,7 +865,7 @@ body.scrolled .stickycta{opacity:1;transform:none;pointer-events:auto}
 .faqb{display:flex;flex-direction:column}
 .faqb .kicker{margin-bottom:12px}
 .faqb h2.h{font-size:36px;max-width:600px;margin-bottom:12px}
-section[id],div[id].anchor,[data-anchor]{scroll-margin-top:150px}
+section[id],div[id],article[id],h2[id],h3[id],[data-anchor]{scroll-margin-top:150px}
 /* о клинике (09) */
 .mission{display:grid;grid-template-columns:1fr 520px;gap:80px;align-items:center}
 .mission .q{margin:0;font-family:var(--serif);font-style:normal;font-size:36px;line-height:1.3;color:var(--black);max-width:620px}
@@ -885,7 +892,7 @@ section[id],div[id].anchor,[data-anchor]{scroll-margin-top:150px}
 .eqgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .eqgrid2 .eq{display:flex;flex-direction:column;gap:14px}
 .eqgrid2 .im{height:260px;border-radius:18px;overflow:hidden;background:var(--ice50);display:grid;place-items:center}
-.eqgrid2 .im img{width:100%;height:100%;object-fit:contain;padding:24px;transition:transform .8s var(--ease)}
+.eqgrid2 .im img{width:100%;height:100%;object-fit:contain;padding:24px;mix-blend-mode:multiply;transition:transform .8s var(--ease)}
 .eqgrid2 .eq:hover .im img{transform:scale(1.04)}
 .eqgrid2 b{font-size:19px;font-weight:600;color:var(--black)}
 .eqgrid2 p{margin:-6px 0 0;font-size:14px;color:var(--g600)}
@@ -1321,7 +1328,7 @@ body.mn-open{overflow:hidden}
 .mnav .mn-hdr .x{position:static;width:auto;height:auto;border-radius:0;background:none}
 .mnav .mn-hdr .x .msr{font-size:26px}
 .mnav .mn-nav{display:flex;flex-direction:column;padding:4px 20px 0;flex:none}
-.mnav .mn-nav>a,.mnav .mn-svc summary{display:flex;align-items:center;justify-content:space-between;font-family:"Manrope",sans-serif;font-size:22px;font-weight:500;line-height:1.2;color:var(--black);padding:15px 0;border-bottom:1px solid var(--g200);list-style:none;cursor:pointer}
+.mnav .mn-nav>a,.mnav .mn-svc summary{display:flex;align-items:center;justify-content:space-between;font-family:var(--font);font-size:22px;font-weight:500;line-height:1.2;color:var(--black);padding:15px 0;border-bottom:1px solid var(--g200);list-style:none;cursor:pointer}
 .mnav .mn-svc summary::-webkit-details-marker{display:none}
 .mnav .mn-nav>a .msr{font-size:22px;color:var(--g400)}
 .mnav .mn-svc{border-bottom:1px solid var(--g200)}
@@ -1410,7 +1417,8 @@ body.mn-open{overflow:hidden}
   .mbox .field{gap:6px}
   .mbox .field input,.mbox .field select{padding:13px 16px;font-size:16px}
   .mbox .sel .msr{font-size:20px}
-  .mbox .sel select{font-size:15px;padding-right:40px}
+  .mbox .sel select{font-size:16px;padding-right:40px}
+  .mbox .mrow{grid-template-columns:1fr}
   .mbox .chk{font-size:12px}
   .mbox .mbtns{flex-direction:column;gap:10px}
   .mbox .mbtns #mWa{flex:1}
@@ -1442,7 +1450,7 @@ body.mn-open{overflow:hidden}
 .prep{display:flex;gap:64px;align-items:flex-start}
 .plist{flex:1;min-width:0;list-style:none;margin:0;padding:0}
 .plist li{display:flex;gap:24px;align-items:flex-start;padding:20px 0;border-bottom:1px solid var(--g200)}
-.plist .n{font-family:var(--serif);font-style:normal;font-size:26px;line-height:1;color:var(--blue);width:40px;flex:none;padding-top:2px}
+.plist .n{font-weight:600;color:var(--blue);white-space:nowrap}.plist .n::after{content:":"}
 .plist .t{font-size:17px;line-height:1.5;color:var(--black)}
 .prep .pside{width:400px;flex:none;display:flex;flex-direction:column;gap:14px;padding:32px;border-radius:22px;background:var(--peach)}
 .prep .pside .kicker{margin:0}
@@ -1463,7 +1471,7 @@ body.mn-open{overflow:hidden}
 .relcard .pr{font-size:15px;font-weight:600}
 .relcard .bot .msr{font-size:20px}
 @media(max-width:1000px){.prep{flex-direction:column;gap:32px}.prep .pside{width:100%}.relcards{grid-template-columns:1fr}}
-@media(max-width:700px){.plist li{gap:14px;padding:16px 0}.plist .n{font-size:20px;width:30px}.plist .t{font-size:15px}.prep .pside{padding:24px}}
+@media(max-width:700px){.plist li{padding:16px 0}.plist .t{font-size:15px}.prep .pside{padding:24px}}
 /* соцсети в подвале (ТЗ: ссылки на Instagram, YouTube, TikTok) */
 footer .fsoc{display:flex;gap:10px;margin-top:4px}
 footer .fsoc a{width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;color:#fff;transition:background .3s var(--ease),border-color .3s var(--ease)}
@@ -1638,8 +1646,7 @@ body:has(#cuPick) :is(#how,#dirs,#reviews,#faq){padding-top:64px!important}
 }
 @media(max-width:560px){
 .steps{gap:16px}
-.step{display:grid;grid-template-columns:36px 1fr;column-gap:12px;row-gap:4px;padding-top:16px}
-.step .n{grid-row:1/3;font-size:24px}
+.step{gap:8px;padding-top:16px}
 .step b{font-size:17px}
 .step p{font-size:14px;line-height:1.5}
 }
@@ -1765,3 +1772,21 @@ mark.hl{background:none;color:inherit;font-weight:600;padding:0;text-decoration:
 .agel b mark.hl{font-weight:inherit}
 /* tall — выше обычного хиро: фасад клиники на акциях виден от крыши до входа (просьба клиники) */
 @media(min-width:801px){.photohero.tall{min-height:680px}}
+/* длинные подписи кнопок на телефоне переносятся, а не обрезаются («Записаться на УЗИ органов брюшной полости») */
+@media(max-width:600px){.btn{white-space:normal;text-align:center}}
+/* «Полный состав» в узкой карточке телефона: подпись «Раскрыть» убираем — остаётся круглая кнопка со стрелкой, заголовок в одну-две строки */
+@media(max-width:600px){.cudet .dfull summary .op,.cudet .dfull[open] summary .cl{display:none}.cudet .dfull summary .msr{width:40px;height:40px;font-size:26px}}
+/* текст ошибки под полем формы (window.ferr в site.js) */
+.ferr{display:block;margin-top:6px;font-size:13px;line-height:1.35;font-weight:500;color:#B4342C}
+label.chk + .ferr{margin:-4px 0 0 30px}
+.chk.err{color:#B4342C}
+/* боковая шкала чтения статьи — только на широком экране, на телефоне она ложилась поверх текста */
+@media(max-width:1000px){.arail{display:none!important}}
+.pnone{margin:8px 0 24px;padding:20px 24px;border-radius:16px;background:var(--ice50);font-size:16px;color:var(--g600)}.pnone a{color:var(--blue);font-weight:600}
+/* карточки check-up на главной: на 1024 содержимое распирало сетку шире экрана */
+.cucards{grid-template-columns:repeat(3,minmax(0,1fr))}.cuc .btn{white-space:normal;text-align:left}
+/* иконки шапки на телефоне: область нажатия 44×44 вместо 22×22, иконка того же размера */
+@media(max-width:1100px){.hdr .hcall,.hdr .hsearch,.hdr .burger{min-width:44px;min-height:44px;margin:-11px -6px;place-items:center;justify-content:center;align-items:center}}
+/* казахский заголовок главной длиннее русского: на 1001–1200 уменьшаем, чтобы влезал в экран */
+@media(min-width:1001px) and (max-width:1200px){.hero3 h1.kkh{font-size:76px}.hero3 h1.kkh em{font-size:76px}}
+@media(min-width:701px) and (max-width:1000px){.hero3 h1.kkh{font-size:52px;gap:18px}.hero3 h1.kkh em{font-size:52px}}

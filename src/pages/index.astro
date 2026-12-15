@@ -57,7 +57,9 @@ const promo = activePromos(promosFile.items)[0];
     <div class="in">
       <div class="title">
         <p class="kicker rise d1">Interna Clinic · Алматы · с 2022 года</p>
-        <h1 class="rise d1"><em>Забота</em><span class="rw" data-typing="о здоровье|о пациенте|о семье|о будущем"><span class="rw-w">о здоровье</span></span></h1>
+        {Astro.currentLocale === 'kk'
+          ? <h1 class="rise d1 kkh"><span class="rw" data-typing="Денсаулыққа|Пациентке|Отбасыға|Болашаққа"><span class="rw-w">Денсаулыққа</span></span><em>қамқорлық</em></h1>
+          : <h1 class="rise d1"><em>Забота</em><span class="rw" data-typing="о здоровье|о пациенте|о семье|о будущем"><span class="rw-w">о здоровье</span></span></h1>}
         <p class="sub rise d2">Институт гастроэнтерологии, гепатологии и метаболизма.</p>
         <div class="hacts rise d2 hide-m"><button class="btn btn-primary" data-book>Записаться на приём</button><a class="btn btn-ghost" href={SITE.phoneHref}>{SITE.phone}</a></div>
       </div>

@@ -9,8 +9,8 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const KK = window.LANG === "kk";
   // строки, которые скрипт пишет сам (остальной текст переводится при сборке)
-  const T = KK ? { slots: [["Таң", "08:00–12:00"], ["Күндіз", "12:00–17:00"], ["Кеш", "17:00–20:00"], ["Кез келген", "ыңғайлы уақыт"]], book: "Жазылу: ", any: "кез келген уақыт", stac: "Стационарлық формат: палата, дәрігер бақылауы, тамақтану және емшаралар кіреді. Бағдарлама бағасына стационарда болу қосылады.", amb: "Амбулаторлық формат: ыңғайлы, икемді жоспарлау, оңтайлы баға.", plusStac: " + стационар", yours: "Сіздің бағдарламаңыз: ", bookBtn: "Жазылу", ask: "Сұрақ қалдыру", confirm: "Растау — ", callTo: "қоңыраумен: ", waBook: "Сәлеметсіз бе! Жазылғым келеді: ", none: "Ештеңе табылмады — телефон соғыңыз, көмектесеміз", hintEnter: "Enter — бірінші нәтижені ашу", hintEsc: "Esc — жабу", date: "күні ", waCu: "Сәлеметсіз бе! Сайтта check-up-қа өтінім қалдырдым.", tel: "Телефон: ", fail: "Өтінімді жіберу мүмкін болмады. Телефон соғыңыз немесе WhatsApp-қа жазыңыз — біз байланыстамыз." }
-    : { slots: [["Утро", "08:00–12:00"], ["День", "12:00–17:00"], ["Вечер", "17:00–20:00"], ["Любое", "как удобно"]], book: "Записаться: ", any: "любое время", stac: "", amb: "", plusStac: " + стационар", yours: "Ваша программа: ", bookBtn: "Записаться", ask: "Оставить вопрос", confirm: "Подтверждение — ", callTo: "звонком на ", waBook: "Здравствуйте! Хочу записаться: ", none: "Ничего не нашли — позвоните, подскажем", hintEnter: "Enter — открыть первый результат", hintEsc: "Esc — закрыть", date: "дата ", waCu: "Здравствуйте! Оставил(а) заявку на check-up на сайте.", tel: "Телефон: " };
+  const T = KK ? { copied: "Көшірілді", slots: [["Таң", "08:00–12:00"], ["Күндіз", "12:00–17:00"], ["Кеш", "17:00–20:00"], ["Кез келген", "ыңғайлы уақыт"]], book: "Жазылу: ", any: "кез келген уақыт", stac: "Стационарлық формат: палата, дәрігер бақылауы, тамақтану және емшаралар кіреді. Бағдарлама бағасына стационарда болу қосылады.", amb: "Амбулаторлық формат: ыңғайлы, икемді жоспарлау, оңтайлы баға.", plusStac: " + стационар", yours: "Сіздің бағдарламаңыз: ", bookBtn: "Жазылу", ask: "Сұрақ қалдыру", confirm: "Растау — ", callTo: "қоңыраумен: ", waBook: "Сәлеметсіз бе! Жазылғым келеді: ", none: "Ештеңе табылмады — телефон соғыңыз, көмектесеміз", hintEnter: "Enter — бірінші нәтижені ашу", hintEsc: "Esc — жабу", date: "күні ", waCu: "Сәлеметсіз бе! Сайтта check-up-қа өтінім қалдырдым.", tel: "Телефон: ", fail: "Өтінімді жіберу мүмкін болмады. Телефон соғыңыз немесе WhatsApp-қа жазыңыз — біз байланыстамыз." }
+    : { copied: "Скопировано", slots: [["Утро", "08:00–12:00"], ["День", "12:00–17:00"], ["Вечер", "17:00–20:00"], ["Любое", "как удобно"]], book: "Записаться: ", any: "любое время", stac: "", amb: "", plusStac: " + стационар", yours: "Ваша программа: ", bookBtn: "Записаться", ask: "Оставить вопрос", confirm: "Подтверждение — ", callTo: "звонком на ", waBook: "Здравствуйте! Хочу записаться: ", none: "Ничего не нашли — позвоните, подскажем", hintEnter: "Enter — открыть первый результат", hintEsc: "Esc — закрыть", date: "дата ", waCu: "Здравствуйте! Оставил(а) заявку на check-up на сайте.", tel: "Телефон: " };
   const SLOTS = T.slots;   // точное время подтверждает администратор
 
   /* ── шапка: «Алматы · сегодня до 20:00» — часы на текущий день ── */
@@ -165,8 +165,19 @@
     pt.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; $$(".chip", pt).forEach((c) => c.classList.toggle("on", c === b)); $("#psearch").value = ""; show(b.dataset.tab); });
     $("#psearch").addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
-      if (!q) { const on = $(".chip.on", pt); show(on && on.dataset.tab); return; }
-      tables.forEach((t) => { let any = false; $$(".tr", t).forEach((r) => { const ok = r.textContent.toLowerCase().includes(q); r.hidden = !ok; any = any || ok; }); t.hidden = !any; });
+      // пустая выдача — понятное сообщение со ссылкой на WhatsApp, а не пустое место
+      let none = $("#pnone");
+      if (!none) { none = document.createElement("p"); none.id = "pnone"; none.className = "pnone"; none.hidden = true; tables[0] && tables[0].before(none); }
+      if (!q) { none.hidden = true; const on = $(".chip.on", pt); show(on && on.dataset.tab); return; }
+      let found = 0;
+      tables.forEach((t) => { let any = false; $$(".tr", t).forEach((r) => { const ok = r.textContent.toLowerCase().includes(q); r.hidden = !ok; any = any || ok; }); t.hidden = !any; found += any; });
+      none.hidden = found > 0;
+      if (!found) {   // текст запроса может прийти из ?q= — только textContent, без innerHTML
+        const qv = e.target.value.trim(), a = document.createElement("a");
+        a.href = (window.WA || "https://wa.me/77007110550") + "?text=" + encodeURIComponent((KK ? "Сәлеметсіз бе! Бағасын білгім келеді: " : "Здравствуйте! Подскажите цену: ") + qv); a.target = "_blank"; a.rel = "noopener";
+        a.textContent = KK ? "WhatsApp-қа жазыңыз" : "спросите в WhatsApp";
+        none.replaceChildren(KK ? "«" + qv + "» бойынша ештеңе табылмады. Басқаша жазып көріңіз немесе " : "По запросу «" + qv + "» ничего не нашлось. Попробуйте другое слово или ", a, ".");
+      }
     });
   }
 
@@ -252,8 +263,9 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-share]"); if (!b) return; e.preventDefault();
     const url = location.href.split("?")[0];
-    if (navigator.share) { navigator.share({ title: document.title, url }).catch(() => {}); return; }
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { const t = b.textContent; b.textContent = "Скопировано"; setTimeout(() => { b.textContent = t; }, 1500); });
+    // «Скопировать ссылку» всегда копирует; иконка «поделиться» открывает системное меню, где оно есть
+    if (b.dataset.share !== "copy" && navigator.share) { navigator.share({ title: document.title, url }).catch(() => {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { const t = b.textContent; b.textContent = T.copied; setTimeout(() => { b.textContent = t; }, 1500); });
   });
   $$("[data-share-tg]").forEach((a) => { a.href = a.href.replace("url=&", "url=" + encodeURIComponent(location.href.split("?")[0]) + "&"); });
 
@@ -313,6 +325,7 @@
     $("#mtitle").textContent = ask ? T.ask : mTitle0;
     mType = type || ""; modal.classList.add("open"); $("#mform").hidden = false; $("#mdone").hidden = true;
     if (svc) { let o = [...mSvc.options].find((x) => x.text === svc); if (!o) { o = new Option(svc, svc); mSvc.add(o, 0); } mSvc.value = o.value; }
+    else { const d = mSvc.querySelector("[data-def]"); if (d) mSvc.value = d.value; }
     if (!mDate.min) mDate.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     document.body.style.overflow = "hidden";
     if (matchMedia("(min-width:701px)").matches) setTimeout(() => $("#mName").focus(), 320);
@@ -333,8 +346,7 @@
   });
   $("#mSubmit").addEventListener("click", async () => {
     const name = $("#mName").value.trim(), phone = $("#mPhone").value.trim();
-    if (!$("#mAgree").checked) { $("#mAgree").focus(); $("#mAgree").parentElement.classList.add("err"); return; }
-    if (!phone || !window.phoneOk(phone)) { $("#mPhone").focus(); $("#mPhone").style.borderColor = "#B4342C"; return; }
+    if (!window.fcheck([[$("#mName"), !!name, FT.name], [$("#mPhone"), window.phoneOk(phone), FT.phone], [mDate, !mDate.value || mDate.value >= mDate.min, FT.date], [$("#mAgree"), $("#mAgree").checked, FT.agree]])) return;
     const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|yclid|ymclid|fbclid)/.test(k)));
     const payload = { name, phone, service: svcLabel(), type: mType, referrer: document.referrer, date: dateLabel(), time: $("#mTime").value, contact: contact(), slot: [dateLabel(), $("#mTime").value].filter(Boolean).join(", ") || T.any, agree: true, page: location.pathname, ...utm };
     // Адрес API задаётся при сборке (PUBLIC_API_URL); куда дальше уходит заявка — настраивается в админке API (/admin)
@@ -415,8 +427,7 @@
     $("#qContact").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("#qContact button").forEach((x) => x.classList.toggle("on", x === b)); });
     $("#qSubmit").addEventListener("click", async () => {
       const name = $("#qName").value.trim(), phone = $("#qPhone").value.trim(), city = $("#qCity").value.trim(), contact = ($("#qContact .on") || {}).textContent || "";
-      if (!phone || !window.phoneOk(phone)) { $("#qPhone").focus(); $("#qPhone").style.borderColor = "#B4342C"; return; }
-      if (!$("#qAgree").checked) { $("#qAgree").focus(); $("#qAgree").parentElement.classList.add("err"); return; }
+      if (!window.fcheck([[$("#qName"), !!name, FT.name], [$("#qPhone"), window.phoneOk(phone), FT.phone], [$("#qAgree"), $("#qAgree").checked, FT.agree]])) return;
       const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|yclid|ymclid|fbclid)/.test(k)));
       // город — в message: воркер API хранит только известные поля
       const payload = { type: "checkup", name, phone, service: qSvc, contact, message: city ? "Город: " + city : "", agree: true, page: location.pathname, referrer: document.referrer, ...utm };
@@ -443,9 +454,7 @@
     cr.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = $("#cuName").value.trim(), phone = $("#cuPhone").value.trim();
-      if (!$("#cuAgree").checked) { $("#cuAgree").focus(); $("#cuAgree").parentElement.style.color = "#B4342C"; return; }
-      if (!name) { $("#cuName").focus(); $("#cuName").style.borderColor = "#B4342C"; return; }
-      if (!phone || !window.phoneOk(phone)) { $("#cuPhone").focus(); $("#cuPhone").style.borderColor = "#B4342C"; return; }
+      if (!window.fcheck([[$("#cuName"), !!name, FT.name], [$("#cuPhone"), window.phoneOk(phone), FT.phone], [$("#cuAgree"), $("#cuAgree").checked, FT.agree]])) return;
       const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|ymclid|fbclid)/.test(k)));
       const payload = { type: "checkup", name, phone, program: val("program")[0] || "", format: val("format")[0] || "", who: val("who")[0] || "", sex: val("sex")[0] || "", age: val("age")[0] || "", goals: val("goals"), comment: $("#cuComment").value.trim(), date: $("#cuDate").value, time: val("time")[0] || "", channel: val("channel")[0] || "", agree: true, page: location.pathname, referrer: document.referrer, ...utm };
       // воркер API хранит только известные поля (service, contact, message…) — раскладываем ответы конструктора по ним, иначе программа, цели и жалобы теряются
@@ -467,17 +476,30 @@
   /* ── телефон: маска +7 (7xx) xxx-xx-xx и проверка перед отправкой ── */
   const fmtPhone = (v) => {
     let d = v.replace(/\D/g, "");
+    if (d.length === 10 && !/^\s*\+/.test(v)) d = "7" + d;   // вставили 10 цифр без кода страны: 7771234567
     if (d.startsWith("8")) d = "7" + d.slice(1);
     if (d && !d.startsWith("7")) d = "7" + d;
     d = d.slice(0, 11);
     if (!d) return "";
     let out = "+7";
     if (d.length > 1) out += " (" + d.slice(1, 4);
-    if (d.length >= 4) out += ") " + d.slice(4, 7);
-    if (d.length >= 7) out += "-" + d.slice(7, 9);
-    if (d.length >= 9) out += "-" + d.slice(9, 11);
+    if (d.length > 4) out += ") " + d.slice(4, 7);
+    if (d.length > 7) out += "-" + d.slice(7, 9);
+    if (d.length > 9) out += "-" + d.slice(9, 11);
     return out;
   };
+  /* ── ошибки форм: текст под полем, снимается, как только поле исправили ── */
+  window.FT = KK ? { name: "Атыңызды жазыңыз", phone: "Нөмірді толық енгізіңіз: +7 (7xx) xxx-xx-xx", agree: "Деректерді өңдеуге келісім қажет", date: "Бұл күн өтіп кетті — басқа күнді таңдаңыз" }
+    : { name: "Укажите имя", phone: "Введите номер полностью: +7 (7xx) xxx-xx-xx", agree: "Нужно согласие на обработку данных", date: "Эта дата уже прошла — выберите другую" };
+  window.ferr = (el, msg) => {
+    const chk = el.type === "checkbox", box = chk ? el.closest("label") : (el.closest(".field") || el.parentElement);
+    box.classList.add("err"); if (!chk) el.style.borderColor = "#B4342C";
+    if (!el._ferr) { el._ferr = document.createElement("span"); el._ferr.className = "ferr"; el._ferr.setAttribute("role", "alert"); chk ? box.after(el._ferr) : box.append(el._ferr); }
+    el._ferr.textContent = msg;
+    el.addEventListener(chk || el.tagName === "SELECT" || el.type === "date" ? "change" : "input", () => { box.classList.remove("err"); el.style.borderColor = ""; if (el._ferr) { el._ferr.remove(); el._ferr = null; } }, { once: true });
+  };
+  // checks: [[поле, условие_ок, текст], …] — показывает все ошибки сразу, фокус на первую
+  window.fcheck = (checks) => { let first = null; checks.forEach(([el, ok, msg]) => { if (el && !ok) { window.ferr(el, msg); first = first || el; } }); if (first) first.focus(); return !first; };
   window.phoneOk = (v) => /^\+7 \(7\d\d\) \d{3}-\d\d-\d\d$/.test(v.trim());
   $$('input[inputmode="tel"]').forEach((inp) => {
     inp.setAttribute("maxlength", "18"); inp.placeholder = "+7 (7__) ___-__-__";

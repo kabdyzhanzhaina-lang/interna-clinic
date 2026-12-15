@@ -58,9 +58,9 @@ const t = s.t.toLowerCase();
 ---
 <Base og="services" title={s.title || `${s.h1} — Interna Clinic`} description={s.description || s.lead} active="services">
   <PhotoHero image={bgImg} eyebrow={s.cat} title={s.t} sub={lead}>
-    <button class="btn btn-ghost" data-book data-svc={s.t}>Записаться</button><a class="btn btn-ghost" href="#price">Цены и подготовка</a>
+    <button class="btn btn-white" data-book data-svc={s.t}>Записаться</button><a class="btn btn-ghost" href="#price">Цены и подготовка</a>
   </PhotoHero>
-  <SubNav items={[['Обзор', '#overview'], ['Показания', '#indications'], ['Подготовка', '/prepare'], ['Как проходит', '#how'], ['Врачи', '#docs'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
+  <SubNav items={[['Обзор', '#overview'], indications.length > 0 && ['Показания', '#indications'], ['Как проходит', '#how'], n > 0 && ['Врачи', '#docs'], ['Цены', '#price'], ['Вопросы', '#faq'], ['Подготовка', '/prepare']].filter(Boolean)} />
 
   <section style="padding:48px 0 0"><div class="shell"><Facts items={facts} /></div></section>
 

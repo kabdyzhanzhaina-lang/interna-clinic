@@ -62,7 +62,7 @@ const bookLabel = isProf ? 'Записаться к профессору' : 'З�
   {/* памятка клиники о консультации профессора — на виду, сразу под профилем */}
   {d.id === 'nersesov' && <section style="padding:56px 0 0"><div class="shell"><ProfMemo /></div></section>}
   <div style="height:56px"></div>
-  <SubNav items={[['Образование', '#edu'], priceRows.length > 0 && ['Цены', '#price'], quotes.length > 0 && ['Отзывы', '#reviews']].filter(Boolean)} />
+  <SubNav items={[['Образование', '#edu'], quotes.length > 0 && ['Отзывы', '#reviews'], priceRows.length > 0 && ['Цены', '#price']].filter(Boolean)} />
 
   <section style="padding:72px 0 96px"><div class="shell"><div class="lay">
     <div class="main dbody">

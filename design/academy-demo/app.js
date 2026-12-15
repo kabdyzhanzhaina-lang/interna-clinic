@@ -1,4 +1,4 @@
-/* Демо платформы Interna Academy: маршрутизация по хешу, вход через WhatsApp, оплата, кабинет, уроки */
+/* Демо платформы Interna Academy: маршрутизация по хешу, вход через Telegram, оплата, кабинет, уроки */
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
 const layer = $('#layer');
@@ -8,7 +8,7 @@ const I = {
   award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.8 11.8 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3Z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 3.2 2.9 10.4c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.3-1.4ZM9.2 13.2l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.1-1.7-4.3Z"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
   cert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9h10M7 12.5h6"/><path d="m15 17-1 5 3-1.5L20 22l-1-5"/></svg>',
@@ -72,7 +72,7 @@ function home() {
       <div>
         <div class="kick">Interna Academy · обучение для врачей</div>
         <h1>Повышение квалификации <em>онлайн</em> — с сертификатом и ЗЕ</h1>
-        <p>Курсы от практикующих врачей и профессоров КазНМУ. Вход по номеру телефона через WhatsApp, оплата картой или Kaspi Pay, доступ — сразу.</p>
+        <p>Курсы от практикующих врачей и профессоров КазНМУ. Вход по номеру телефона с кодом в Telegram или SMS, оплата картой или Kaspi Pay, доступ — сразу.</p>
         <div class="cta">
           <a class="btn red" href="#/catalog">Выбрать курс ${I.arrow}</a>
           <a class="btn ghost" href="#/course/35">${I.play} Смотреть вводную лекцию</a>
@@ -125,7 +125,7 @@ function home() {
     <div class="w">
       <div class="head"><div><div class="kick">Как это работает</div><h2>Четыре шага — и вы учитесь</h2><p class="lead">Без паролей и писем на почту. Всё работает с телефона.</p></div></div>
       <div class="steps">
-        <div class="step"><div class="ic wa">${I.wa}</div><h3>Вход через WhatsApp</h3><p>Введите номер — код придёт в WhatsApp. Пароль не нужен.</p></div>
+        <div class="step"><div class="ic wa">${I.wa}</div><h3>Вход по телефону</h3><p>Введите номер — код придёт в Telegram или SMS. Пароль не нужен.</p></div>
         <div class="step"><div class="ic">${I.book}</div><h3>Выбор курса</h3><p>Посмотрите программу, спикеров и бесплатную вводную лекцию.</p></div>
         <div class="step"><div class="ic">${I.card}</div><h3>Оплата</h3><p>Картой или через Kaspi Pay — доступ открывается сразу.</p></div>
         <div class="step"><div class="ic">${I.cert}</div><h3>Сертификат с ЗЕ</h3><p>После итогового теста сертификат появится в кабинете.</p></div>
@@ -157,22 +157,22 @@ function home() {
       <div class="head"><div><div class="kick">Выгоднее пакетом</div><h2>Пакеты курсов</h2><p class="lead">Выберите курсы сами — скидка применится автоматически.</p></div></div>
       <div class="packs">
         <div class="pk">
-          <h3>Один курс</h3>
-          <div class="sum">25 000 ₸</div>
-          <ul><li>${I.check}Доступ 5 месяцев</li><li>${I.check}Сертификат с ЗЕ</li><li>${I.check}Материалы и тесты</li></ul>
-          <a class="btn line" href="#/catalog">Выбрать курс</a>
+          <h3>Пакет из 3 курсов</h3>
+          <div class="sum">59 990 ₸</div><div class="old">75 000 ₸</div>
+          <ul><li>${I.check}Экономия 15 010 ₸</li><li>${I.check}Любые 3 курса из каталога</li><li>${I.check}Можно подарить курс коллеге</li></ul>
+          <a class="btn line" href="#/catalog">Собрать пакет</a>
         </div>
         <div class="pk best">
           <span class="ribbon">ВЫГОДНО</span>
-          <h3>Пакет из 3 курсов</h3>
-          <div class="sum">60 000 ₸</div><div class="old">75 000 ₸</div>
-          <ul><li>${I.check}Экономия 15 000 ₸</li><li>${I.check}Любые 3 курса из каталога</li><li>${I.check}Оплата частями через Kaspi</li></ul>
+          <h3>Пакет из 6 курсов</h3>
+          <div class="sum">104 990 ₸</div><div class="old">150 000 ₸</div>
+          <ul><li>${I.check}Экономия 45 010 ₸</li><li>${I.check}Набор ЗЕ на год вперёд</li><li>${I.check}Оплата частями через Kaspi</li></ul>
           <a class="btn red" href="#/catalog">Собрать пакет</a>
         </div>
         <div class="pk">
-          <h3>Пакет из 6 курсов</h3>
-          <div class="sum">105 000 ₸</div><div class="old">150 000 ₸</div>
-          <ul><li>${I.check}Экономия 45 000 ₸</li><li>${I.check}Набор ЗЕ на год вперёд</li><li>${I.check}Приоритетная поддержка</li></ul>
+          <h3>Пакет из 10 курсов</h3>
+          <div class="sum">174 990 ₸</div><div class="old">250 000 ₸</div>
+          <ul><li>${I.check}Экономия 75 010 ₸</li><li>${I.check}Для врачей, которые учатся постоянно</li><li>${I.check}Приоритетная поддержка</li></ul>
           <a class="btn line" href="#/catalog">Собрать пакет</a>
         </div>
       </div>
@@ -299,7 +299,7 @@ function course(id) {
       </div>
       <aside class="buy">
         <div class="pic"><img src="${c.img}" alt=""></div>
-        ${mine ? `<div class="price" style="color:var(--ok);font-size:26px">Курс у вас</div><div class="note">Пройдено ${Math.min(S.progress[c.id] || 0, ls.length)} из ${ls.length} уроков</div>` : `<div class="price">${money(c.price)}</div><div class="note">или 60 000 ₸ в пакете из 3 курсов</div>`}
+        ${mine ? `<div class="price" style="color:var(--ok);font-size:26px">Курс у вас</div><div class="note">Пройдено ${Math.min(S.progress[c.id] || 0, ls.length)} из ${ls.length} уроков</div>` : `<div class="price">${money(c.price)}</div><div class="note">или 59 990 ₸ за 3 курса в пакете</div>`}
         ${buyBtns}
         <ul>
           <li>${I.award}Сертификат с ${c.ze} ЗЕ</li>
@@ -376,17 +376,17 @@ function snack(text) {
   setTimeout(() => s.remove(), 3200);
 }
 
-/* ---------- Вход через WhatsApp ---------- */
+/* ---------- Вход через Telegram ---------- */
 const CODE = '4815';
 function openLogin(after) {
   const m = modal('');
   const stepPhone = () => {
     m.set(`
       <h2>Вход на платформу</h2>
-      <p class="sub">Введите номер — пришлём код в WhatsApp. Пароль не нужен.</p>
+      <p class="sub">Введите номер — пришлём код в Telegram. Пароль не нужен.</p>
       <label class="f" for="ph">Номер телефона</label>
       <input class="inp" id="ph" type="tel" inputmode="tel" value="+7 " autocomplete="tel">
-      <button class="btn wa full" id="send" disabled>${I.wa} Получить код в WhatsApp</button>
+      <button class="btn wa full" id="send" disabled>${I.wa} Получить код в Telegram</button>
       <p class="hint">Нажимая кнопку, вы соглашаетесь с <a href="#/">условиями</a> платформы</p>`);
     const ph = $('#ph'), send = $('#send');
     const fmt = v => {
@@ -403,13 +403,13 @@ function openLogin(after) {
       send.innerHTML = 'Отправляем…';
       setTimeout(() => {
         stepCode(phone);
-        toast(`<div class="ic">${I.wa}</div><div><b>Interna Academy</b><span>Ваш код для входа: <em>${CODE}</em>. Никому не сообщайте его.</span><small>WhatsApp · сейчас</small></div>`);
+        toast(`<div class="ic">${I.wa}</div><div><b>Interna Academy</b><span>Ваш код для входа: <em>${CODE}</em>. Никому не сообщайте его.</span><small>Telegram · сейчас</small></div>`);
       }, 900);
     };
   };
   const stepCode = phone => {
     m.set(`
-      <h2>Код из WhatsApp</h2>
+      <h2>Код из Telegram</h2>
       <div class="wahead">${I.wa}<div>Отправили сообщение с кодом на <b>${esc(phone)}</b></div></div>
       <div class="code">${'<input inputmode="numeric" autocomplete="one-time-code" aria-label="Цифра кода">'.repeat(4)}</div>
       <p class="hint" id="err">В демо код — ${CODE}</p>
@@ -483,7 +483,7 @@ function openPay(c) {
       </div>
       <div class="sumrow"><span>К оплате</span><b>${money(c.price)}</b></div>
       <button class="btn red full" id="pay">Оплатить ${money(c.price)}</button>
-      <p class="hint">Чек придёт на WhatsApp. Доступ откроется сразу после оплаты.</p>`);
+      <p class="hint">Чек придёт в Telegram. Доступ откроется сразу после оплаты.</p>`);
     document.querySelectorAll('.po').forEach(b => (b.onclick = () => {
       method = b.dataset.m;
       document.querySelectorAll('.po').forEach(x => x.classList.toggle('on', x === b));
@@ -503,7 +503,7 @@ function openPay(c) {
       <div class="okc">
         <div class="big">${I.check}</div>
         <h2>Оплата прошла</h2>
-        <p class="sub">Курс уже в вашем кабинете. ${c.f === 'live' ? `Напомним об эфире ${c.date} в WhatsApp.` : 'Можно начинать прямо сейчас.'}</p>
+        <p class="sub">Курс уже в вашем кабинете. ${c.f === 'live' ? `Напомним об эфире ${c.date} в Telegram.` : 'Можно начинать прямо сейчас.'}</p>
         <a class="btn red full" href="#/learn/${c.id}">Начать обучение ${I.arrow}</a>
         <a class="btn line full" style="margin-top:10px" href="#/cabinet">Перейти в кабинет</a>
       </div>`);
@@ -532,7 +532,7 @@ function openCert(c) {
 /* ---------- Кабинет ---------- */
 function cabinet(tab = '') {
   if (!S.user) {
-    app.innerHTML = `<section class="sec"><div class="w" style="text-align:center;max-width:620px"><div class="kick">Личный кабинет</div><h2>Войдите, чтобы увидеть свои курсы</h2><p class="lead" style="margin:16px auto 32px">Вход по номеру телефона — код придёт в WhatsApp.</p><button class="btn wa" id="cl">${I.wa} Войти через WhatsApp</button></div></section>`;
+    app.innerHTML = `<section class="sec"><div class="w" style="text-align:center;max-width:620px"><div class="kick">Личный кабинет</div><h2>Войдите, чтобы увидеть свои курсы</h2><p class="lead" style="margin:16px auto 32px">Вход по номеру телефона — код придёт в Telegram или SMS.</p><button class="btn wa" id="cl">${I.wa} Войти через Telegram</button></div></section>`;
     $('#cl').onclick = () => openLogin();
     return;
   }
@@ -568,7 +568,7 @@ function cabinet(tab = '') {
       <label class="f">ФИО — так будет в сертификате</label><input class="inp" id="pn" value="${esc(S.user.name)}">
       <label class="f">Специальность</label><input class="inp" id="ps" value="${esc(S.user.spec)}">
       <label class="f">Телефон для входа и уведомлений</label><input class="inp" value="${esc(S.user.phone)}" disabled>
-      <div class="wahead">${I.wa}<div>Напоминания об эфирах и чеки приходят в WhatsApp</div></div>
+      <div class="wahead">${I.wa}<div>Напоминания об эфирах и чеки приходят в Telegram</div></div>
       <button class="btn red" id="psave">Сохранить</button></div>`;
   }
   app.innerHTML = `

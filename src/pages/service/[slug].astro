@@ -49,9 +49,9 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
 <Base og="services" title={`${s.h1} — цена, запись | Interna Clinic`} description={s.sub} active="services" jsonld={jsonld}>
   {/* heroImg — отдельный широкий кадр для хиро (s.img остаётся для карточек); heroEb/heroT/heroSub — свой заголовок хиро (страница эндокринолога посвящена междисциплинарному подходу — просьба клиники) */}
   <PhotoHero image={s.heroImg || s.img} pos={s.heroPos} eyebrow={s.heroEb || s.cat} title={s.heroT || s.t} sub={s.heroSub || s.sub}>
-    <button class="btn btn-ghost" data-book data-svc={s.t}>Записаться</button><a class="btn btn-ghost" href="#price">Цены и подготовка</a>
+    <button class="btn btn-white" data-book data-svc={s.t}>Записаться</button><a class="btn btn-ghost" href="#price">Цены и подготовка</a>
   </PhotoHero>
-  <SubNav items={[['Обзор', '#overview'], ['Показания', '#indications'], ...(prep ? [['Подготовка', '#prep']] : []), ['Как проходит', '#how'], ['Врачи', '#docs'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
+  <SubNav items={[['Обзор', '#overview'], ['Показания', '#indications'], ['Как проходит', '#how'], ...(prep ? [['Подготовка', '#prep']] : []), ['Врачи', '#docs'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
 
   <section style="padding:48px 0 0"><div class="shell"><Facts items={s.facts} /></div></section>
 
@@ -99,7 +99,7 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
   {prep && <section id="prep" style="padding:80px 0 0"><div class="shell">
     <SecHead eyebrow="Подготовка" title={prep.h} link={['Все памятки', '/prepare']} />
     <div class="prep">
-      <ol class="plist rv">{prep.steps.map((st, i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span><span class="t">{st}</span></li>)}</ol>
+      <ol class="plist rv">{prep.steps.map((st, i) => <li><span class="t"><b class="n">Шаг {i + 1}</b> {st}</span></li>)}</ol>
       <aside class="pside rv d2"><p class="kicker">Важно</p><b>Полная памятка — на странице «Подготовка к исследованиям». Вопросы можно задать в WhatsApp.</b>{prep.note && <p>{prep.note}</p>}
         <div class="b"><a class="btn btn-line" href={`/prepare#${prep.memo}`}>Полная памятка</a><a class="btn btn-wa" href="#" data-wa={`Здравствуйте! Вопрос по подготовке: ${s.t}.`}><span class="msr">chat</span>Написать в WhatsApp</a></div>
       </aside>
