@@ -4,6 +4,17 @@ import site from '../data/site.json';
 // Контакты и реквизиты — в src/data/site.json (правятся в админке, раздел «Контакты»); ссылку для звонка собираем из номера
 export const SITE = { ...site, phoneHref: 'tel:+' + site.phone.replace(/\D/g, '') };
 
+/** Аналитика и подтверждения прав — перенесено с сайта на Tilda (15.12.2026). Счётчики работают только на hosts.
+ *  GTM-PTJXGG7 внутри грузит GA4 G-180C5NQLNH, Метрику 99333914, пиксель Meta и Ringostat; события: ссылки tel/whatsapp/соцсети и submit_form. */
+export const ANALYTICS = {
+  hosts: ['internaclinic.kz', 'www.internaclinic.kz'],
+  gtm: 'GTM-PTJXGG7',
+  ymId: import.meta.env.PUBLIC_YM_ID || '90942940',
+  bitrixCallTracker: 'https://cdn-ru.bitrix24.kz/b23661218/crm/tag/call.tracker.js',
+  googleVerification: ['8qb1LqzKVkwGmNMx48FdFZHq2jLU05uCNfLuCEbnxgY', 'K4J8_qjNrPXoqi03CmHR_-OXBoZOSUDUg4-SZngFs-g'],
+  yandexVerification: ['18b49460fb448a0d'], // Яндекс Вебмастер, meta-тег (аккаунт Yume, добавлен 15.12.2026)
+};
+
 /** Ключ картинки из данных прототипа → путь в public/images */
 export const img = (key) => (key === 'logo' ? '/images/logo.png' : key === 'og' || key.startsWith('og/') ? `/images/${key}.jpg` : `/images/${key}.webp`);
 

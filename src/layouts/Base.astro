@@ -5,7 +5,7 @@ const dirs = [...Object.entries(services).map(([k, v]) => [`/service/${k}`, v.t]
 import '../styles/global.css';
 import '../styles/v2.css';
 import services from '../data/services.json';
-import { SITE, NAV, img } from '../lib/site.js';
+import { SITE, NAV, img, ANALYTICS } from '../lib/site.js';
 import checkups from '../data/checkups.json';
 import prices from '../data/prices.json';
 // Меню «Услуги» — в порядке клиники; Check-up, KIDS и стационар — среди направлений
@@ -18,8 +18,8 @@ const MENU = [
   ['/uslugi/station', 'local_hospital', 'Лечебный стационар', 'Палаты и наблюдение', minPrice(prices['Услуги стационара без учёта медикаментов'].filter((r) => /^Пребывание/.test(r[0])))],
 ];
 
-interface Props { title: string; description?: string; lang?: string; theme?: string; active?: string; jsonld?: object; og?: string; }
-const { title, description = 'Институт гастроэнтерологии, гепатологии и метаболизма в Алматы. Помогаем определить диагноз на первом приёме.', lang = 'ru', theme = '', active = '', jsonld, og = 'home' } = Astro.props;
+interface Props { title: string; description?: string; lang?: string; theme?: string; active?: string; jsonld?: object; og?: string; ogType?: string; ogImage?: string; noindex?: boolean; crumb?: string; }
+const { title, description = 'Институт гастроэнтерологии, гепатологии и метаболизма в Алматы. Помогаем определить диагноз на первом приёме.', lang = 'ru', theme = '', active = '', jsonld, og = 'home', ogType = 'website', ogImage, noindex = false, crumb } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const isKk = Astro.currentLocale === 'kk';
 // казахская версия — Onest (в Manrope нет казахских букв), см. --font в global.css
@@ -28,6 +28,20 @@ const FONT_CSS = `https://fonts.googleapis.com/css2?family=${isKk ? 'Onest' : 'M
 const ICONS_CSS = "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block&icon_names=accessible,account_balance_wallet,add,alarm,animation,apartment,arrow_back,arrow_downward,arrow_forward,arrow_outward,assignment,attach_file,badge,bed,biotech,bookmark,bubble_chart,calendar_month,call,campaign,chat,chat_bubble,check,check_circle,checklist,chevron_right,child_care,clinical_notes,close,content_copy,credit_card,description,directions_bus,directions_car,diversity_3,download,endocrinology,event,event_available,event_note,expand_more,fact_check,female,folder_open,gastroenterology,gavel,grid_view,handshake,health_and_safety,health_metrics,height,help,home,hotel,how_to_reg,info,keyboard_arrow_down,keyboard_arrow_up,local_hospital,location_on,lock,mail,medical_services,medication,menu,monitor_heart,music_note,near_me,no_food,open_in_new,payments,pediatrics,person_search,photo_camera,picture_as_pdf,play_arrow,play_circle,print,radio_button_unchecked,radiology,receipt_long,remove,restaurant,schedule,school,search,sell,share,star,stethoscope,translate,upload_file,verified,verified_user,water_drop,waving_hand,work";
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');   // на GitHub Pages pathname содержит /interna-clinic
 const ruPath = (basePath && Astro.url.pathname.startsWith(basePath) ? Astro.url.pathname.slice(basePath.length) : Astro.url.pathname).replace(/^\/kk(?=\/|$)/, '').replace(/^\/404\/?$/, '') || '/';
+// хлебные крошки для разметки BreadcrumbList: Главная → раздел → страница; на /kk/ — адреса /kk/…; названия переводит apply-kk по словарю
+const CRUMB_SECTIONS = { service: ['Услуги', '/services'], uslugi: ['Услуги', '/services'], doctor: ['Врачи', '/doctors'], article: ['Блог', '/media'], kids: ['Interna KIDS', '/kids'], 'checkup-request': ['Check-up', '/checkup'] };
+const segs = ruPath.split('/').filter(Boolean);
+const kkPrefix = isKk ? '/kk' : '';
+const crumbUrl = (p) => new URL(kkPrefix + (p === '/' ? '/' : p.replace(/\/$/, '') + '/'), Astro.site).href;
+let breadcrumbs = null;
+if (!noindex && segs.length > 0 && !['admin', 'brief', '404'].includes(segs[0])) {
+  const here = '/' + segs.join('/');
+  const sec = CRUMB_SECTIONS[segs[0]];
+  const pageName = (crumb || title.split(/\s+[—–|]\s+/)[0]).trim();
+  const items = [['Главная', '/'], ...(sec && sec[1] !== here ? [sec] : []), [pageName, here]];
+  breadcrumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: crumbUrl(p) })) };
+}
+const ogImg = new URL(ogImage || img(`og/${og}`), Astro.site).href;
 const org = {
   '@context': 'https://schema.org', '@type': 'MedicalClinic', name: SITE.name, url: Astro.site?.href,
   telephone: SITE.phone, email: SITE.email,
@@ -49,14 +63,17 @@ const org = {
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0A2E45" />
-    <meta property="og:type" content="website" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={isKk ? 'kk_KZ' : 'ru_KZ'} />
+    <meta property="og:locale:alternate" content={isKk ? 'ru_KZ' : 'kk_KZ'} />
     <meta property="og:site_name" content="Interna Clinic" />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(img(`og/${og}`), Astro.site).href} />
-    <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta property="og:image" content={ogImg} />
+    {!ogImage && <meta property="og:image:width" content="1200" />}{!ogImage && <meta property="og:image:height" content="630" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={FONT_CSS} media="print" onload="this.media='all'" />
@@ -64,6 +81,14 @@ const org = {
     <noscript><link rel="stylesheet" href={FONT_CSS} /><link rel="stylesheet" href={ICONS_CSS} /></noscript>
     <style set:html={`:root{--logo:url(${img('logo')})}`} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonld || org)} />
+    {breadcrumbs && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} />}
+    {/* Подтверждение прав в Google Search Console и Яндекс Вебмастере — те же токены, что стояли на Tilda: при переезде права не слетают */}
+    {ANALYTICS.googleVerification.map((t) => <meta name="google-site-verification" content={t} />)}
+    {ANALYTICS.yandexVerification.map((t) => <meta name="yandex-verification" content={t} />)}
+    {/* Счётчики — только на боевом домене, чтобы превью на vercel.app и localhost не портили статистику клиники.
+        GTM-контейнер клиники сам грузит GA4, второй счётчик Метрики, пиксель Meta и Ringostat; форма шлёт в него событие submit_form */}
+    <script set:html={`window.dataLayer=window.dataLayer||[];window.TRACK=${JSON.stringify(ANALYTICS.hosts)}.indexOf(location.hostname)>=0;window.YM_ID=${JSON.stringify(ANALYTICS.ymId)};
+if(window.TRACK){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(ANALYTICS.gtm)});}`} />
   </head>
   <body class={theme}>
     <header class="hdr" id="hdr">
@@ -228,8 +253,10 @@ const org = {
     <script set:html={`window.SITE_API=${JSON.stringify(import.meta.env.PUBLIC_API_URL || "")};window.LANG=${JSON.stringify(Astro.currentLocale || 'ru')};window.BASE=${JSON.stringify(import.meta.env.BASE_URL.replace(/\/$/, ''))};window.WA=${JSON.stringify(SITE.whatsapp)};`} />
     {/* Виджет Битрикс24 (открытые линии / CRM-формы): адрес скрипта задаётся при сборке — PUBLIC_BITRIX_WIDGET_URL */}
     {import.meta.env.PUBLIC_BITRIX_WIDGET_URL && <script async src={import.meta.env.PUBLIC_BITRIX_WIDGET_URL} />}
-    {/* Яндекс.Метрика: номер счётчика задаётся при сборке — PUBLIC_YM_ID */}
-    {import.meta.env.PUBLIC_YM_ID && <script set:html={`(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(${JSON.stringify(import.meta.env.PUBLIC_YM_ID)},"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});`} />}
+    {/* Яндекс.Метрика (основной счётчик, был на Tilda) и колл-трекинг Битрикс24 — только на боевом домене */}
+    <script set:html={`if(window.TRACK){(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(window.YM_ID,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+${ANALYTICS.bitrixCallTracker ? `(function(w,d,u){var s=d.createElement('script');s.async=true;s.src=u+'?'+(Date.now()/60000|0);var h=d.getElementsByTagName('script')[0];h.parentNode.insertBefore(s,h);})(window,document,${JSON.stringify(ANALYTICS.bitrixCallTracker)});` : ''}}`} />
+    <noscript><div><img src={`https://mc.yandex.ru/watch/${ANALYTICS.ymId}`} style="position:absolute;left:-9999px" alt="" /></div></noscript>
     <script defer src="/scripts/site.js"></script>
   </body>
 </html>

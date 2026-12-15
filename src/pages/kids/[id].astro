@@ -42,7 +42,7 @@ const isSchool = /школ/i.test(s.t);
 const photo = docs.find((d) => d.img);
 const isProc = /ЭГДС|колоноскоп|эндоскоп|импеданс|фиброскан|fibroscan/i.test(s.t);
 ---
-<Base og="kids" title={`${s.full} — детская клиника Interna KIDS, Алматы`} description={first.slice(0, 160)} active="kids">
+<Base og="kids" title={`${s.full} — детская клиника Interna KIDS, Алматы`.length > 75 ? `${s.full.replace(/ в Interna Kids$/i, '')} — детская клиника Interna KIDS, Алматы` : `${s.full} — детская клиника Interna KIDS, Алматы`} description={first.slice(0, 160)} active="kids">
   <SubNav items={nav} active={nav.length - 1} />
 
   <section class="khero"><div class="shell"><div class="row">

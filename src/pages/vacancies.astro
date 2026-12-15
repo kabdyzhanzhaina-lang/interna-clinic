@@ -9,7 +9,7 @@ import { SITE } from '../lib/site.js';
 const items = data.items.filter((v) => !v.hidden);
 const jsonld = { '@context': 'https://schema.org', '@graph': items.map((v) => ({ '@type': 'JobPosting', title: v.title, description: v.text, employmentType: 'FULL_TIME', hiringOrganization: { '@type': 'Organization', name: SITE.name }, jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Алматы', addressCountry: 'KZ' } }, baseSalary: v.salary ? { '@type': 'MonetaryAmount', currency: 'KZT', value: { '@type': 'QuantitativeValue', minValue: Number(v.salary.replace(/\D/g, '')) || undefined, unitText: 'MONTH' } } : undefined })) };
 ---
-<Base og="about" title="Вакансии — работа в Interna Clinic, Алматы" description="Вакансии Interna Clinic: врачи, медсёстры, администраторы. Откликнитесь на сайте." active="about" jsonld={jsonld}>
+<Base og="about" title="Вакансии — работа в Interna Clinic, Алматы" description="Вакансии Interna Clinic: врачи, медсёстры, администраторы. Откликнитесь на сайте." active="about" jsonld={items.length ? jsonld : undefined}>
   <PageHero cta={false} crumbs={[['О клинике', '/about'], ['Вакансии']]} title="Вакансии" sub={data.intro} />
 
   {data.perks.length > 0 && <section style="padding:24px 0 0"><div class="shell">

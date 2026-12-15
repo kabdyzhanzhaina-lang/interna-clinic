@@ -31,6 +31,39 @@
           "value": "public, max-age=86400"
         }
       ]
+    },
+    {
+      "source": "/search.json",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/kk/search.json",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -233,6 +266,1166 @@
     {
       "source": "/uslugi/hepatologist/",
       "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/esg",
+      "destination": "/uslugi/baloon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/esg/",
+      "destination": "/uslugi/baloon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coloproctologist",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coloproctologist/",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sudoscan",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sudoscan/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cookies",
+      "destination": "/legal/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cookies/",
+      "destination": "/legal/",
+      "statusCode": 301
+    },
+    {
+      "source": "/page33336858\\.html",
+      "destination": "/legal/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kaz",
+      "destination": "/kk/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kaz/",
+      "destination": "/kk/",
+      "statusCode": 301
+    },
+    {
+      "source": "/serv_kaz",
+      "destination": "/kk/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/serv_kaz/",
+      "destination": "/kk/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team_kaz",
+      "destination": "/kk/doctors/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team_kaz/",
+      "destination": "/kk/doctors/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gastroenterologist_kaz",
+      "destination": "/kk/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gastroenterologist_kaz/",
+      "destination": "/kk/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/prepare_kaz",
+      "destination": "/kk/prepare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/prepare_kaz/",
+      "destination": "/kk/prepare/",
+      "statusCode": 301
+    },
+    {
+      "source": "/esg_kaz",
+      "destination": "/kk/uslugi/baloon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/esg_kaz/",
+      "destination": "/kk/uslugi/baloon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/baloon_kaz",
+      "destination": "/kk/uslugi/baloon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/baloon_kaz/",
+      "destination": "/kk/uslugi/baloon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/equip_kaz",
+      "destination": "/kk/about/#equip",
+      "statusCode": 301
+    },
+    {
+      "source": "/equip_kaz/",
+      "destination": "/kk/about/#equip",
+      "statusCode": 301
+    },
+    {
+      "source": "/feedback_kaz",
+      "destination": "/kk/reviews/",
+      "statusCode": 301
+    },
+    {
+      "source": "/feedback_kaz/",
+      "destination": "/kk/reviews/",
+      "statusCode": 301
+    },
+    {
+      "source": "/station_kaz",
+      "destination": "/kk/uslugi/station/",
+      "statusCode": 301
+    },
+    {
+      "source": "/station_kaz/",
+      "destination": "/kk/uslugi/station/",
+      "statusCode": 301
+    },
+    {
+      "source": "/faq_kaz",
+      "destination": "/kk/faq/",
+      "statusCode": 301
+    },
+    {
+      "source": "/faq_kaz/",
+      "destination": "/kk/faq/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services-checkup_kaz",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services-checkup_kaz/",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cardio-checkup_kaz",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cardio-checkup_kaz/",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/women-checkup_kaz",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/women-checkup_kaz/",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/men-checkup_kaz",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/men-checkup_kaz/",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/endocrinology-checkup_kaz",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/endocrinology-checkup_kaz/",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gastro-checkup_kaz",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gastro-checkup_kaz/",
+      "destination": "/kk/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hepatologist/tproduct/697937383-458940644724-ayupova-venera-samatovna",
+      "destination": "/doctor/ayupova-venera-samatovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hepatologist/tproduct/697937383-458940644724-ayupova-venera-samatovna/",
+      "destination": "/doctor/ayupova-venera-samatovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-167741968862-moldahmetova-gulnar-alihanovna",
+      "destination": "/doctor/moldahmetova-gulnar-alihanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-167741968862-moldahmetova-gulnar-alihanovna/",
+      "destination": "/doctor/moldahmetova-gulnar-alihanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-204542298312-leonovich-tatyana-nikolaevna",
+      "destination": "/doctor/leonovich-tatyana-nikolaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-204542298312-leonovich-tatyana-nikolaevna/",
+      "destination": "/doctor/leonovich-tatyana-nikolaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-221804601372-ospanova-aleksandra-olegovna",
+      "destination": "/doctor/ospanova-aleksandra-olegovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-221804601372-ospanova-aleksandra-olegovna/",
+      "destination": "/doctor/ospanova-aleksandra-olegovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-235433819222-madenova-saltanat-sabitovna",
+      "destination": "/doctor/madenova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-235433819222-madenova-saltanat-sabitovna/",
+      "destination": "/doctor/madenova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-248758337352-bek-erenaiip-samatovich",
+      "destination": "/doctor/bek-erenaiip-samatovich/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-248758337352-bek-erenaiip-samatovich/",
+      "destination": "/doctor/bek-erenaiip-samatovich/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-283911030944-karieva-saule-serikovna",
+      "destination": "/doctor/karieva/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-283911030944-karieva-saule-serikovna/",
+      "destination": "/doctor/karieva/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-290468951882-ashimova-nazugum-adilzhanovna",
+      "destination": "/doctor/ashimova-nazugum-adilzhanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-290468951882-ashimova-nazugum-adilzhanovna/",
+      "destination": "/doctor/ashimova-nazugum-adilzhanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-321933759232-abdullaeva-gulzuhram-umarzhanovna",
+      "destination": "/doctor/abdullaeva-gulzuhram-umarzhanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-321933759232-abdullaeva-gulzuhram-umarzhanovna/",
+      "destination": "/doctor/abdullaeva-gulzuhram-umarzhanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-368205184424-begedaeva-madina-muratovna",
+      "destination": "/doctor/begedaeva-madina-muratovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-368205184424-begedaeva-madina-muratovna/",
+      "destination": "/doctor/begedaeva-madina-muratovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-373238589852-baev-asilzhan-isaevich",
+      "destination": "/doctor/baev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-373238589852-baev-asilzhan-isaevich/",
+      "destination": "/doctor/baev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-397536308542-maikenova-arailim-muratkizi",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-397536308542-maikenova-arailim-muratkizi/",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-417679081492-duisenova-amangul-kuandikovna",
+      "destination": "/uslugi/infection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-417679081492-duisenova-amangul-kuandikovna/",
+      "destination": "/uslugi/infection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-438303108572-markelova-anna-mihailovna",
+      "destination": "/doctor/markelova-anna-mihailovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-438303108572-markelova-anna-mihailovna/",
+      "destination": "/doctor/markelova-anna-mihailovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-461349001902-bektar-nazim-maratizi",
+      "destination": "/doctor/bektar-nazim-maratizi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-461349001902-bektar-nazim-maratizi/",
+      "destination": "/doctor/bektar-nazim-maratizi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-475495160272-kontorschikov-pavel-konstantinovich",
+      "destination": "/doctor/kontorshchikov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-475495160272-kontorschikov-pavel-konstantinovich/",
+      "destination": "/doctor/kontorshchikov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-557552858282-baiekeeva-kulaisha-taliphanovna",
+      "destination": "/uslugi/infection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-557552858282-baiekeeva-kulaisha-taliphanovna/",
+      "destination": "/uslugi/infection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-569247228502-akanova-aidana-kairatovna",
+      "destination": "/doctor/akanova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-569247228502-akanova-aidana-kairatovna/",
+      "destination": "/doctor/akanova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-619096431962-ismailova-sholpan-mazhitovna",
+      "destination": "/doctor/ismailova-sholpan-mazhitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-619096431962-ismailova-sholpan-mazhitovna/",
+      "destination": "/doctor/ismailova-sholpan-mazhitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-624104893712-grushevskii-vitalii-evgenevich",
+      "destination": "/doctor/grushevskii-vitalii-evgenevich/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-624104893712-grushevskii-vitalii-evgenevich/",
+      "destination": "/doctor/grushevskii-vitalii-evgenevich/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-626271445862-omar-ardana-buldibaiizi",
+      "destination": "/doctor/omar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-626271445862-omar-ardana-buldibaiizi/",
+      "destination": "/doctor/omar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-626480577852-gainutdin-aisulu-ermekkizi",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-626480577852-gainutdin-aisulu-ermekkizi/",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-639772477162-usenova-tahmina-rustamovna",
+      "destination": "/doctor/usenova-tahmina-rustamovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-639772477162-usenova-tahmina-rustamovna/",
+      "destination": "/doctor/usenova-tahmina-rustamovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-646399787942-ismagulova-muldir-alibekovna",
+      "destination": "/doctor/ismagulova-muldir-alibekovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-646399787942-ismagulova-muldir-alibekovna/",
+      "destination": "/doctor/ismagulova-muldir-alibekovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-735261839082-kolpakova-anastasiya-sergeevna",
+      "destination": "/doctor/kolpakova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-735261839082-kolpakova-anastasiya-sergeevna/",
+      "destination": "/doctor/kolpakova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-749658325642-nersesov-aleksandr-vitalevich",
+      "destination": "/doctor/nersesov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-749658325642-nersesov-aleksandr-vitalevich/",
+      "destination": "/doctor/nersesov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-757230738392-raisova-aigul-muratovna",
+      "destination": "/doctor/raisova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-757230738392-raisova-aigul-muratovna/",
+      "destination": "/doctor/raisova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-851187502582-dospanova-alina-askarovna",
+      "destination": "/doctor/dospanova-alina-askarovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-851187502582-dospanova-alina-askarovna/",
+      "destination": "/doctor/dospanova-alina-askarovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-888537297562-shamshidinova-maigul-armiyaevna",
+      "destination": "/doctor/shamshidinova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-888537297562-shamshidinova-maigul-armiyaevna/",
+      "destination": "/doctor/shamshidinova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-905948256712-erdalieva-laura-kerimbaevna",
+      "destination": "/doctor/erdalieva-laura-kerimbaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-905948256712-erdalieva-laura-kerimbaevna/",
+      "destination": "/doctor/erdalieva-laura-kerimbaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-918833762632-abdrahmanov-olzhas-bolatovich",
+      "destination": "/doctor/abdrakhmanov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-918833762632-abdrahmanov-olzhas-bolatovich/",
+      "destination": "/doctor/abdrakhmanov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-934942390622-ismailova-arzu-tanriverdievna",
+      "destination": "/doctor/ismailova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-934942390622-ismailova-arzu-tanriverdievna/",
+      "destination": "/doctor/ismailova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-968200110792-kasimova-aigerim-galimzhanovna",
+      "destination": "/doctor/kasymova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-968200110792-kasimova-aigerim-galimzhanovna/",
+      "destination": "/doctor/kasymova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-212415474504-kontorschikov-pavel-konstantinovich",
+      "destination": "/doctor/kontorshchikov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-212415474504-kontorschikov-pavel-konstantinovich/",
+      "destination": "/doctor/kontorshchikov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-250376701604-markelova-anna-mihailovna",
+      "destination": "/doctor/markelova-anna-mihailovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-250376701604-markelova-anna-mihailovna/",
+      "destination": "/doctor/markelova-anna-mihailovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-331346835214-kasimova-aigerim-galimzhanovna",
+      "destination": "/doctor/kasymova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-331346835214-kasimova-aigerim-galimzhanovna/",
+      "destination": "/doctor/kasymova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-426007314164-baev-asilzhan-isaevich",
+      "destination": "/doctor/baev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-426007314164-baev-asilzhan-isaevich/",
+      "destination": "/doctor/baev/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-440469904084-erdalieva-laura-kerimbaevna",
+      "destination": "/doctor/erdalieva-laura-kerimbaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-440469904084-erdalieva-laura-kerimbaevna/",
+      "destination": "/doctor/erdalieva-laura-kerimbaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-467787168814-abdrahmanov-olzhas-bolatovich",
+      "destination": "/doctor/abdrakhmanov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-467787168814-abdrahmanov-olzhas-bolatovich/",
+      "destination": "/doctor/abdrakhmanov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-471273212584-grushevskii-vitalii-evgenevich",
+      "destination": "/doctor/grushevskii-vitalii-evgenevich/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-471273212584-grushevskii-vitalii-evgenevich/",
+      "destination": "/doctor/grushevskii-vitalii-evgenevich/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-492169069044-ismailova-sholpan-mazhitovna",
+      "destination": "/doctor/ismailova-sholpan-mazhitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-492169069044-ismailova-sholpan-mazhitovna/",
+      "destination": "/doctor/ismailova-sholpan-mazhitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-512255838714-ospanova-aleksandra-olegovna",
+      "destination": "/doctor/ospanova-aleksandra-olegovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-512255838714-ospanova-aleksandra-olegovna/",
+      "destination": "/doctor/ospanova-aleksandra-olegovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-520883692134-dospanova-alina-askarovna",
+      "destination": "/doctor/dospanova-alina-askarovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-520883692134-dospanova-alina-askarovna/",
+      "destination": "/doctor/dospanova-alina-askarovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-570971775554-ismailova-arzu-tanriverdievna",
+      "destination": "/doctor/ismailova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-570971775554-ismailova-arzu-tanriverdievna/",
+      "destination": "/doctor/ismailova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-669330575094-leonovich-tatyana-nikolaevna",
+      "destination": "/doctor/leonovich-tatyana-nikolaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-669330575094-leonovich-tatyana-nikolaevna/",
+      "destination": "/doctor/leonovich-tatyana-nikolaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-731485533694-kolpakova-anastasiya-sergeevna",
+      "destination": "/doctor/kolpakova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-731485533694-kolpakova-anastasiya-sergeevna/",
+      "destination": "/doctor/kolpakova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-746631306024-bektar-nazim-maratizi",
+      "destination": "/doctor/bektar-nazim-maratizi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-746631306024-bektar-nazim-maratizi/",
+      "destination": "/doctor/bektar-nazim-maratizi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-757773406864-aralbek-kamshat",
+      "destination": "/doctor/aralbek-kamshat/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-757773406864-aralbek-kamshat/",
+      "destination": "/doctor/aralbek-kamshat/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-764577267604-omar-ardana-buldibaiizi",
+      "destination": "/doctor/omar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-764577267604-omar-ardana-buldibaiizi/",
+      "destination": "/doctor/omar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-790768955354-kuptsova-aleksandra-abdrashitovna",
+      "destination": "/doctor/kuptsova-aleksandra-abdrashitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-790768955354-kuptsova-aleksandra-abdrashitovna/",
+      "destination": "/doctor/kuptsova-aleksandra-abdrashitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-914720651934-usenova-tahmina-rustamovna",
+      "destination": "/doctor/usenova-tahmina-rustamovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-914720651934-usenova-tahmina-rustamovna/",
+      "destination": "/doctor/usenova-tahmina-rustamovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-916221023604-anuarbekova-zhanna-nurdauletovna",
+      "destination": "/doctor/anuarbekova-zhanna-nurdauletovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-916221023604-anuarbekova-zhanna-nurdauletovna/",
+      "destination": "/doctor/anuarbekova-zhanna-nurdauletovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-964459697674-espotaeva-arina-sakenovna",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/876531688-964459697674-espotaeva-arina-sakenovna/",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/psychologist/tproduct/698009604-256036465922-aralbek-kamshat",
+      "destination": "/doctor/aralbek-kamshat/",
+      "statusCode": 301
+    },
+    {
+      "source": "/psychologist/tproduct/698009604-256036465922-aralbek-kamshat/",
+      "destination": "/doctor/aralbek-kamshat/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/1355078661-742904134262-raspopova-natalya-ivanovna",
+      "destination": "/doctor/raspopova-natalya-ivanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/1355078661-742904134262-raspopova-natalya-ivanovna/",
+      "destination": "/doctor/raspopova-natalya-ivanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/1407280871-235880882334-ibragimov-ruslan",
+      "destination": "/doctor/ibragimov-ruslan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/1407280871-235880882334-ibragimov-ruslan/",
+      "destination": "/doctor/ibragimov-ruslan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-173995149644-klipa-yuliya",
+      "destination": "/doctor/klipa-yuliya/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-173995149644-klipa-yuliya/",
+      "destination": "/doctor/klipa-yuliya/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-440819691132-hozhahmedova-moldr-kaldibekovna",
+      "destination": "/doctor/hozhahmedova-moldr-kaldibekovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-440819691132-hozhahmedova-moldr-kaldibekovna/",
+      "destination": "/doctor/hozhahmedova-moldr-kaldibekovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-456843055924-sadirova-erkezhan-kaimzhanovna",
+      "destination": "/doctor/sadirova-erkezhan-kaimzhanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-456843055924-sadirova-erkezhan-kaimzhanovna/",
+      "destination": "/doctor/sadirova-erkezhan-kaimzhanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-537717277302-rahmatalieva-muhaiya-nuralievna",
+      "destination": "/doctor/rahmatalieva-muhaiya-nuralievna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-537717277302-rahmatalieva-muhaiya-nuralievna/",
+      "destination": "/doctor/rahmatalieva-muhaiya-nuralievna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-795002175842-uantai-elmira-kirgizbaevna",
+      "destination": "/doctor/uantai-elmira-kirgizbaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-795002175842-uantai-elmira-kirgizbaevna/",
+      "destination": "/doctor/uantai-elmira-kirgizbaevna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-906762685184-toktarova-perizat-erkinovna",
+      "destination": "/doctor/toktarova-perizat-erkinovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-906762685184-toktarova-perizat-erkinovna/",
+      "destination": "/doctor/toktarova-perizat-erkinovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-935703996094-oirbaeva-nazira-bzhamiizi",
+      "destination": "/doctor/oirbaeva-nazira-bzhamiizi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-935703996094-oirbaeva-nazira-bzhamiizi/",
+      "destination": "/doctor/oirbaeva-nazira-bzhamiizi/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-994785260414-kasteeva-aiim-shalkarkizi",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647401-994785260414-kasteeva-aiim-shalkarkizi/",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647404-242858966992-espotaeva-arina-sakenovna",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647404-242858966992-espotaeva-arina-sakenovna/",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647406-833453559392-kuptsova-aleksandra-abdrashitovna",
+      "destination": "/doctor/kuptsova-aleksandra-abdrashitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647406-833453559392-kuptsova-aleksandra-abdrashitovna/",
+      "destination": "/doctor/kuptsova-aleksandra-abdrashitovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647417-788766779234-habibullina-dina",
+      "destination": "/doctor/khabibullina-dina-albertovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/791647417-788766779234-habibullina-dina/",
+      "destination": "/doctor/khabibullina-dina-albertovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultrasound/tproduct/798341112-306160188852-anuarbekova-zhanna-nurdauletovna",
+      "destination": "/doctor/anuarbekova-zhanna-nurdauletovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultrasound/tproduct/798341112-306160188852-anuarbekova-zhanna-nurdauletovna/",
+      "destination": "/doctor/anuarbekova-zhanna-nurdauletovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultrasound/tproduct/798341112-929674580104-alibaeva-laura-abdisattarovna",
+      "destination": "/doctor/alibaeva-laura-abdisattarovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultrasound/tproduct/798341112-929674580104-alibaeva-laura-abdisattarovna/",
+      "destination": "/doctor/alibaeva-laura-abdisattarovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-119077841201-egds-fgds-gastroskopiya-zond",
+      "destination": "/service/fgds/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-119077841201-egds-fgds-gastroskopiya-zond/",
+      "destination": "/service/fgds/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-247902203901-konsultatsiya-endoskopista",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-247902203901-konsultatsiya-endoskopista/",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-253275793321-endoskopicheskii-gemostaz",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-253275793321-endoskopicheskii-gemostaz/",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-269761792051-polipektomiya-iz-zheludochno-kishechnogo",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-269761792051-polipektomiya-iz-zheludochno-kishechnogo/",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-324891674831-endoskopicheskaya-rezektsiya",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-324891674831-endoskopicheskaya-rezektsiya/",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-325794228851-vnutrivennaya-anesteziya-dlya-egds",
+      "destination": "/uslugi/sedation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-325794228851-vnutrivennaya-anesteziya-dlya-egds/",
+      "destination": "/uslugi/sedation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-347783428031-udalenie-inorodnih-tel-organov-zhkt",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-347783428031-udalenie-inorodnih-tel-organov-zhkt/",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-450180635981-vnutrivennaya-anesteziya-dlya-vks",
+      "destination": "/uslugi/sedation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-450180635981-vnutrivennaya-anesteziya-dlya-vks/",
+      "destination": "/uslugi/sedation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-452381228371-rektoromanoskopiya-30-min",
+      "destination": "/service/colonoscopy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-452381228371-rektoromanoskopiya-30-min/",
+      "destination": "/service/colonoscopy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-469045814571-biopsiya",
+      "destination": "/uslugi/biopsia/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-469045814571-biopsiya/",
+      "destination": "/uslugi/biopsia/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-599595341801-sutochnaya-ph-impedansomitriya",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-599595341801-sutochnaya-ph-impedansomitriya/",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-604969857961-videokapsulnaya-endoskopiya-kapsula",
+      "destination": "/uslugi/capsule/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-604969857961-videokapsulnaya-endoskopiya-kapsula/",
+      "destination": "/uslugi/capsule/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-659654570901-endoskopicheskaya-dissektsiya",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-659654570901-endoskopicheskaya-dissektsiya/",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-666721771321-kolonoskopiya-totalnaya-videokolonoskopi",
+      "destination": "/service/colonoscopy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-666721771321-kolonoskopiya-totalnaya-videokolonoskopi/",
+      "destination": "/service/colonoscopy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-728220734021-vnutrivennaya-anesteziya-dlya-vksegds",
+      "destination": "/uslugi/sedation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558353-728220734021-vnutrivennaya-anesteziya-dlya-vksegds/",
+      "destination": "/uslugi/sedation/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup1",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup1/",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup2",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup2/",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup3",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup3/",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup4",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup4/",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services-checkup",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/services-checkup/",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/page31130198\\.html",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/page31130198",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/page31130198/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1355091881-742904134262-raspopova-natalya-ivanovna",
+      "destination": "/doctor/raspopova-natalya-ivanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1355091881-742904134262-raspopova-natalya-ivanovna/",
+      "destination": "/doctor/raspopova-natalya-ivanovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1354298791-242858966992-espotaeva-arina-sakenovna",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1354298791-242858966992-espotaeva-arina-sakenovna/",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/nefro/tproduct/698010648-242858966992-espotaeva-arina-sakenovna",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/nefro/tproduct/698010648-242858966992-espotaeva-arina-sakenovna/",
+      "destination": "/doctor/espotaeva-arina-sakenovna/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup/tproduct/1515874241-709827797732-shamshidinova-maigul-armiyaevna",
+      "destination": "/doctor/shamshidinova/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup/tproduct/1515874241-709827797732-shamshidinova-maigul-armiyaevna/",
+      "destination": "/doctor/shamshidinova/",
       "statusCode": 301
     },
     {
@@ -1012,17 +2205,17 @@
     },
     {
       "source": "/page50293545",
-      "destination": "/services/",
+      "destination": "/kk/uslugi/baloon/",
       "statusCode": 301
     },
     {
       "source": "/page50293545/",
-      "destination": "/services/",
+      "destination": "/kk/uslugi/baloon/",
       "statusCode": 301
     },
     {
       "source": "/page50293545\\.html",
-      "destination": "/services/",
+      "destination": "/kk/uslugi/baloon/",
       "statusCode": 301
     },
     {
@@ -1184,6 +2377,147 @@
       "source": "/interna_cal_team/",
       "destination": "/doctors/",
       "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/:rest(792558664-.*)",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/:rest(792558795-.*)",
+      "destination": "/uslugi/station/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/:rest(792558994-.*)",
+      "destination": "/uslugi/cardio_dia/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/:rest(792559012-.*)",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/:rest(792558353-.*)",
+      "destination": "/uslugi/endoscopist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/:rest(.*)",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/calculated/tproduct/:rest(.*)",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cardio_dia/tproduct/:rest(.*)",
+      "destination": "/uslugi/cardio_dia/",
+      "statusCode": 301
+    },
+    {
+      "source": "/nefro/tproduct/:rest(.*)",
+      "destination": "/uslugi/nefro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkup/tproduct/:rest(.*)",
+      "destination": "/checkup/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/:rest(.*)",
+      "destination": "/doctors/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/:rest(.*)",
+      "destination": "/doctors/",
+      "statusCode": 301
+    },
+    {
+      "source": "/team/tproduct/:rest(.*)",
+      "destination": "/doctors/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kids/tproduct/:rest(.*)",
+      "destination": "/kids/",
+      "statusCode": 301
+    },
+    {
+      "source": "/procfree/tproduct/:rest(.*)",
+      "destination": "/uslugi/proccab/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/:rest(.*)",
+      "destination": "/uslugi/ultra/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultrasound/tproduct/:rest(.*)",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/allergy/tproduct/:rest(.*)",
+      "destination": "/uslugi/allergy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/childendo/tproduct/:rest(.*)",
+      "destination": "/uslugi/childendo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/childgastro/tproduct/:rest(.*)",
+      "destination": "/uslugi/childgastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coloproctologist/tproduct/:rest(.*)",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hepatologist/tproduct/:rest(.*)",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/inbody/tproduct/:rest(.*)",
+      "destination": "/uslugi/inbody/",
+      "statusCode": 301
+    },
+    {
+      "source": "/psychologist/tproduct/:rest(.*)",
+      "destination": "/uslugi/psychologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sudoscan/tproduct/:rest(.*)",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/surgeon/tproduct/:rest(.*)",
+      "destination": "/uslugi/surgeon/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tpost/:rest(.*)",
+      "destination": "/media/",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-index.xml"
     }
   ]
 }

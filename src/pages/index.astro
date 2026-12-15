@@ -51,16 +51,16 @@ const revs = reviewsFile.items.slice(0, 3);
 // справа от новостей — действующая акция (комбо «ЭГДС + видеоколоноскопия»), вместо школы диабета — просьба клиники
 const promo = activePromos(promosFile.items)[0];
 ---
-<Base title="Медицинский центр в Алматы — Interna Clinic" description="Interna Clinic — институт гастроэнтерологии, гепатологии и метаболизма в Алматы. Эндоскопия во сне, FibroScan, check-up — всё в одном здании. Запись онлайн." active="" theme="home">
+<Base title="Медицинский центр и частная клиника в Алматы — Interna Clinic" description="Interna Clinic (Интерна Клиник) — институт гастроэнтерологии, гепатологии и метаболизма в Алматы. Эндоскопия во сне, FibroScan, check-up. Запись онлайн." active="" theme="home">
   <section class="hero3" id="hero">
     <div class="bgc" aria-hidden="true"><div class="bg" style={`background-image:url(${img('hero')})`} data-parallax="-0.12"></div></div>
     <div class="in">
       <div class="title">
         <p class="kicker rise d1">Interna Clinic · Алматы · с 2022 года</p>
         {Astro.currentLocale === 'kk'
-          ? <h1 class="rise d1 kkh"><span class="rw" data-typing="Денсаулыққа|Пациентке|Отбасыға|Болашаққа"><span class="rw-w">Денсаулыққа</span></span><em>қамқорлық</em></h1>
-          : <h1 class="rise d1"><em>Забота</em><span class="rw" data-typing="о здоровье|о пациенте|о семье|о будущем"><span class="rw-w">о здоровье</span></span></h1>}
-        <p class="sub rise d2">Институт гастроэнтерологии, гепатологии и метаболизма.</p>
+          ? <div class="hbig rise d1 kkh"><span class="rw" data-typing="Денсаулыққа|Пациентке|Отбасыға|Болашаққа"><span class="rw-w">Денсаулыққа</span></span><em>қамқорлық</em></div>
+          : <div class="hbig rise d1"><em>Забота</em><span class="rw" data-typing="о здоровье|о пациенте|о семье|о будущем"><span class="rw-w">о здоровье</span></span></div>}
+        <h1 class="sub rise d2"><span class="sr-only">Interna Clinic, Алматы — </span>Институт гастроэнтерологии, гепатологии и метаболизма.</h1>
         <div class="hacts rise d2 hide-m"><button class="btn btn-primary" data-book>Записаться на приём</button><a class="btn btn-ghost" href={SITE.phoneHref}>{SITE.phone}</a></div>
       </div>
       <nav class="hsvc rise d3" aria-label="Главные услуги">{hsvc.map((c) => <a class="hsc" href={c.href}><span class="msr ic" aria-hidden="true">{c.icon}</span><b>{c.t}</b><small>{c.price}</small><span class="msr ai" aria-hidden="true">arrow_outward</span></a>)}</nav>

@@ -335,18 +335,20 @@ footer .legal a{margin:0 0 0 20px;color:rgba(255,255,255,.5);font-size:12px}
 .hero3 .in{width:100%;max-width:1000px;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:36px}
 .hero3 .title{display:flex;flex-direction:column;align-items:center;gap:14px}
 .hero3 .kicker{font-size:18px;color:#fff;margin:0}
-.hero3 h1{display:flex;align-items:center;gap:28px;margin:0;color:#fff;font-size:96px;font-weight:500;line-height:1;letter-spacing:-.02em}
-.hero3 h1 em{font-family:var(--serif);font-style:normal;font-weight:inherit;font-size:1em;color:var(--sky);line-height:1}
-.hero3 h1 .bar{display:block;width:2px;height:86px;background:rgba(255,255,255,.6)}
+.hero3 .hbig{display:flex;align-items:center;gap:28px;margin:0;color:#fff;font-size:96px;font-weight:500;line-height:1;letter-spacing:-.02em}
+.hero3 .hbig em{letter-spacing:0;font-family:var(--serif);font-style:normal;font-weight:inherit;font-size:1em;color:var(--sky);line-height:1}
+.hero3 .hbig .bar{display:block;width:2px;height:86px;background:rgba(255,255,255,.6)}
 /* печатающееся слово в заголовке хиро: курсор мигает в паузах, ширина зарезервирована под самое длинное слово, чтобы «Забота» не прыгала */
-.hero3 h1 .rw{display:inline-block;position:relative;white-space:nowrap;text-align:left}
-.hero3 h1 .rw-w{display:inline-block;vertical-align:top}
-.hero3 h1 .rw-m{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}
-.hero3 h1 .rw-cur{display:inline-block;vertical-align:top;width:3px;height:.9em;margin:.05em 0 0 .06em;background:var(--sky);border-radius:2px;animation:rwBlink 1s steps(1) infinite}
-.hero3 h1 .rw.typing .rw-cur{animation:none;opacity:1}
+.hero3 .hbig .rw{display:inline-block;position:relative;white-space:nowrap;text-align:left}
+.hero3 .hbig .rw-w{display:inline-block;vertical-align:top}
+.hero3 .hbig .rw-m{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}
+.hero3 .hbig .rw-cur{display:inline-block;vertical-align:top;width:3px;height:.9em;margin:.05em 0 0 .06em;background:var(--sky);border-radius:2px;animation:rwBlink 1s steps(1) infinite}
+.hero3 .hbig .rw.typing .rw-cur{animation:none;opacity:1}
 @keyframes rwBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
-@media(max-width:700px){.hero3 h1 .rw{display:block;text-align:center;min-width:0!important}}
+@media(max-width:700px){.hero3 .hbig .rw{display:block;text-align:center;min-width:0!important}}
 .hero3 .sub{margin:0;max-width:640px;font-size:17px;line-height:1.5;color:rgba(255,255,255,.85)}
+.hero3 h1.sub{font-weight:inherit;letter-spacing:inherit;text-wrap:inherit}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* главные услуги карточками (вместо поиска по просьбе клиники): пять белых карточек в ряд, на телефоне — лента со свайпом */
 .hero3 .hsvc{position:relative;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:1120px;max-width:calc(100vw - 40px)}
 .hero3 .hsc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:150px;padding:20px 20px 18px;background:#fff;border-radius:18px;text-align:left;color:var(--black);text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
@@ -401,8 +403,8 @@ footer .legal a{margin:0 0 0 20px;color:rgba(255,255,255,.5);font-size:12px}
 .events .when{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--blue)}
 .events .when .msr{font-size:18px}
 /* мобильная главная (макет 16) */
-@media(max-width:1000px){.bcards{grid-template-columns:1fr}.bcard{height:360px}.dirs3 .g,.newssec .g{grid-template-columns:1fr;gap:40px}.hero3 h1{font-size:64px}.hero3 h1 em{font-size:70px}.hero3 h1 .bar{height:60px}}
-@media(max-width:700px){.hero3{height:600px;align-items:flex-end;padding-top:0}.sres .shint{display:none}.hero3 .in{padding:0 16px 20px;gap:18px}.hero3 .title{gap:8px}.hero3 .kicker{font-size:14px}.hero3 h1{flex-direction:column;gap:0;font-size:34px;line-height:1.1}.hero3 h1 em{font-size:54px}.hero3 h1 .bar{display:none}.hero3 .sub{font-size:14px;line-height:1.45;max-width:300px}
+@media(max-width:1000px){.bcards{grid-template-columns:1fr}.bcard{height:360px}.dirs3 .g,.newssec .g{grid-template-columns:1fr;gap:40px}.hero3 .hbig{font-size:64px}.hero3 .hbig em{font-size:70px}.hero3 .hbig .bar{height:60px}}
+@media(max-width:700px){.hero3{height:600px;align-items:flex-end;padding-top:0}.sres .shint{display:none}.hero3 .in{padding:0 16px 20px;gap:18px}.hero3 .title{gap:8px}.hero3 .kicker{font-size:14px}.hero3 .hbig{flex-direction:column;gap:0;font-size:34px;line-height:1.1}.hero3 .hbig em{font-size:54px}.hero3 .hbig .bar{display:none}.hero3 .sub{font-size:14px;line-height:1.45;max-width:300px}
 .hero3 .hsvc{align-self:stretch;max-width:none;width:auto;margin:0 -16px;padding:0 16px 2px;grid-template-columns:repeat(5,64%);gap:10px;scroll-padding:0 16px}.hero3 .hsc{min-height:118px;padding:16px;border-radius:16px}.hero3 .hsc b{font-size:15px;padding-top:10px}.hero3 .hsc small{font-size:13px}.hero3 .hsc .ic{font-size:24px}.hero3 .hsc .ai{top:14px;right:14px;font-size:18px}
 .best3{padding:48px 0 0}.bcards{gap:20px}.bcard{height:300px;border-radius:18px;padding:22px;gap:6px}.bcard .eb{font-size:15px}.bcard b{font-size:22px}.bcard p{display:none}
 .dirs3{padding:48px 0 0}.dirs3 .l h2{font-size:30px}.dirs3 .l p:not(.kicker),.dirs3 .list small{display:none}.dirs3 .list a{padding:16px 0;gap:14px}.dirs3 .list .ic{font-size:24px}.dirs3 .list b{font-size:16px}.dirs3 .list .ai{font-size:20px}
@@ -1788,8 +1790,8 @@ label.chk + .ferr{margin:-4px 0 0 30px}
 /* иконки шапки на телефоне: область нажатия 44×44 вместо 22×22, иконка того же размера */
 @media(max-width:1100px){.hdr .hcall,.hdr .hsearch,.hdr .burger{min-width:44px;min-height:44px;margin:-11px -6px;place-items:center;justify-content:center;align-items:center}}
 /* казахский заголовок главной длиннее русского: на 1001–1200 уменьшаем, чтобы влезал в экран */
-@media(min-width:1001px) and (max-width:1200px){.hero3 h1.kkh{font-size:76px}.hero3 h1.kkh em{font-size:76px}}
-@media(min-width:701px) and (max-width:1000px){.hero3 h1.kkh{font-size:52px;gap:18px}.hero3 h1.kkh em{font-size:52px}}
+@media(min-width:1001px) and (max-width:1200px){.hero3 .hbig.kkh{font-size:76px}.hero3 .hbig.kkh em{font-size:76px}}
+@media(min-width:701px) and (max-width:1000px){.hero3 .hbig.kkh{font-size:52px;gap:18px}.hero3 .hbig.kkh em{font-size:52px}}
 /* иконка в карточках «Часто проходят вместе»: общий .tile давал отступ 26px и сдвигал значок в угол */
 .relcard .tile{padding:0;gap:0}
 /* мобильное меню: «Interna KIDS» одной строкой, текущая страница подсвечена */

@@ -17,7 +17,7 @@ const SHOW = 12;
 const docWord = (n, a = 'врач', b = 'врача', c = 'врачей') => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
 const isMore = (d) => doctors.indexOf(d) >= SHOW;
 ---
-<Base og="doctors" title="Врачи Interna Clinic — гастроэнтерологи, эндокринологи, эндоскописты в Алматы" description="Кандидаты и доктора наук, профессура. Запись онлайн." active="doctors">
+<Base og="doctors" title="Врачи клиники в Алматы — гастроэнтерологи, эндокринологи | Interna Clinic" description="Врачи Interna Clinic в Алматы: гастроэнтерологи, гепатологи, эндокринологи, эндоскописты. Кандидаты и доктора наук, профессура. Запись онлайн." active="doctors">
   <PageHero crumbs={[['Врачи']]} title="Найти врача" sub={`${doctors.length} ${docWord(doctors.length, 'специалист', 'специалиста', 'специалистов')}: кандидаты и доктора наук, профессура.`}>
     <div class="rise d2" style="width:100%;display:flex;justify-content:center"><SearchBar dark placeholder="Фамилия, специальность или заболевание…" /></div>
     <div class="chips rise d3" id="docfilter">{Object.entries(CATS).map(([k, v], i) => <button class={`chip${i === 0 ? ' on' : ''}`} data-cat={k}>{v} <span>{count(k)}</span></button>)}</div>

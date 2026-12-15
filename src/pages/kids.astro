@@ -9,7 +9,7 @@ import Cta from '../components/Cta.astro';
 import kids from '../data/kids.json';
 const jsonld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', name: 'Interna KIDS', description: kids.welcome, medicalSpecialty: 'Pediatric', parentOrganization: { '@type': 'MedicalClinic', name: 'Interna Clinic' } };
 ---
-<Base og="kids" title="Interna KIDS — детская клиника в Алматы" description={`Детское отделение Interna Clinic: ${kids.services.length} направлений — педиатр, детский гастроэнтеролог, эндокринолог, эндоскопия и FibroScan детям. ${kids.welcome}`} active="kids" jsonld={jsonld}>
+<Base og="kids" title="Interna KIDS — детская клиника в Алматы" description={`Interna KIDS в Алматы: ${kids.services.length} направлений — педиатр, детский гастроэнтеролог, эндокринолог, эндоскопия и FibroScan детям. Запись на приём онлайн.`} active="kids" jsonld={jsonld}>
   <PhotoHero image="hero-kids" pos="58% 35%" eyebrow="Interna KIDS" title="Детское отделение" sub={kids.welcome}>
     <a class="btn btn-white" href="#" data-book data-svc="Interna KIDS">Записать ребёнка</a>
     <a class="btn btn-ghost" href="#services">Все направления</a>

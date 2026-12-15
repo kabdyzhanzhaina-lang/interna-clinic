@@ -131,12 +131,66 @@ const tr = (raw, page) => {
   return raw;
 };
 
-let translated = 0, links = 0;
+// ── JSON-LD: строки переводятся по тому же словарю (точное совпадение; для FAQ — «склейка» из абзацев-ключей), CreativeWork получает inLanguage "kk".
+// Нет перевода — строка остаётся русской и попадает в design/seo/kk-missing-jsonld.txt
+const ldMissing = new Set();
+const NAME_RE = /^[А-ЯЁӘІҢҒҮҰҚӨҺ][а-яёәіңғүұқөһ-]+( [А-ЯЁӘІҢҒҮҰҚӨҺ][а-яёәіңғүұқөһ-]+){1,3}$/; // ФИО — не переводится
+const LANG_TYPES = new Set(['Article', 'BlogPosting', 'NewsArticle', 'MedicalWebPage', 'WebPage', 'ContactPage', 'FAQPage', 'AboutPage', 'CollectionPage']);
+const norm = (t) => t.replace(/\s+/g, ' ').trim();
+// строка = ключи словаря через пробел (DP по границам слов); null, если целиком не собирается
+const segment = (t) => {
+  const idx = [0]; for (let i = 0; i < t.length; i++) if (t[i] === ' ') idx.push(i + 1);
+  const best = new Map(); best.set(t.length + 1, []);
+  for (let a = idx.length - 1; a >= 0; a--) {
+    const i = idx[a]; let res = null;
+    for (let b = a; b < idx.length + 1; b++) {
+      const j = b < idx.length ? idx[b] - 1 : t.length;
+      if (j <= i) continue;
+      const k = dict[t.slice(i, j)]; if (k == null) continue;
+      const rest = j >= t.length ? [] : best.get(j + 1); if (rest == null) continue;
+      res = [k, ...rest]; break;
+    }
+    if (res) best.set(i, res);
+  }
+  const r = best.get(0); return r ? r.join(' ') : null;
+};
+const ldStr = (raw, ctx) => {
+  if (!/[А-Яа-яЁё]/.test(raw)) return raw;
+  const t = norm(raw);
+  if (dict[t] != null) return dict[t];
+  if (ctx.titleMap.has(t)) return ctx.titleMap.get(t);
+  if (NAME_RE.test(t)) return raw;
+  const seg = segment(t); if (seg != null) return seg;
+  const parts = t.split(/ · |, /); if (parts.length > 1 && parts.every((x) => dict[x] != null)) return parts.map((x) => dict[x]).join(t.includes(' · ') ? ' · ' : ', ');
+  ldMissing.add(t); return raw;
+};
+const ldWalk = (v, ctx) => {
+  if (typeof v === 'string') return ldStr(v, ctx);
+  if (Array.isArray(v)) return v.map((x) => ldWalk(x, ctx));
+  if (v && typeof v === 'object') {
+    const o = {}; const ty = [].concat(v['@type'] || []);
+    for (const [k, x] of Object.entries(v)) o[k] = /^@|^(url|item|image|logo|telephone|email|sameAs|mainEntityOfPage|datePublished|dateModified|inLanguage|price|priceCurrency|currency|unitText|employmentType|openingHours|addressCountry|medicalSpecialty)$/.test(k) ? x : ldWalk(x, ctx);
+    if (ty.some((x) => LANG_TYPES.has(x))) o.inLanguage = 'kk';
+    return o;
+  }
+  return v;
+};
+
+let translated = 0, links = 0, ldCount = 0;
 for (const f of files) {
   const page = path.relative(ROOT, f).replace(/\/index\.html$/, '') || '/';
   const doc = parse(fs.readFileSync(f, 'utf8'));
+  const ctx = { titleMap: new Map() };
   const w = (n) => {
-    if (n.nodeName === '#text') { const v = tr(n.value, page); if (v !== n.value) translated++; n.value = v; return; }
+    if (n.nodeName === '#text') {
+      const v = tr(n.value, page); if (v !== n.value) translated++;
+      if (n.parentNode?.nodeName === 'title') { const sep = /\s+[—–|]\s+/; const a = norm(n.value).split(sep)[0], b = norm(v).split(sep)[0]; if (a !== b) ctx.titleMap.set(a, b); }
+      n.value = v; return;
+    }
+    if (n.nodeName === 'script' && n.attrs.some((a) => a.name === 'type' && a.value === 'application/ld+json')) {
+      for (const c of n.childNodes || []) { try { c.value = JSON.stringify(ldWalk(JSON.parse(c.value), ctx)); ldCount++; } catch (e) { console.warn('[kk] JSON-LD не разобран:', page, e.message); } }
+      return;
+    }
     if (SKIP.has(n.nodeName)) { return; }
     if (n.nodeName === 'html') { const l = n.attrs.find((a) => a.name === 'lang'); if (l) l.value = 'kk'; }
     for (const a of n.attrs || []) {
@@ -149,6 +203,10 @@ for (const f of files) {
   w(doc);
   fs.writeFileSync(f, serialize(doc));
 }
+
+fs.mkdirSync('design/seo', { recursive: true });
+fs.writeFileSync('design/seo/kk-missing-jsonld.txt', [...ldMissing].sort().join('\n') + (ldMissing.size ? '\n' : ''));
+console.log(`[kk] JSON-LD: обработано блоков ${ldCount}, строк без перевода ${ldMissing.size} (design/seo/kk-missing-jsonld.txt)`);
 
 // Поисковый индекс для казахской версии: заголовки/подписи/группы по словарю (точное совпадение), ссылки — на /kk
 try {

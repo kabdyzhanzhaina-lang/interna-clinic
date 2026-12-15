@@ -12,7 +12,7 @@ const fmt = (d) => { const [y, m, day] = d.split('-').map(Number); return `${day
 const chips = ['Все', 'Акции', 'Стационар', 'Врачи', 'Школы', 'Медиа'];
 const tagOf = (n) => (/акци/i.test(n.tag) ? 'Акции' : /врач/i.test(n.tag) ? 'Врачи' : /школ|подготов/i.test(n.tag) ? 'Школы' : n.tag);
 ---
-<Base og="news" title="Новости и события — Interna Clinic" description="Объявления клиники Interna Clinic: акции, изменения в работе, школы для пациентов и приёмы приглашённых специалистов." active="media">
+<Base og="news" title="Новости и события клиники в Алматы | Interna Clinic" description="Объявления клиники Interna Clinic: акции, изменения в работе, школы для пациентов и приёмы приглашённых специалистов." active="media">
   <PageHero crumbs={[['Новости и события']]} title="Новости и события" sub="Объявления, акции и школы для пациентов.">
     <div class="chips rise d3" id="newsChips">{chips.map((c, i) => <button type="button" class={`chip${i === 0 ? ' on' : ''}`} data-tag={c}>{c}</button>)}</div>
   </PageHero>

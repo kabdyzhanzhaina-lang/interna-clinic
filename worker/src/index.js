@@ -69,15 +69,21 @@ const getSettings = async (env) => (await env.SETTINGS.get('integrations', 'json
 async function toBitrix(lead, cfg) {
   if (!cfg.webhook) throw new Error('Не задан вебхук Битрикс24');
   const tags = leadTags(lead);
+  // Заголовок и «Дополнительно об источнике» — в том же виде, что у заявок со старого сайта (Tilda),
+  // чтобы колл-центр и роботы воронки видели привычную карточку: «Заявка с сайта +7 (777) 018-58-87 от 15.12.2026 15:10:03».
+  // Время — московское, как в заявках Tilda и в часовом поясе портала.
+  const ts = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+    .format(new Date()).replace(',', '');
+  const page = String(lead.page || '/');
   const fields = {
-    TITLE: `Сайт · ${TYPES[leadType(lead)]} · ${lead.service || 'Запись'} · ${lead.phone}`,
+    TITLE: `Заявка с сайта ${lead.phone} от ${ts}`,
     NAME: lead.name || '',
     PHONE: [{ VALUE: lead.phone, VALUE_TYPE: 'WORK' }],
     STATUS_ID: cfg.statusId || 'NEW',               // стадия «Новый лид» (код из CRM → Настройки → Стадии лидов)
     SOURCE_ID: cfg.sourceId || 'WEB',
-    SOURCE_DESCRIPTION: `Сайт internaclinic.kz · ${lead.page || ''}`.trim(),
+    SOURCE_DESCRIPTION: 'https://internaclinic.kz' + (page === '/' ? '/' : page.replace(/\/+$/, '')),
     COMMENTS: leadComment(lead),
-    UTM_SOURCE: lead.utm_source || '', UTM_MEDIUM: lead.utm_medium || '', UTM_CAMPAIGN: lead.utm_campaign || '',
+    UTM_SOURCE: lead.utm_source || '', UTM_MEDIUM: lead.utm_medium || '', UTM_CAMPAIGN: lead.utm_campaign || '', UTM_CONTENT: lead.utm_content || '', UTM_TERM: lead.utm_term || '',
   };
   if (cfg.assignedById) fields.ASSIGNED_BY_ID = cfg.assignedById;
   if (cfg.tagField) fields[cfg.tagField] = tags.join(', ');   // пользовательское поле «Теги» (UF_CRM_…), создаётся в CRM один раз
@@ -312,7 +318,7 @@ export default {
       const resume = body.resume && typeof body.resume.data === 'string' && body.resume.data.length < 7.2e6 ? body.resume : null; // ≤ 5 МБ файла в base64
       const lead = { name: S(body.name, 120), phone, service: S(body.service, 120), type: S(body.type, 20), date: S(body.date, 20), time: S(body.time, 40), contact: S(body.contact, 20), slot: S(body.slot, 60), format: S(body.format, 40),
         position: S(body.position, 120), message: S(body.message, 2000), resumeName: resume ? S(resume.name, 120).replace(/[^\w.\-а-яёА-ЯЁәғқңөұүһіӘҒҚҢӨҰҮҺІ ]/g, '_') : '', resume: resume ? resume.data : undefined,
-        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), gclid: S(body.gclid, 120), yclid: S(body.yclid, 120), fbclid: S(body.fbclid, 120), ip: req.headers.get('cf-connecting-ip') || '' };
+        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), yclid: S(body.yclid, 120), fbclid: S(body.fbclid, 120), ip: req.headers.get('cf-connecting-ip') || '' };
       const settings = await getSettings(env);
       const result = await dispatch(lead, settings, env);
       const id = crypto.randomUUID();

@@ -318,9 +318,29 @@
 
   /* ── модалка записи (макет 17 / 27 B): имя, телефон, услуга или врач, дата, время, способ связи ── */
   /* ── отправка заявки: true только после ответа сервера { ok: true }; без API (прототип) — считаем отправленной ── */
+  // успешная заявка → событие submit_form в GTM (GA4 click_form, пиксель Lead, цель Метрики) и цель в основной Метрике
+  const trackLead = (payload) => {
+    if (!window.TRACK) return;
+    try { (window.dataLayer = window.dataLayer || []).push({ event: "submit_form", form_type: (payload && (payload.type || payload.source)) || "" }); } catch (_) {}
+    try { if (window.ym && window.YM_ID) window.ym(window.YM_ID, "reachGoal", "submit_form"); } catch (_) {}
+  };
+  /* ── UTM и метки кликов: запоминаем с первого захода (30 дней), чтобы заявка с любой страницы несла рекламный источник, как на Tilda ── */
+  window.getUtm = () => {
+    const KEY = "ic_utm", now = Date.now();
+    const fresh = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|yclid|ymclid|fbclid)/.test(k)));
+    try {
+      if (Object.keys(fresh).length) { localStorage.setItem(KEY, JSON.stringify({ t: now, v: fresh })); return fresh; }
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (saved && now - saved.t < 30 * 864e5) return saved.v;
+    } catch (_) {}
+    return fresh;
+  };
+  window.getUtm();
   window.sendLead = async (api, payload) => {
-    if (!api) return true;
-    try { const r = await fetch(api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json().catch(() => ({})); return r.ok && d.ok !== false; } catch (_) { return false; }
+    let ok = !api;
+    if (api) try { const r = await fetch(api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json().catch(() => ({})); ok = r.ok && d.ok !== false; } catch (_) { ok = false; }
+    if (ok) trackLead(payload);
+    return ok;
   };
   window.leadFail = (el, T) => {
     if (!el) return;
@@ -360,7 +380,7 @@
   $("#mSubmit").addEventListener("click", async () => {
     const name = $("#mName").value.trim(), phone = $("#mPhone").value.trim();
     if (!window.fcheck([[$("#mName"), !!name, FT.name], [$("#mPhone"), window.phoneOk(phone), FT.phone], [mDate, !mDate.value || mDate.value >= mDate.min, FT.date], [$("#mAgree"), $("#mAgree").checked, FT.agree]])) return;
-    const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|yclid|ymclid|fbclid)/.test(k)));
+    const utm = window.getUtm();
     const payload = { name, phone, service: svcLabel(), type: mType, referrer: document.referrer, date: dateLabel(), time: $("#mTime").value, contact: contact(), slot: [dateLabel(), $("#mTime").value].filter(Boolean).join(", ") || T.any, agree: true, page: location.pathname, ...utm };
     // Адрес API задаётся при сборке (PUBLIC_API_URL); куда дальше уходит заявка — настраивается в админке API (/admin)
     const api = window.SITE_API ? window.SITE_API.replace(/\/$/, "") + "/lead" : null;
@@ -441,7 +461,7 @@
     $("#qSubmit").addEventListener("click", async () => {
       const name = $("#qName").value.trim(), phone = $("#qPhone").value.trim(), city = $("#qCity").value.trim(), contact = ($("#qContact .on") || {}).textContent || "";
       if (!window.fcheck([[$("#qName"), !!name, FT.name], [$("#qPhone"), window.phoneOk(phone), FT.phone], [$("#qAgree"), $("#qAgree").checked, FT.agree]])) return;
-      const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|yclid|ymclid|fbclid)/.test(k)));
+      const utm = window.getUtm();
       // город — в message: воркер API хранит только известные поля
       const payload = { type: "checkup", name, phone, service: qSvc, contact, message: city ? "Город: " + city : "", agree: true, page: location.pathname, referrer: document.referrer, ...utm };
       const api = window.SITE_API ? window.SITE_API.replace(/\/$/, "") + "/lead" : null;
@@ -468,7 +488,7 @@
       e.preventDefault();
       const name = $("#cuName").value.trim(), phone = $("#cuPhone").value.trim();
       if (!window.fcheck([[$("#cuName"), !!name, FT.name], [$("#cuPhone"), window.phoneOk(phone), FT.phone], [$("#cuAgree"), $("#cuAgree").checked, FT.agree]])) return;
-      const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|ymclid|fbclid)/.test(k)));
+      const utm = window.getUtm();
       const payload = { type: "checkup", name, phone, program: val("program")[0] || "", format: val("format")[0] || "", who: val("who")[0] || "", sex: val("sex")[0] || "", age: val("age")[0] || "", goals: val("goals"), comment: $("#cuComment").value.trim(), date: $("#cuDate").value, time: val("time")[0] || "", channel: val("channel")[0] || "", agree: true, page: location.pathname, referrer: document.referrer, ...utm };
       // воркер API хранит только известные поля (service, contact, message…) — раскладываем ответы конструктора по ним, иначе программа, цели и жалобы теряются
       payload.service = "Check-up" + (payload.program ? " · " + payload.program : "");

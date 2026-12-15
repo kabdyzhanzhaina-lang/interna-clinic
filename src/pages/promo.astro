@@ -8,7 +8,7 @@ import promosFile from '../data/promos.json';
 import { img, activePromos, untilLabel } from '../lib/site.js';
 const promos = activePromos(promosFile.items);
 ---
-<Base og="news" title="Акции Interna Clinic — специальные цены на обследования | Interna Clinic" description="Действующие акции Interna Clinic: специальные цены на эндоскопию, обследования и приёмы врачей." active="patient">
+<Base og="news" title="Акции и скидки в Алматы — специальные цены на обследования | Interna Clinic" description="Действующие акции Interna Clinic: специальные цены на эндоскопию, обследования и приёмы врачей." active="patient">
   <PhotoHero wide tall image="hero-facade" pos="50% 35%" eyebrow="Акции" title="Специальные цены клиники" sub="Действующие акции на обследования и приёмы врачей. Условия уточнит администратор при записи.">
     {promos.length > 0 && <a class="btn btn-white" href="#promo">Смотреть акции</a>}
   </PhotoHero>

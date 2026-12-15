@@ -57,7 +57,7 @@ const groups = groupDefs.map(([id, title, cats, pks]) => {
 }).filter((g) => g.rows.length);
 const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'услуга' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'услуги' : 'услуг');
 ---
-<Base og="services" title="Услуги и направления — Interna Clinic" description="Все услуги клиники: приёмы врачей, эндоскопия, УЗИ, функциональная диагностика, стационар, check-up в Алматы." active="services">
+<Base og="services" title="Услуги и направления клиники в Алматы | Interna Clinic" description="Все услуги клиники: приёмы врачей, эндоскопия, УЗИ, функциональная диагностика, стационар, check-up в Алматы." active="services">
   <PageHero crumbs={[['Услуги']]} title="Услуги и направления" sub="Диагностика и лечение заболеваний ЖКТ, печени и эндокринной системы.">
     <div class="rise d2" style="width:100%;display:flex;justify-content:center"><SearchBar dark placeholder="Найти услугу, симптом или врача…" /></div>
     <div class="chips rise d3">{chips.map(([l, n, href], i) => <a class={`chip${i === 0 ? ' on' : ''}`} href={href}>{l} {n}</a>)}</div>

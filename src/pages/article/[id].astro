@@ -8,22 +8,31 @@ import { ALL_MEDIA as articles, fmtDate, excerpt } from '../../lib/media.js';
 import doctorsFile from '../../data/doctors.json';
 const doctors = doctorsFile.items.filter((d) => !d.hidden);
 import { img } from '../../lib/site.js';
+import { ARTICLE_SEO } from '../../lib/article-seo.js';
 
 export function getStaticPaths() { return articles.map((a) => ({ params: { id: a.id } })); }
 const a = articles.find((x) => x.id === Astro.params.id);
 const d = a.doc ? doctors.find((x) => x.id === a.doc) : null;
 const others = articles.filter((x) => x.id !== a.id).slice(0, 3);
-const jsonld = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', headline: a.t, author: { '@type': 'Organization', name: a.by }, image: new URL(img(a.img), Astro.site).href, datePublished: a.date };
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const cover = new URL(img(a.img), Astro.site).href;
+const clinic = { '@type': 'MedicalClinic', name: 'Interna Clinic', url: Astro.site.href };
+const jsonld = {
+  '@context': 'https://schema.org', '@type': ['Article', 'MedicalWebPage'], headline: a.t, name: a.t, description: excerpt(a, 160) || a.t,
+  url: pageUrl, mainEntityOfPage: pageUrl, inLanguage: Astro.currentLocale === 'kk' ? 'kk' : 'ru', image: cover, datePublished: a.date, ...(a.dateModified ? { dateModified: a.dateModified } : {}),
+  author: clinic, publisher: { ...clinic, logo: { '@type': 'ImageObject', url: new URL(img('logo'), Astro.site).href } },
+  ...(d ? { reviewedBy: { '@type': 'Physician', name: d.n, url: new URL(`${Astro.currentLocale === 'kk' ? '/kk' : ''}/doctor/${d.id}/`, Astro.site).href } } : {}),
+};
 let n = 0, firstP = true, factDone = false;
 const toSec = (t) => t.split(':').reduce((acc, x) => acc * 60 + +x, 0);
 const kind = a.tag.split(' · ')[0];
 const topic = a.tag.split(' · ')[1] || 'Блог';
 ---
-<Base og="media" title={`${a.t} — блог Interna Clinic`} description={excerpt(a, 160) || a.t} active="media" jsonld={jsonld}>
+<Base og="media" title={ARTICLE_SEO[a.id]?.title || `${a.t} | Interna Clinic`} description={ARTICLE_SEO[a.id]?.description || excerpt(a, 160) || a.t} active="media" jsonld={jsonld} ogType="article" ogImage={cover} crumb={a.t}>
   <div class="readprog" id="readprog"></div>
 
   <section class="ahero">
-    <div class="cover">{a.video ? <img src={img(a.img)} alt="" data-parallax="-0.2" /> : <img src={img(a.img)} alt="" data-parallax="-0.2" />}</div>
+    <div class="cover"><img src={img(a.img)} alt={a.t} data-parallax="-0.2" /></div>
     <div class="toprow"><span>{kind} · {topic}</span><span>{fmtDate(a.date)}</span></div>
     <div class="shell">
       <nav class="crumbs rise d1" style="color:rgba(255,255,255,.8);font-size:12px;margin-bottom:24px"><a href="/" style="color:inherit">Главная</a><span>/</span><a href="/media" style="color:inherit">Блог</a><span>/</span><b style="color:#fff">{topic}</b></nav>
@@ -63,7 +72,7 @@ const topic = a.tag.split(' · ')[1] || 'Блог';
 
   <section class="sec" style="padding-top:0"><div class="shell related">
     <p class="h">Читайте также</p>
-    <div class="rgrid">{others.map((x, i) => <a class={`item rv d${i + 1}`} href={`/article/${x.id}`}><span class="img"><img src={img(x.img)} alt="" loading="lazy" /></span><span class="mcat">{x.tag.split(' · ').reverse().join(' • ')}</span><b class="t">{x.t}</b></a>)}</div>
+    <div class="rgrid">{others.map((x, i) => <a class={`item rv d${i + 1}`} href={`/article/${x.id}`}><span class="img"><img src={img(x.img)} alt={x.t} loading="lazy" /></span><span class="mcat">{x.tag.split(' · ').reverse().join(' • ')}</span><b class="t">{x.t}</b></a>)}</div>
   </div></section>
 
   <div class="stickycta" id="stickycta"><span><b>Есть вопрос по теме?</b><small>ответим в WhatsApp в рабочее время</small></span><button class="btn btn-primary sm" data-book data-ask data-svc="Вопрос по статье">Оставить вопрос</button></div>

@@ -10,11 +10,13 @@ import doctorsFile from '../../data/doctors.json';
 import reviewsFile from '../../data/reviews.json';
 import prices from '../../data/prices.json';
 import { img, units } from '../../lib/site.js';
+import { doctorSeo } from '../../lib/doctor-seo.js';
 const doctors = doctorsFile.items.filter((d) => !d.hidden);
 
 export function getStaticPaths() { return doctorsFile.items.filter((d) => !d.hidden).map((d) => ({ params: { id: d.id } })); }
 const d0 = doctors.find((x) => x.id === Astro.params.id);
 const d = { ...d0, tags: (d0.tags || []).filter((t) => t && t.trim() && !units(d0).includes(t)), exp: d0.exp || "", price: d0.price || "", bio: d0.bio || "", r: d0.r || "Врач" };
+const seo = doctorSeo(d);
 const rel = doctors.filter((x) => x.cat === d.cat && x.id !== d.id).slice(0, 3);
 const [surname, ...rest] = d.n.split(' ');
 const short = `${surname} ${rest.filter(Boolean).map((w) => w[0] + '.').join(' ')}`;
@@ -43,10 +45,15 @@ const own = reviewsFile.items.filter((r) => word(r.text.toLowerCase(), stem) || 
 const quotes = own.slice(0, 2);
 const cut = (t) => (t.length > 180 ? t.slice(0, t.lastIndexOf(' ', 180)) + '…' : t);
 const srcName = (s) => (/google/i.test(s) ? 'Google' : /idoctor/i.test(s) ? 'iDoctor' : '2ГИС');
-const jsonld = { '@context': 'https://schema.org', '@type': 'Physician', name: d.n, jobTitle: d.r, description: d.bio, ...(d.img ? { image: new URL(img(d.img), Astro.site).href } : {}), worksFor: { '@type': 'MedicalClinic', name: 'Interna Clinic' } };
+// специальность по schema.org (MedicalSpecialty) — по роли врача; нет подходящей — поле не выводим
+const SPEC = [[/гастроэнтеролог|гепатолог|эндоскопист|диетолог/i, 'Gastroenterologic'], [/эндокринолог/i, 'Endocrine'], [/кардиолог/i, 'Cardiovascular'], [/педиатр/i, 'Pediatric'], [/гинеколог/i, 'Gynecologic'], [/дерматолог/i, 'Dermatology'], [/невропатолог|невролог/i, 'Neurologic'], [/гематолог/i, 'Hematologic'], [/инфекционист/i, 'Infectious'], [/нефролог/i, 'Renal'], [/психиатр|психотерапевт/i, 'Psychiatric'], [/уролог/i, 'Urologic'], [/ультразвук|радиолог/i, 'Radiography']];
+const spec = (SPEC.find(([re]) => re.test(d.r)) || [])[1];
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const photo = d.img ? new URL(img(d.img), Astro.site).href : '';
+const jsonld = { '@context': 'https://schema.org', '@type': 'Physician', name: d.n, url: pageUrl, jobTitle: d.r, description: d.bio, ...(photo ? { image: photo } : {}), ...(spec ? { medicalSpecialty: spec } : {}), worksFor: { '@type': 'MedicalClinic', name: 'Interna Clinic', url: Astro.site.href } };
 const bookLabel = isProf ? 'Записаться к профессору' : 'Записаться на приём';
 ---
-<Base og="doctors" title={`${d.n} — ${d.r} | Interna Clinic`} description={d.bio} active="doctors" jsonld={jsonld}>
+<Base og="doctors" title={seo.title} description={seo.description} active="doctors" jsonld={jsonld} ogImage={photo || undefined} crumb={d.n}>
   <section class="dprof"><div class="shell"><div class="dprof-in">
     <div class={`photo rise d1${d.img ? '' : ' ini'}`}>{d.img ? <img src={img(d.img)} alt={d.n} /> : <span aria-hidden="true">{surname[0]}{(rest[0] || '')[0] || ''}</span>}</div>
     <div class="info">
