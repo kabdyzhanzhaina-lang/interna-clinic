@@ -1821,3 +1821,39 @@ label.chk + .ferr{margin:-4px 0 0 30px}
 #cuPick .cutrack .cudet .kicker{font-size:13px}
 #cuPick .cutrack .cudet h3{font-size:23px;hyphens:auto;overflow-wrap:normal}
 }
+/* Профильные программы. Компьютер: вкладки и карточки, заголовок аккордеона скрыт.
+   Телефон: аккордеон — направление = строка с иконкой; раскрытая показывает описание и программы списком */
+.dacc{display:none}
+@media(max-width:700px){
+#dirs .dseg{display:none}
+#dirs .dirpanel,#dirs .dirpanel[hidden]{display:block!important;margin-top:10px;border:1px solid var(--g200);border-radius:20px;background:#fff;overflow:hidden;transition:background .25s,border-color .25s}
+#dirs .dirpanel:first-of-type{margin-top:24px}
+#dirs .dirpanel.open{background:var(--ice50);border-color:var(--ice50)}
+#dirs .dacc{display:flex;align-items:center;gap:14px;width:100%;padding:16px 16px;background:none;border:0;text-align:left;color:var(--black);cursor:pointer}
+#dirs .dacc .ic{flex:none;width:48px;height:48px;border-radius:14px;background:var(--ice50);display:grid;place-items:center;transition:background .25s}
+#dirs .dirpanel.open .dacc .ic{background:#fff}
+#dirs .dacc .ic .msr{font-size:26px;color:var(--blue)}
+#dirs .dacc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#dirs .dacc b{font-size:17px;font-weight:600;line-height:1.25}
+#dirs .dacc small{font-size:14px;color:var(--g600)}
+#dirs .dacc .ch{flex:none;font-size:24px;color:var(--g600);transition:transform .3s var(--ease)}
+#dirs .dirpanel.open .dacc .ch{transform:rotate(180deg);color:var(--blue)}
+#dirs .dbody{display:none;padding:0 16px 16px}
+#dirs .dirpanel.open .dbody{display:block;animation:fadeUp .35s var(--ease)}
+#dirs .dirintro{display:block;padding:0 0 4px;background:none;border-radius:0}
+#dirs .dirintro .t p{font-size:15px;line-height:1.5;color:var(--g600)}
+#dirs .dirintro details.ind{margin-top:10px}
+#dirs .dirintro details.ind summary{justify-content:flex-start;gap:4px;color:var(--blue)}
+#dirs .dirintro details.ind summary b{font-size:15px;color:var(--blue)}
+#dirs .dirintro details.ind summary .msr{color:var(--blue);font-size:20px}
+#dirs .dirintro .ind li{font-size:14px}
+#dirs .dircards{display:flex;flex-direction:column;gap:8px;overflow:visible;margin:14px 0 0;padding:0;scroll-snap-type:none}
+#dirs .dircards .dcard{flex:none;width:auto;padding:16px;gap:4px;border:0;border-radius:16px;background:#fff}
+#dirs .dcard .t{font-size:16px;line-height:1.3;hyphens:manual;overflow-wrap:normal}
+#dirs .dcard .n{font-family:var(--font);font-size:14px;font-weight:500}
+#dirs .dcard details{margin-top:8px;padding-top:10px;border-top:1px solid var(--g200)}
+#dirs .dcard summary{font-size:14px;font-weight:600;color:var(--black)}
+#dirs .dcard summary .msr{font-size:20px;color:var(--blue)}
+#dirs .dcard details li{font-size:14px}
+#dirs .dcard .btn{align-self:stretch;justify-content:center;margin-top:10px;min-height:44px;padding:10px 16px;font-size:15px}
+}
