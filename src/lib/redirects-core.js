@@ -73,6 +73,10 @@ export function vercelRedirects(map) {
     if (!/\.[a-z0-9]+$/i.test(from)) redirects.push({ source: '/' + esc(from) + '/', destination: d, statusCode: 301 });
   }
   for (const [source, to] of PATTERN_REDIRECTS) redirects.push({ source, destination: to, statusCode: 301 });
+  // слэш в конце — последним правилом, а не настройкой trailingSlash в vercel.json: Vercel выполняет trailingSlash раньше
+  // наших редиректов, и старый адрес Tilda получал два перехода (/checkup2 → /checkup2/ → /checkup/). Так — один.
+  // Адреса с точкой (файлы) и служебные /api/ не трогаем.
+  redirects.push({ source: '/:path((?!api/)[^.]*[^/.])', destination: '/:path/', statusCode: 301 });
   // www → без www (после привязки домена)
   redirects.unshift({ source: '/:path*', has: [{ type: 'host', value: 'www.internaclinic.kz' }], destination: 'https://internaclinic.kz/:path*', statusCode: 301 });
   return redirects;

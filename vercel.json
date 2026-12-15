@@ -2,8 +2,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
-  "cleanUrls": true,
-  "trailingSlash": true,
   "headers": [
     {
       "source": "/images/(.*)",
@@ -2511,6 +2509,11 @@
     {
       "source": "/tpost/:rest(.*)",
       "destination": "/media/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path((?!api/)[^.]*[^/.])",
+      "destination": "/:path/",
       "statusCode": 301
     }
   ],
