@@ -60,7 +60,7 @@
     items.forEach((item) => $(".acc-q", item).addEventListener("click", () => {
       const open = item.classList.contains("open");
       items.forEach((o) => { o.classList.remove("open"); $(".acc-a", o).style.height = "0px"; });
-      if (!open) { item.classList.add("open"); const a = $(".acc-a", item); a.style.height = a.scrollHeight + "px"; }
+      if (!open) { item.classList.add("open"); const a = $(".acc-a", item); a.style.height = a.scrollHeight + "px"; window.track && window.track("faq_expand", { faq_question: ($(".acc-q", item).firstChild?.textContent || "").trim().slice(0, 100) }); }
     }));
   });
 
@@ -319,15 +319,26 @@
   /* ── модалка записи (макет 17 / 27 B): имя, телефон, услуга или врач, дата, время, способ связи ── */
   /* ── отправка заявки: true только после ответа сервера { ok: true }; без API (прототип) — считаем отправленной ── */
   // успешная заявка → событие submit_form в GTM (GA4 click_form, пиксель Lead, цель Метрики) и цель в основной Метрике
+  // + generate_lead по схеме ТЗ (п. 8) — только после ответа сервера; имя и телефон в аналитику не уходят
   const trackLead = (payload) => {
     if (!window.TRACK) return;
     try { (window.dataLayer = window.dataLayer || []).push({ event: "submit_form", form_type: (payload && (payload.type || payload.source)) || "" }); } catch (_) {}
     try { if (window.ym && window.YM_ID) window.ym(window.YM_ID, "reachGoal", "submit_form"); } catch (_) {}
+    window.track("generate_lead", { form_type: (payload && payload.type) || "visit", program_name: String((payload && payload.service) || "").replace(/^Check-up · /, "") });
+  };
+  /* ── события аналитики (ТЗ лендинга чекапа, п. 8): в dataLayer для GTM → GA4 и целью в Метрику.
+     К каждому: страница, тип устройства, рекламный источник и кампания. Без имён, телефонов и медицинских ответов. ── */
+  window.track = (event, params) => {
+    if (!window.TRACK) return;
+    const u = window.getUtm ? window.getUtm() : {};
+    const w = innerWidth, device_type = w < 768 ? "mobile" : w < 1024 ? "tablet" : "desktop";
+    try { (window.dataLayer = window.dataLayer || []).push({ event, page_path: location.pathname, device_type, traffic_source: u.utm_source || "", traffic_medium: u.utm_medium || "", traffic_campaign: u.utm_campaign || "", ...params }); } catch (_) {}
+    try { if (window.ym && window.YM_ID) window.ym(window.YM_ID, "reachGoal", event, params); } catch (_) {}
   };
   /* ── UTM и метки кликов: запоминаем с первого захода (30 дней), чтобы заявка с любой страницы несла рекламный источник, как на Tilda ── */
   window.getUtm = () => {
     const KEY = "ic_utm", now = Date.now();
-    const fresh = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|yclid|ymclid|fbclid)/.test(k)));
+    const fresh = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|gclid|gbraid|wbraid|yclid|ymclid|fbclid|ttclid)/.test(k)));
     try {
       if (Object.keys(fresh).length) { localStorage.setItem(KEY, JSON.stringify({ t: now, v: fresh })); return fresh; }
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -336,6 +347,18 @@
     return fresh;
   };
   window.getUtm();
+  // клики по WhatsApp и телефону, начало заполнения формы — для всех страниц
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href*="wa.me"],a[href*="whatsapp"],[data-wa],#mWa,#cuDoneWa');
+    if (a) return window.track("click_whatsapp", { link_place: a.closest("header,.hdr,.mnav") ? "header" : a.closest("footer") ? "footer" : "page" });
+    const t = e.target.closest('a[href^="tel:"]');
+    if (t) window.track("click_phone", { link_place: t.closest("header,.hdr,.mnav") ? "header" : t.closest("footer") ? "footer" : "page" });
+  }, true);
+  const started = new WeakSet();
+  document.addEventListener("focusin", (e) => {
+    const f = e.target.closest("#mform,#qForm,#cuReq,form"); if (!f || started.has(f) || !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    started.add(f); window.track("form_start", { form_id: f.id || "form" });
+  });
   window.sendLead = async (api, payload) => {
     let ok = !api;
     if (api) try { const r = await fetch(api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json().catch(() => ({})); ok = r.ok && d.ok !== false; } catch (_) { ok = false; }

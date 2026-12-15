@@ -43,7 +43,7 @@ if (!noindex && segs.length > 0 && !['admin', 'brief', '404'].includes(segs[0]))
 }
 const ogImg = new URL(ogImage || img(`og/${og}`), Astro.site).href;
 const org = {
-  '@context': 'https://schema.org', '@type': 'MedicalClinic', name: SITE.name, url: Astro.site?.href,
+  '@context': 'https://schema.org', '@type': 'MedicalClinic', '@id': 'https://internaclinic.kz/#clinic', name: SITE.name, url: Astro.site?.href,
   telephone: SITE.phone, email: SITE.email,
   address: { '@type': 'PostalAddress', streetAddress: 'ул. Богенбай батыра, 248', addressLocality: 'Алматы', addressCountry: 'KZ' },
   openingHours: ['Mo-Fr 08:00-20:00', 'Sa-Su 09:00-17:00'],

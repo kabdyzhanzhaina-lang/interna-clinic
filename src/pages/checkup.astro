@@ -50,8 +50,19 @@ const cnt = (n) => `${n} ${plural(n, 'исследование', 'исследо
 // анализ InBody входит во все программы бесплатно — помечаем в составе (просьба клиники)
 const isFree = (x) => /InBody/.test(x);
 const short = (t) => t.replace(/^Гастроэнтерологический /, 'Гастро ');
+const minPrice = Math.min(...programs.map((p) => +String(p.price).replace(/\D/g, ''))).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+// разметка программ для поиска и ИИ-ответов (ТЗ, п. 9.3): каждая программа — услуга клиники с ценой и составом; клиника — та же, что в шапке (@id)
+const CLINIC = { '@type': 'MedicalClinic', '@id': 'https://internaclinic.kz/#clinic', name: 'Interna Clinic', url: 'https://internaclinic.kz/' };
+const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Программы check-up Interna Clinic', itemListElement: programs.map((p, i) => ({
+  '@type': 'ListItem', position: i + 1, item: {
+    '@type': 'Service', '@id': `https://internaclinic.kz/checkup/#${p.id}`, name: `Check-up «${p.title}»`, serviceType: 'Комплексное медицинское обследование (check-up)',
+    description: p.desc || '', provider: CLINIC, areaServed: { '@type': 'City', name: 'Алматы' }, url: `https://internaclinic.kz/checkup/#${p.id}`,
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Состав программы', itemListElement: groupsOf(p).map((g) => ({ '@type': 'OfferCatalog', name: g.title, itemListElement: g.items.map((x) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x } })) })) },
+    offers: { '@type': 'Offer', price: String(p.price).replace(/\D/g, ''), priceCurrency: 'KZT', availability: 'https://schema.org/InStock', url: `https://internaclinic.kz/checkup/#${p.id}` },
+  } })) };
 ---
-<Base og="checkup" title="Чек-ап (check-up) в Алматы — полное обследование, цена | Interna Clinic" description="5 программ check-up с полным составом и ценами: базовая, гастро стандарт и расширенный, премиум. Профильные: гастро, кардио, эндокринология, женское здоровье." active="checkup">
+<Base og="checkup" title="Чек-ап (check-up) в Алматы — полное обследование, цена | Interna Clinic" description={`Check-up и гастрочекап в Алматы: ${programs.length} программ с полным составом и ценами от ${minPrice} ₸ — базовая, гастро стандарт и расширенный, премиум мужской и женский. Обследование ЖКТ за 1–2 дня.`} active="checkup">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <PhotoHero image="hero-checkup" pos="40% 50%" eyebrow="Check-up" title="Полное обследование за 1–2 дня" sub="Полная картина здоровья без хождения по разным клиникам: анализы, УЗИ, эндоскопия и консультации специалистов — в одном месте, с личным координатором и итоговым резюме врача.">
     <a class="btn btn-build" href="/checkup-request">Собрать программу<span class="msr">arrow_forward</span></a>
   </PhotoHero>
@@ -133,6 +144,7 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
       if (mob.matches) document.querySelectorAll('.dirintro details.ind').forEach((d) => d.removeAttribute('open'));
       pick.addEventListener('click', (e) => {
         const b = e.target.closest('.vtab'); if (!b) return;
+        if (e.isTrusted && window.track) window.track('program_expand', { program_id: b.dataset.prog, program_name: b.querySelector('.n').textContent });
         pick.querySelectorAll('.vtab').forEach((x) => x.classList.toggle('on', x === b));
         pick.querySelectorAll('.cudet').forEach((d) => { d.hidden = d.dataset.det !== b.dataset.prog; });
         // телефон: все карточки в ленте — листаем к выбранной, чип — в видимую часть строки
@@ -154,11 +166,15 @@ const short = (t) => t.replace(/^Гастроэнтерологический /,
       if (h) { h.click(); addEventListener('load', () => document.getElementById('programs').scrollIntoView({ behavior: 'instant' })); }
       else { const on = pick.querySelector('.vtab.on'); if (on) on.click(); }
       syncing = false;
+      // события ТЗ (п. 8): полный состав программы и выбор программы для записи
+      pick.querySelectorAll('details.dfull').forEach((d) => d.addEventListener('toggle', () => { if (d.open && window.track) { const c = d.closest('.cudet'); window.track('program_details_expand', { program_id: c.dataset.det, program_name: c.querySelector('h3').textContent }); } }));
+      document.addEventListener('click', (e) => { const b = e.target.closest('[data-cuq],[data-book]'); if (!b || !window.track) return; const c = b.closest('.cudet,.dirpanel'); window.track('select_program', { program_id: c ? (c.dataset.det || c.dataset.dirp || '') : '', program_name: (b.dataset.svc || 'Check-up').replace(/^Check-up · /, '') }); });
       const ds = document.getElementById('dirSeg');
       if (ds) ds.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ds.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.dirpanel').forEach((p) => { p.hidden = p.dataset.dirp !== b.dataset.dir; }); });
       // телефон: направления — аккордеон, открыто одно; раскрытая строка остаётся под шапкой
       document.querySelectorAll('.dirpanel .dacc').forEach((h) => h.addEventListener('click', () => {
         const p = h.closest('.dirpanel'), open = !p.classList.contains('open');
+        if (open && window.track) window.track('program_expand', { program_id: p.dataset.dirp, program_name: h.textContent.trim().slice(0, 80) });
         document.querySelectorAll('.dirpanel').forEach((x) => { x.classList.toggle('open', x === p && open); x.querySelector('.dacc').setAttribute('aria-expanded', x === p && open ? 'true' : 'false'); });
         if (open && h.getBoundingClientRect().top < 130) window.scrollTo({ top: h.getBoundingClientRect().top + scrollY - 140, behavior: 'smooth' });
       }));

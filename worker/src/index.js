@@ -45,12 +45,15 @@ const leadComment = (lead) => [
   lead.position ? `Должность: ${lead.position}` : '', lead.message ? `Сообщение: ${lead.message}` : '', lead.resumeName ? `Резюме: ${lead.resumeName} (во вложении письма)` : '',
   `Страница: ${lead.page || '-'}`, lead.referrer ? `Источник перехода: ${lead.referrer}` : '',
   lead.utm_source ? `UTM: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}` : '',
-  lead.gclid ? `gclid: ${lead.gclid}` : '', lead.yclid ? `yclid: ${lead.yclid}` : '', lead.fbclid ? `fbclid: ${lead.fbclid}` : '',
+  clickIds(lead),
 ].filter(Boolean).join('\n');
 
 // +77015141992 → +7 (701) 514-19-92 — как в заявках со старого сайта
 const fmtPhone = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 && /^[78]/.test(d) ? `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9)}` : p; };
 // что за заявка — в заголовок сделки и в поле «Форма» (UF_CRM_FORMNAME, то же поле, куда Tilda писала «Записаться»)
+// идентификаторы рекламных кликов (Google, Яндекс, Meta, TikTok) — по ним реклама сопоставляет заявку с кликом
+const CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'yclid', 'ymclid', 'fbclid', 'ttclid'];
+const clickIds = (lead) => CLICK_IDS.filter((k) => lead[k]).map((k) => `${k}: ${lead[k]}`).join('\n');
 const FORM_NAMES = { visit: 'Запись на приём', checkup: 'Check-up', kids: 'Interna KIDS', vacancy: 'Вакансия', promo: 'Акция' };
 const formName = (lead) => {
   const kind = FORM_NAMES[leadType(lead)], svc = String(lead.service || '').trim();
@@ -66,7 +69,8 @@ const leadCard = (lead) => [
   lead.format ? `Формат: ${lead.format}` : '', lead.contact ? `Как связаться: ${lead.contact}` : '',
   lead.position ? `Должность: ${lead.position}` : '', lead.message ? `\n${lead.message}\n` : '', lead.resumeName ? `Резюме: ${lead.resumeName} (во вложении письма)` : '',
   `Страница заявки: ${pageUrl(lead.page)}`, lead.referrer ? `Пришёл со страницы: ${lead.referrer}` : '',
-  lead.utm_source ? `Реклама: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}${lead.utm_term ? ' / ' + lead.utm_term : ''}` : '',
+  lead.utm_source ? `Реклама: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}` : '',
+  lead.utm_content ? `Объявление: ${lead.utm_content}` : '', lead.utm_term ? `Ключевое слово: ${lead.utm_term}` : '', clickIds(lead),
 ].filter(Boolean).join('\n');
 
 // Поля сделки «Колл центр» в Битрикс24 internaclinic (коды из crm.deal.fields). Лид их не переносит — заполняем в сделке после конвертации.
@@ -395,7 +399,7 @@ export default {
       const resume = body.resume && typeof body.resume.data === 'string' && body.resume.data.length < 7.2e6 ? body.resume : null; // ≤ 5 МБ файла в base64
       const lead = { name: S(body.name, 120), phone, service: S(body.service, 120), type: S(body.type, 20), date: S(body.date, 20), time: S(body.time, 40), contact: S(body.contact, 20), slot: S(body.slot, 60), format: S(body.format, 40),
         position: S(body.position, 120), message: S(body.message, 2000), resumeName: resume ? S(resume.name, 120).replace(/[^\w.\-а-яёА-ЯЁәғқңөұүһіӘҒҚҢӨҰҮҺІ ]/g, '_') : '', resume: resume ? resume.data : undefined,
-        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), yclid: S(body.yclid, 120), fbclid: S(body.fbclid, 120), ip: req.headers.get('cf-connecting-ip') || '' };
+        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), gbraid: S(body.gbraid, 120), wbraid: S(body.wbraid, 120), yclid: S(body.yclid, 120), ymclid: S(body.ymclid, 120), fbclid: S(body.fbclid, 300), ttclid: S(body.ttclid, 120), ip: req.headers.get('cf-connecting-ip') || '' };
       const settings = await getSettings(env);
       const result = await dispatch(lead, settings, env);
       if (result.bitrix?.id) ctx.waitUntil(commentDeal(lead, result.bitrix.id, settings.bitrix || {}));
