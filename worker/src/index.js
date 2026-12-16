@@ -328,19 +328,35 @@ async function tgSend(env, text) {
   for (const id of chats) await tgReply(env, id, text);
   return chats.length;
 }
+// секрет вебхука и код для новых чатов выводятся из токена: не зависят от KV (KV на разных узлах обновляется с задержкой до минуты)
+async function tgKeys(env) {
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('interna-tg:' + env.TG_TOKEN)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return { secret: h.slice(0, 40), code: String(100000 + (parseInt(h.slice(40, 48), 16) % 900000)) };
+}
 // подключение вебхука: один раз на бота (если токен сменили — подключится заново)
 async function tgSetup(env, origin, force) {
   if (!env.TG_TOKEN) return { error: 'Не задан секрет TG_TOKEN' };
   if (!origin) return { error: 'Не задан адрес сервера (WORKER_URL)' };
   const s = await tgState(env), bot = String(env.TG_TOKEN).split(':')[0], hook = origin.replace(/\/$/, '') + '/tg';
-  if (!force && s.bot === bot && s.hook === hook && s.secret) return { ok: true };
-  const secret = s.secret || crypto.randomUUID().replace(/-/g, '');
-  const d = await tgCall(env, 'setWebhook', { url: hook, secret_token: secret, allowed_updates: ['message'] });
-  if (!d?.ok) return { error: `Telegram: ${d?.description || 'нет ответа'}` };
-  await tgCall(env, 'setMyCommands', { commands: [{ command: 'status', description: 'Состояние сайта и заявок' }, { command: 'errors', description: 'Ошибки на страницах за сутки' }] });
-  const next = { ...s, bot, hook, secret, code: s.code || String(100000 + Math.floor(Math.random() * 900000)), chats: s.bot && s.bot !== bot ? [] : s.chats || [] };
-  await env.SETTINGS.put('tg', JSON.stringify(next));
+  if (!force && s.bot === bot && s.hook === hook && s.v === 2) return { ok: true };
+  const { secret, code } = await tgKeys(env);
+  const info = await tgCall(env, 'getWebhookInfo', {});
+  if (force || info?.result?.url !== hook) {
+    const d = await tgCall(env, 'setWebhook', { url: hook, secret_token: secret, allowed_updates: ['message'] });
+    console.log('tg setWebhook', JSON.stringify({ ok: d?.ok, description: d?.description }));
+    if (!d?.ok) return { error: `Telegram: ${d?.description || 'нет ответа'}` };
+    await tgCall(env, 'setMyCommands', { commands: [{ command: 'status', description: 'Состояние сайта и заявок' }, { command: 'errors', description: 'Ошибки на страницах за сутки' }] });
+  }
+  await env.SETTINGS.put('tg', JSON.stringify({ ...s, v: 2, bot, hook, code, secret: undefined, chats: s.bot && s.bot !== bot ? [] : s.chats || [] }));
   return { ok: true, setup: true };
+}
+// диагностика для /health?tg=1 — без токена и секретов
+async function tgInfo(env) {
+  if (!env.TG_TOKEN) return { token: false };
+  const me = await tgCall(env, 'getMe', {}), info = (await tgCall(env, 'getWebhookInfo', {}))?.result || {};
+  const st = await tgState(env);
+  return { token: true, bot: me?.ok ? '@' + me.result.username : (me?.description || 'нет ответа'), webhook: info.url || '', pending: info.pending_update_count || 0,
+    lastError: info.last_error_message || '', lastErrorAt: info.last_error_date ? new Date(info.last_error_date * 1000).toISOString() : '', chats: (st.chats || []).length };
 }
 
 /* заявки: что не дошло до CRM */
@@ -584,15 +600,15 @@ export default {
 
     // Telegram: команды бота (вебхук с секретным заголовком)
     if (path === '/tg' && req.method === 'POST') {
-      const st = await tgState(env);
-      if (!st.secret || req.headers.get('x-telegram-bot-api-secret-token') !== st.secret) return json({ ok: false }, 403);
+      if (!env.TG_TOKEN || req.headers.get('x-telegram-bot-api-secret-token') !== (await tgKeys(env)).secret) return json({ ok: false }, 403);
+      const st = await tgState(env), { code } = await tgKeys(env);
       const m = (await req.json().catch(() => ({}))).message;
       if (!m?.chat) return json({ ok: true });
       const chat = m.chat.id, text = String(m.text || '').trim(), cmd = text.split(/[\s@]/)[0].toLowerCase(), known = (st.chats || []).includes(chat);
       if (cmd === '/start') {
         const arg = text.split(/\s+/)[1] || '';
         if (known) await tgReply(env, chat, 'Этот чат уже подключён. /status — состояние сейчас.');
-        else if (!(st.chats || []).length || arg === st.code) {
+        else if (!(st.chats || []).length || arg === code) {
           await env.SETTINGS.put('tg', JSON.stringify({ ...st, chats: [...(st.chats || []), chat] }));
           await tgReply(env, chat, '✅ <b>Бот-сторож сайта Interna Clinic подключён</b>\nБуду писать сюда, если заявка не дошла до CRM, сайт перестал открываться или у посетителя сломалась страница, и каждый день в 9:00 присылать сводку.\n\n/status — состояние сейчас\n/errors — ошибки на страницах за сутки');
         } else await tgReply(env, chat, 'Чтобы подключить этот чат, отправьте /start и код из админки сайта, например: /start 123456');
@@ -602,7 +618,7 @@ export default {
       return json({ ok: true });
     }
 
-    if (path === '/health') return json({ ok: true, ts: Date.now(), pending: ((await env.SETTINGS.get('pending', 'json')) || []).length }, 200, C);
+    if (path === '/health') return json({ ok: true, ts: Date.now(), pending: ((await env.SETTINGS.get('pending', 'json')) || []).length, ...(url.searchParams.has('tg') ? { tg: await tgInfo(env) } : {}) }, 200, C);
     if (path === '/retry' && req.method === 'POST' && authed(req, env)) return json(await retryPending(env), 200, C);
 
     if (path === '/lead' && req.method === 'POST') {
@@ -659,7 +675,7 @@ export default {
       if (path === '/admin' && req.method === 'GET') {
         const s = await getSettings(env); const leads = ((await env.SETTINGS.get('leads', 'json')) || []).slice(0, 50);
         const tg = await tgState(env);
-        return new Response(adminHtml(s, leads, { token: !!env.TG_TOKEN, chats: (tg.chats || []).length, code: tg.code || '' }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+        return new Response(adminHtml(s, leads, { token: !!env.TG_TOKEN, chats: (tg.chats || []).length, code: env.TG_TOKEN ? (await tgKeys(env)).code : '' }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
       }
       if (path === '/admin/save' && req.method === 'POST') { const s = await req.json(); await env.SETTINGS.put('integrations', JSON.stringify(s)); return json({ ok: true }); }
       if (path === '/admin/test' && req.method === 'POST') {
