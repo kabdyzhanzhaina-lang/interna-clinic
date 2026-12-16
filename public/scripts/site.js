@@ -361,7 +361,9 @@
   });
   window.sendLead = async (api, payload) => {
     let ok = !api;
-    if (api) try { const r = await fetch(api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json().catch(() => ({})); ok = r.ok && d.ok !== false; } catch (_) { ok = false; }
+    // заявка не ушла — бот-сторож узнает сразу (без имени и телефона: только причина и услуга)
+    const bug = (why) => { if (window.reportBug) window.reportBug("form", "Заявка не отправилась: " + why + (payload.service ? " · " + payload.service : ""), "", 0, 0); };
+    if (api) try { const r = await fetch(api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json().catch(() => ({})); ok = r.ok && d.ok !== false; if (!ok) bug(r.ok ? "сервер не доставил её ни в CRM, ни на почту" : "ответ сервера " + r.status + (d.error ? " (" + d.error + ")" : "")); } catch (_) { ok = false; bug("нет связи с сервером заявок"); }
     if (ok) trackLead(payload);
     return ok;
   };

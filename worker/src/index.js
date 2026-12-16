@@ -8,6 +8,9 @@
  *  POST /admin/save      сохранить настройки
  *  POST /admin/test      отправить тестовый лид
  *  GET  /admin/log       последние 50 заявок
+ *  POST /admin/tg        проверить бота-сторожа в Telegram
+ *  POST /err             ошибка у посетителя на странице (сайт присылает сам, без личных данных)
+ *  POST /tg              вебхук Telegram-бота (команды /start, /status, /errors)
  *
  * Настройки хранятся в KV под ключом "integrations":
  *  { provider: "bitrix" | "custom" | "both" | "none",
@@ -287,14 +290,187 @@ async function retryPending(env) {
         const r = tgt === 'bitrix' ? await toBitrix(item.lead, settings.bitrix || {}) : await toCustom(item.lead, settings.custom || {});
         const entry = leads.find((l) => l.id === item.id); if (entry) entry.result[tgt] = { ...r, retried: item.attempts };
         done++;
+        await tgSend(env, `✅ Заявка с сайта (${esc(leadWhat(item.lead))}) дошла до ${CRM_NAMES[tgt] || tgt} с ${item.attempts + 1}-й попытки.`);
       } catch (e) { item.lastError[tgt] = e.message; still.push(tgt); }
     }
     if (still.length && item.attempts < RETRY_MAX) { keep.push({ ...item, targets: still, attempts: item.attempts + 1, nextAt: now + RETRY_STEP_MS[Math.min(item.attempts, RETRY_STEP_MS.length - 1)] }); }
-    else if (still.length) { const entry = leads.find((l) => l.id === item.id); if (entry) entry.result.retry = { error: `${RETRY_MAX} попыток не удалось: ${Object.values(item.lastError).join('; ')}` }; }
+    else if (still.length) {
+      const entry = leads.find((l) => l.id === item.id); if (entry) entry.result.retry = { error: `${RETRY_MAX} попыток не удалось: ${Object.values(item.lastError).join('; ')}` };
+      await tgSend(env, `❌ <b>Заявка с сайта так и не дошла до CRM</b> после ${RETRY_MAX} попыток\n${esc(leadWhat(item.lead))}\nОшибка: ${esc(Object.values(item.lastError).join('; '))}\nПерезвоните вручную — телефон в журнале админки.`);
+    }
   }
   await env.SETTINGS.put('pending', JSON.stringify(keep));
   await env.SETTINGS.put('leads', JSON.stringify(leads));
   return { checked: q.length, delivered: done, waiting: keep.length };
+}
+
+/* ───────── бот-сторож в Telegram ─────────
+ * Секрет TG_TOKEN — токен бота от @BotFather. Сервер сам подключает к боту вебхук /tg (при первом запросе или по cron).
+ * Первый чат, написавший боту /start, подключается сам; следующие — командой «/start КОД» (код — в админке).
+ * Пишет: заявка не дошла до CRM, сайт не открывается / снова работает, новая ошибка у посетителя на странице,
+ * сводка каждый день в 9:00 (Алматы). Личных данных пациентов в сообщениях нет — только тип заявки и услуга.
+ * Команды: /status — состояние сейчас, /errors — ошибки на страницах за сутки. */
+const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const almaty = (t, withDate) => new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit', ...(withDate ? { day: '2-digit', month: '2-digit' } : {}) }).format(new Date(t)).replace(',', '');
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+const tgApi = (env) => `${(env.TG_API || 'https://api.telegram.org').replace(/\/$/, '')}/bot${env.TG_TOKEN}`;
+async function tgCall(env, method, body) {
+  if (!env.TG_TOKEN) return null;
+  const r = await fetch(`${tgApi(env)}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  return r ? r.json().catch(() => null) : null;
+}
+const tgState = async (env) => (await env.SETTINGS.get('tg', 'json')) || { chats: [] };
+const tgReply = (env, chat_id, text) => tgCall(env, 'sendMessage', { chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true });
+async function tgSend(env, text) {
+  if (!env.TG_TOKEN) return 0;
+  const { chats = [] } = await tgState(env);
+  for (const id of chats) await tgReply(env, id, text);
+  return chats.length;
+}
+// подключение вебхука: один раз на бота (если токен сменили — подключится заново)
+async function tgSetup(env, origin, force) {
+  if (!env.TG_TOKEN) return { error: 'Не задан секрет TG_TOKEN' };
+  if (!origin) return { error: 'Не задан адрес сервера (WORKER_URL)' };
+  const s = await tgState(env), bot = String(env.TG_TOKEN).split(':')[0], hook = origin.replace(/\/$/, '') + '/tg';
+  if (!force && s.bot === bot && s.hook === hook && s.secret) return { ok: true };
+  const secret = s.secret || crypto.randomUUID().replace(/-/g, '');
+  const d = await tgCall(env, 'setWebhook', { url: hook, secret_token: secret, allowed_updates: ['message'] });
+  if (!d?.ok) return { error: `Telegram: ${d?.description || 'нет ответа'}` };
+  await tgCall(env, 'setMyCommands', { commands: [{ command: 'status', description: 'Состояние сайта и заявок' }, { command: 'errors', description: 'Ошибки на страницах за сутки' }] });
+  const next = { ...s, bot, hook, secret, code: s.code || String(100000 + Math.floor(Math.random() * 900000)), chats: s.bot && s.bot !== bot ? [] : s.chats || [] };
+  await env.SETTINGS.put('tg', JSON.stringify(next));
+  return { ok: true, setup: true };
+}
+
+/* заявки: что не дошло до CRM */
+const crmErrors = (result) => Object.entries(result).filter(([k, r]) => !NOTIFY.includes(k) && r && r.error);
+const CRM_NAMES = { bitrix: 'Битрикс24', custom: 'свою CRM' };
+// «Check-up · Базовый» без повтора типа, если услуга уже начинается с него
+const leadWhat = (lead) => { const t = TYPES[leadType(lead)], svc = String(lead.service || '').trim(); return !svc ? t : svc.toLowerCase().startsWith(t.toLowerCase()) ? svc : `${t} · ${svc}`; };
+async function alertLead(env, lead, result, settings) {
+  const errs = crmErrors(result);
+  const what = leadWhat(lead);
+  if (errs.length) {
+    const mail = result.email ? (result.email.error ? 'Копия на почту тоже не ушла.' : 'Копия ушла на почту.') : '';
+    return tgSend(env, `⚠️ <b>Заявка с сайта не дошла до ${errs.map(([k]) => CRM_NAMES[k] || k).join(' и ')}</b>\n${esc(what)}\nОшибка: ${esc(errs.map(([, r]) => r.error).join('; '))}\nПовторю сам через 15 минут.${mail ? ' ' + mail : ''}\nДанные заявки — в журнале админки.`);
+  }
+  if (!crmTargets(settings).length) {
+    // заявки никуда не отправляются: напоминаем не чаще раза в 6 часов
+    const mon = (await env.SETTINGS.get('mon', 'json')) || {};
+    if (Date.now() - (mon.noneAt || 0) < 6 * 3600e3) return 0;
+    await env.SETTINGS.put('mon', JSON.stringify({ ...mon, noneAt: Date.now() }));
+    return tgSend(env, `⚠️ <b>Заявки с сайта никуда не отправляются</b>\nВ админке выбрано «Никуда» — заявки копятся только в журнале. Последняя: ${esc(what)}.`);
+  }
+  return 0;
+}
+
+/* сайт: открываются ли главные страницы и подключены ли формы к серверу заявок */
+const MON_PAGES = ['/', '/checkup/', '/prices/', '/contacts/', '/kk/', '/scripts/site.js'];
+async function probe(url) {
+  for (let i = 0; i < 2; i++) {
+    const r = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'InternaMonitor/1.0', 'cache-control': 'no-cache' } }).catch(() => null);
+    if (r && r.status === 200) return { ok: true, text: url.endsWith('/') ? await r.text().catch(() => '') : (await r.body?.cancel(), '') };
+    if (r) await r.body?.cancel();
+    if (i === 0) await sleep(4000);
+    else return { ok: false, status: r ? r.status : 0 };
+  }
+}
+async function checkSite(env) {
+  const base = (env.SITE_URL || 'https://interna-clinic.vercel.app').replace(/\/$/, '');
+  const bad = [];
+  for (const p of MON_PAGES) {
+    const r = await probe(base + p);
+    if (!r.ok) bad.push(`${p} — ${r.status ? 'ответ ' + r.status : 'нет ответа'}`);
+    else if (p === '/' && !/SITE_API="https?:/.test(r.text)) bad.push('формы не подключены к серверу заявок (нет адреса API на главной)');
+  }
+  const mon = (await env.SETTINGS.get('mon', 'json')) || {};
+  const now = Date.now(), incidents = (mon.incidents || []).filter((x) => now - x.until < 7 * 864e5);
+  if (bad.length && !mon.down) {
+    mon.down = { since: now, bad };
+    await tgSend(env, `🔴 <b>Сайт работает с ошибками</b>\n${esc(base)}\n${bad.map((b) => '• ' + esc(b)).join('\n')}\nНапишу, когда починится.`);
+  } else if (!bad.length && mon.down) {
+    const mins = Math.max(1, Math.round((now - mon.down.since) / 60e3));
+    incidents.push({ since: mon.down.since, until: now });
+    mon.down = null;
+    await tgSend(env, `🟢 <b>Сайт снова работает</b>\nСбой длился ~${mins} ${plural(mins, 'минуту', 'минуты', 'минут')}.`);
+  } else if (bad.length) mon.down.bad = bad;
+  await env.SETTINGS.put('mon', JSON.stringify({ ...mon, incidents, checkedAt: now }));
+  return { bad };
+}
+
+/* ошибки у посетителей: сайт присылает их на /err (без личных данных), здесь — счётчики по видам */
+const ERR_IGNORE = /^(Script error\.?|ResizeObserver loop.*|Load failed|cancelled|отменено)$/i;
+async function recordError(env, body) {
+  const S = (v, n) => String(v ?? '').slice(0, n);
+  const kind = body.kind === 'form' ? 'form' : 'js', msg = S(body.msg, 300).trim(), src = S(body.src, 200).replace(/[?#].*$/, ''), line = Number(body.line) || 0;
+  if (!msg || ERR_IGNORE.test(msg) || /^(chrome|moz|safari)-extension:|^webkit-masked-url:/.test(src)) return null;
+  const errs = (await env.SETTINGS.get('errs', 'json')) || {}, now = Date.now();
+  for (const [k, e] of Object.entries(errs)) if (now - e.last > 7 * 864e5) delete errs[k];
+  const key = `${kind}|${msg}|${src}:${line}`;
+  const e = errs[key] || { kind, msg, src, line, first: now, count: 0, pages: [] };
+  if (e.count >= 50) { if (Math.random() > 0.1) return null; e.count += 9; }   // частая ошибка: считаем выборочно, чтобы не тратить записи KV
+  e.count++; e.last = now; e.ua = S(body.ua, 160);
+  const page = S(body.page, 200); if (page && !e.pages.includes(page) && e.pages.length < 5) e.pages.push(page);
+  const alert = !e.alertAt || (kind === 'form' && now - e.alertAt > 30 * 60e3);   // новая ошибка — сразу; несработавшая форма — не чаще раза в 30 минут
+  if (alert) e.alertAt = now;
+  errs[key] = e;
+  const keys = Object.keys(errs); if (keys.length > 100) keys.sort((a, b) => errs[a].last - errs[b].last).slice(0, keys.length - 100).forEach((k) => delete errs[k]);
+  await env.SETTINGS.put('errs', JSON.stringify(errs));
+  if (!alert) return null;
+  const where = `${e.pages.map(esc).join(', ') || '—'}${src ? `\nФайл: ${esc(src.replace(/^https?:\/\/[^/]+/, ''))}${line ? ':' + line : ''}` : ''}`;
+  return kind === 'form'
+    ? `🧾 <b>Форма на сайте не отправила заявку</b>\n${esc(msg)}\nСтраница: ${where}\nПосетитель увидел просьбу позвонить или написать в WhatsApp.${e.count > 1 ? `\nУже ${e.count} ${plural(e.count, 'раз', 'раза', 'раз')}.` : ''}`
+    : `🐞 <b>Новая ошибка на сайте</b>\n<code>${esc(msg)}</code>\nСтраница: ${where}\nБраузер: ${esc(e.ua.replace(/^Mozilla\/5\.0 /, ''))}`;
+}
+
+/* /status, /errors и сводка за сутки */
+async function leadStats(env, from) {
+  const leads = ((await env.SETTINGS.get('leads', 'json')) || []).filter((l) => !l.test && l.at >= from);
+  const byType = {}; let failed = 0;
+  for (const l of leads) {
+    const t = TYPES[leadType(l.lead)]; byType[t] = (byType[t] || 0) + 1;
+    if (Object.entries(l.result || {}).some(([k, r]) => !NOTIFY.includes(k) && r && r.error && !(l.result[k] || {}).retried)) failed++;
+  }
+  return { leads, byType, failed };
+}
+async function statusText(env) {
+  const now = Date.now(), settings = await getSettings(env), mon = (await env.SETTINGS.get('mon', 'json')) || {};
+  const pending = ((await env.SETTINGS.get('pending', 'json')) || []).length;
+  const day = await leadStats(env, now - 864e5);
+  const errs = Object.values((await env.SETTINGS.get('errs', 'json')) || {}).filter((e) => now - e.last < 864e5);
+  const crm = crmTargets(settings).map((k) => CRM_NAMES[k] || k).join(' и ');
+  return [
+    '<b>Состояние сейчас</b>',
+    mon.down ? `🔴 Сайт работает с ошибками с ${almaty(mon.down.since)}:\n${mon.down.bad.map((b) => '• ' + esc(b)).join('\n')}` : `🟢 Сайт открывается${mon.checkedAt ? ` (проверка в ${almaty(mon.checkedAt)})` : ''}`,
+    crm ? `📨 Заявки уходят в ${crm}` : '⚠️ Заявки никуда не отправляются — в админке выбрано «Никуда»',
+    `За сутки заявок: ${day.leads.length}${day.leads[0] ? `, последняя в ${almaty(day.leads[0].at, true)}` : ''}${day.failed ? `, не дошли: ${day.failed}` : ''}`,
+    `В очереди повторов: ${pending}`,
+    `Ошибок на страницах за сутки: ${errs.length ? errs.reduce((a, e) => a + e.count, 0) + ' (видов: ' + errs.length + ')' : 'нет'}`,
+  ].join('\n');
+}
+async function errorsText(env) {
+  const now = Date.now();
+  const errs = Object.values((await env.SETTINGS.get('errs', 'json')) || {}).filter((e) => now - e.last < 864e5).sort((a, b) => b.count - a.count).slice(0, 8);
+  if (!errs.length) return '✅ За сутки ошибок на страницах не было.';
+  return '<b>Ошибки на страницах за сутки</b>\n' + errs.map((e) => `• ${e.kind === 'form' ? '🧾' : '🐞'} <code>${esc(e.msg.slice(0, 140))}</code> — ${e.count} ${plural(e.count, 'раз', 'раза', 'раз')}\n   ${e.pages.map(esc).join(', ')}`).join('\n');
+}
+async function dailySummary(env) {
+  const now = Date.now(), from = now - 864e5, settings = await getSettings(env);
+  const { leads, byType, failed } = await leadStats(env, from);
+  const pending = ((await env.SETTINGS.get('pending', 'json')) || []).length;
+  const mon = (await env.SETTINGS.get('mon', 'json')) || {};
+  const inc = (mon.incidents || []).filter((x) => x.until >= from), downMin = inc.reduce((a, x) => a + Math.round((x.until - Math.max(x.since, from)) / 60e3), 0);
+  const errs = Object.values((await env.SETTINGS.get('errs', 'json')) || {}).filter((e) => e.last >= from);
+  const fresh = errs.filter((e) => e.first >= from);
+  const crm = crmTargets(settings).map((k) => CRM_NAMES[k] || k).join(' и ');
+  return tgSend(env, [
+    `📊 <b>Сводка за сутки</b> · ${almaty(from, true)} → ${almaty(now, true)}`,
+    `Заявок: ${leads.length}${leads.length ? ' (' + Object.entries(byType).map(([t, n]) => `${t.toLowerCase()} ${n}`).join(', ') + ')' : ''}`,
+    !crm ? '⚠️ Заявки никуда не отправляются — в админке выбрано «Никуда»' : leads.length ? (failed ? `⚠️ До ${crm} не дошли: ${failed}, в очереди повторов: ${pending}` : `✅ Все дошли до ${crm}`) : '',
+    mon.down ? `🔴 Сайт сейчас работает с ошибками (с ${almaty(mon.down.since)})` : inc.length ? `🟠 Сайт был недоступен ${inc.length} ${plural(inc.length, 'раз', 'раза', 'раз')}, всего ~${downMin} мин` : '🟢 Сайт работал без сбоев',
+    errs.length ? `🐞 Ошибок на страницах: ${errs.reduce((a, e) => a + e.count, 0)}${fresh.length ? `, новых видов: ${fresh.length}` : ''} — подробно /errors` : '🐞 Ошибок на страницах не было',
+  ].filter(Boolean).join('\n'));
 }
 
 /* ───────── админка ───────── */
@@ -306,7 +482,7 @@ function authed(req, env) {
 }
 const needAuth = () => new Response('Требуется вход', { status: 401, headers: { 'www-authenticate': 'Basic realm="Interna Admin"' } });
 
-function adminHtml(s, leads) {
+function adminHtml(s, leads, tg = {}) {
   const v = (x) => (x == null ? '' : String(x).replace(/"/g, '&quot;'));
   const sel = (val) => (s.provider === val ? 'selected' : '');
   const rows = leads.map((l) => `<tr><td>${new Date(l.at).toLocaleString('ru-RU')}</td><td>${l.lead.name || ''}</td><td>${l.lead.phone}</td><td>${TYPES[leadType(l.lead)]}</td><td>${l.lead.service || ''}</td><td>${[l.lead.date, l.lead.time].filter(Boolean).join(' ') || l.lead.slot || ''}</td><td>${Object.entries(l.result).map(([k, r]) => r.error ? `<span class="bad">${k}: ${r.error}</span>` : `<span class="ok">${k} ✓</span>`).join('<br>') || '—'}</td></tr>`).join('');
@@ -365,6 +541,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 8px;b
   <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="btn" type="submit">Сохранить</button><button class="btn line" type="button" id="test">Отправить тестовую заявку</button></div>
   <div id="msg"></div>
 </form>
+<div class="card"><h2>Бот-сторож в Telegram</h2>
+<p class="sub" style="margin:0 0 14px">${tg.token ? (tg.chats ? `Подключён, чатов: <b>${tg.chats}</b>. Чтобы добавить ещё чат, напишите боту <code>/start ${tg.code}</code>.` : 'Токен задан. Напишите боту <code>/start</code> — первый чат подключится сам.') : 'Не настроен: создайте бота в @BotFather и задайте секрет <code>TG_TOKEN</code> (npx wrangler secret put TG_TOKEN).'}</p>
+<button class="btn line" type="button" id="tgtest" ${tg.token ? '' : 'disabled'}>Проверить Telegram</button><div id="tgmsg" style="margin-top:12px;font-weight:700"></div></div>
 <div class="card"><h2>Последние заявки <span class="badge">${leads.length}</span></h2>
 <div style="overflow:auto"><table><thead><tr><th>Когда</th><th>Имя</th><th>Телефон</th><th>Тип</th><th>Услуга</th><th>Время</th><th>Доставка</th></tr></thead><tbody>${rows || '<tr><td colspan="7" style="color:#7E9AAC">Пока нет заявок</td></tr>'}</tbody></table></div></div>
 </div>
@@ -373,18 +552,55 @@ const f=document.getElementById('f'),p=document.getElementById('provider'),msg=d
 const show=()=>document.querySelectorAll('.prov').forEach(d=>d.classList.toggle('on',d.dataset.p.split(' ').includes(p.value)));p.onchange=show;show();
 const collect=()=>{const o={provider:p.value,bitrix:{},custom:{},notify:{},wa:{}};for(const el of f.querySelectorAll('[name]')){const [a,b]=el.name.split('.');if(b)o[a][b]=el.value.trim();}return o;};
 f.onsubmit=async e=>{e.preventDefault();msg.textContent='Сохраняю…';const r=await fetch('/admin/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(collect())});msg.textContent=r.ok?'✓ Сохранено':'Ошибка сохранения';};
+document.getElementById('tgtest').onclick=async()=>{const m=document.getElementById('tgmsg');m.textContent='Отправляю…';const d=await (await fetch('/admin/tg',{method:'POST'})).json();m.innerHTML=d.ok?(d.chats?'<span class="ok">✓ Сообщение ушло в чатов: '+d.chats+'</span>':'Бот подключён, но чатов нет — напишите боту /start'):'<span class="bad">'+d.error+'</span>';};
 document.getElementById('test').onclick=async()=>{msg.textContent='Отправляю тест…';const r=await fetch('/admin/test',{method:'POST'});const d=await r.json();msg.innerHTML=Object.entries(d.result||{}).map(([k,v])=>v.error?'<span class="bad">'+k+': '+v.error+'</span>':'<span class="ok">'+k+' ✓ id '+(v.id||'')+'</span>').join('<br>')||'Провайдер не выбран — заявка только в журнале';setTimeout(()=>location.reload(),1500);};
 </script></body></html>`;
 }
 
 /* ───────── роутер ───────── */
 export default {
-  async scheduled(_ev, env, ctx) { ctx.waitUntil(retryPending(env)); },
+  async scheduled(ev, env, ctx) {
+    ctx.waitUntil((async () => {
+      await tgSetup(env, env.WORKER_URL).catch(() => null);
+      await retryPending(env);
+      if (ev.cron === '0 4 * * *') await dailySummary(env);   // 9:00 по Алматы
+      else await checkSite(env);
+    })());
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     const C = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: C });
+    if (env.TG_TOKEN && path !== '/tg') ctx.waitUntil(tgSetup(env, url.origin).catch(() => null));
+
+    // ошибки у посетителей (text/plain — без предварительного CORS-запроса)
+    if (path === '/err' && req.method === 'POST') {
+      const raw = await req.text().catch(() => '');
+      let body = null; try { body = raw.length < 4000 ? JSON.parse(raw) : null; } catch (_) {}
+      if (body) { const text = await recordError(env, body); if (text) ctx.waitUntil(tgSend(env, text)); }
+      return new Response(null, { status: 204, headers: C });
+    }
+
+    // Telegram: команды бота (вебхук с секретным заголовком)
+    if (path === '/tg' && req.method === 'POST') {
+      const st = await tgState(env);
+      if (!st.secret || req.headers.get('x-telegram-bot-api-secret-token') !== st.secret) return json({ ok: false }, 403);
+      const m = (await req.json().catch(() => ({}))).message;
+      if (!m?.chat) return json({ ok: true });
+      const chat = m.chat.id, text = String(m.text || '').trim(), cmd = text.split(/[\s@]/)[0].toLowerCase(), known = (st.chats || []).includes(chat);
+      if (cmd === '/start') {
+        const arg = text.split(/\s+/)[1] || '';
+        if (known) await tgReply(env, chat, 'Этот чат уже подключён. /status — состояние сейчас.');
+        else if (!(st.chats || []).length || arg === st.code) {
+          await env.SETTINGS.put('tg', JSON.stringify({ ...st, chats: [...(st.chats || []), chat] }));
+          await tgReply(env, chat, '✅ <b>Бот-сторож сайта Interna Clinic подключён</b>\nБуду писать сюда, если заявка не дошла до CRM, сайт перестал открываться или у посетителя сломалась страница, и каждый день в 9:00 присылать сводку.\n\n/status — состояние сейчас\n/errors — ошибки на страницах за сутки');
+        } else await tgReply(env, chat, 'Чтобы подключить этот чат, отправьте /start и код из админки сайта, например: /start 123456');
+      } else if (known && cmd === '/status') await tgReply(env, chat, await statusText(env));
+      else if (known && cmd === '/errors') await tgReply(env, chat, await errorsText(env));
+      else if (known && cmd.startsWith('/')) await tgReply(env, chat, '/status — состояние сейчас\n/errors — ошибки на страницах за сутки');
+      return json({ ok: true });
+    }
 
     if (path === '/health') return json({ ok: true, ts: Date.now(), pending: ((await env.SETTINGS.get('pending', 'json')) || []).length }, 200, C);
     if (path === '/retry' && req.method === 'POST' && authed(req, env)) return json(await retryPending(env), 200, C);
@@ -403,6 +619,7 @@ export default {
       const settings = await getSettings(env);
       const result = await dispatch(lead, settings, env);
       if (result.bitrix?.id) ctx.waitUntil(commentDeal(lead, result.bitrix.id, settings.bitrix || {}));
+      ctx.waitUntil(alertLead(env, lead, result, settings).catch(() => null));
       const id = crypto.randomUUID();
       const stored = { ...lead, resume: undefined };
       await log(env, { id, at: Date.now(), lead: stored, result });
@@ -441,7 +658,8 @@ export default {
       if (!authed(req, env)) return needAuth();
       if (path === '/admin' && req.method === 'GET') {
         const s = await getSettings(env); const leads = ((await env.SETTINGS.get('leads', 'json')) || []).slice(0, 50);
-        return new Response(adminHtml(s, leads), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+        const tg = await tgState(env);
+        return new Response(adminHtml(s, leads, { token: !!env.TG_TOKEN, chats: (tg.chats || []).length, code: tg.code || '' }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
       }
       if (path === '/admin/save' && req.method === 'POST') { const s = await req.json(); await env.SETTINGS.put('integrations', JSON.stringify(s)); return json({ ok: true }); }
       if (path === '/admin/test' && req.method === 'POST') {
@@ -451,6 +669,12 @@ export default {
         return json({ ok: true, result });
       }
       if (path === '/admin/log') return json((await env.SETTINGS.get('leads', 'json')) || []);
+      if (path === '/admin/tg' && req.method === 'POST') {
+        const r = await tgSetup(env, url.origin, true);
+        if (r.error) return json({ ok: false, error: r.error });
+        const n = await tgSend(env, '🔔 Проверка связи из админки сайта. Всё работает.\n\n' + await statusText(env));
+        return json({ ok: true, chats: n });
+      }
     }
     return json({ error: 'not found' }, 404, C);
   },
