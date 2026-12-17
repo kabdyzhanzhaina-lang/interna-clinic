@@ -350,14 +350,14 @@ async function tgSetup(env, origin, force) {
   if (!env.TG_TOKEN) return { error: 'Не задан секрет TG_TOKEN' };
   if (!origin) return { error: 'Не задан адрес сервера (WORKER_URL)' };
   const s = await tgState(env), bot = tgBot(env), hook = origin.replace(/\/$/, '') + '/tg';
-  if (!force && s.bot === bot && s.hook === hook && s.v === 3) return { ok: true };
+  if (!force && s.bot === bot && s.hook === hook && s.v === 4) return { ok: true };
   const { secret, code } = await tgKeys(env);
   // секрет всегда передаём заново: повторный setWebhook с теми же данными безопасен
   const d = await tgCall(env, 'setWebhook', { url: hook, secret_token: secret, allowed_updates: ['message'] });
   console.log('tg setWebhook', JSON.stringify({ ok: d?.ok, description: d?.description }));
   if (!d?.ok) return { error: `Telegram: ${d?.description || 'нет ответа'}` };
-  await tgCall(env, 'setMyCommands', { commands: [{ command: 'status', description: 'Состояние сайта и заявок' }, { command: 'errors', description: 'Ошибки на страницах за сутки' }] });
-  await env.SETTINGS.put('tg', JSON.stringify({ v: 3, bot, hook, code }));
+  await tgCall(env, 'setMyCommands', { commands: [{ command: 'status', description: 'Состояние сайта и заявок' }, { command: 'errors', description: 'Ошибки на страницах за сутки' }, { command: 'seo', description: 'Сайт в поиске: Google, Яндекс, техника' }, { command: 'tips', description: 'Что улучшить в SEO' }] });
+  await env.SETTINGS.put('tg', JSON.stringify({ v: 4, bot, hook, code }));
   return { ok: true, setup: true };
 }
 // раз в 15 минут сверяемся с самим Telegram: если вебхук сброшен или указывает не туда — подключаем заново
@@ -502,7 +502,11 @@ async function dailySummary(env) {
     !crm ? '⚠️ Заявки никуда не отправляются — в админке выбрано «Никуда»' : leads.length ? (failed ? `⚠️ До ${crm} не дошли: ${failed}, в очереди повторов: ${pending}` : `✅ Все дошли до ${crm}`) : '',
     mon.down ? `🔴 Сайт сейчас работает с ошибками (с ${almaty(mon.down.since)})` : inc.length ? `🟠 Сайт был недоступен ${inc.length} ${plural(inc.length, 'раз', 'раза', 'раз')}, всего ~${downMin} мин` : '🟢 Сайт работал без сбоев',
     errs.length ? `🐞 Ошибок на страницах: ${errs.reduce((a, e) => a + e.count, 0)}${fresh.length ? `, новых видов: ${fresh.length}` : ''} — подробно /errors` : '🐞 Ошибок на страницах не было',
-  ].filter(Boolean).join('\n'));
+    ...(await seoSummaryLines(env).catch(() => [])),
+  ].filter(Boolean).join('\n')).then(async (n) => {
+    if (n && new Date(now + 5 * 3600e3).getUTCDay() === 1) await tgSend(env, await tipsText(env));   // понедельник — советы по SEO на неделю
+    return n;
+  });
 }
 
 /* ───────── админка ───────── */
@@ -589,6 +593,8 @@ document.getElementById('test').onclick=async()=>{msg.textContent='Отправ�
 </script></body></html>`;
 }
 
+import { seoTick, seoRunNow, seoHealth, seoSummaryLines, seoText, tipsText } from './seo.js';
+
 /* ───────── роутер ───────── */
 export default {
   async scheduled(ev, env, ctx) {
@@ -597,7 +603,7 @@ export default {
       await tgEnsure(env, env.WORKER_URL).catch(() => null);
       await retryPending(env);
       if (ev.cron === '0 4 * * *') await dailySummary(env);   // 9:00 по Алматы
-      else await checkSite(env);
+      else { await checkSite(env); await seoTick(env, ev.scheduledTime, (t) => tgSend(env, t)).catch((e) => console.log('seo', e?.message)); }
     })());
   },
   async fetch(req, env, ctx) {
@@ -627,16 +633,18 @@ export default {
         if (known) await tgReply(env, chat, 'Этот чат уже подключён. /status — состояние сейчас.');
         else if (!chats.length || arg === code) {
           await tgAddChat(env, chat);
-          await tgReply(env, chat, '✅ <b>Бот-сторож сайта Interna Clinic подключён</b>\nБуду писать сюда, если заявка не дошла до CRM, сайт перестал открываться или у посетителя сломалась страница, и каждый день в 9:00 присылать сводку.\n\n/status — состояние сейчас\n/errors — ошибки на страницах за сутки');
+          await tgReply(env, chat, '✅ <b>Бот-сторож сайта Interna Clinic подключён</b>\nБуду писать сюда, если заявка не дошла до CRM, сайт перестал открываться, у посетителя сломалась страница или что-то угрожает позициям в поиске, и каждый день в 9:00 присылать сводку.\n\n/status — состояние сейчас\n/errors — ошибки на страницах за сутки\n/seo — сайт в поиске\n/tips — что улучшить в SEO');
         } else await tgReply(env, chat, 'Чтобы подключить этот чат, отправьте /start и код из админки сайта, например: /start 123456');
       } else if (known && cmd === '/status') await tgReply(env, chat, await statusText(env));
       else if (known && cmd === '/errors') await tgReply(env, chat, await errorsText(env));
-      else if (known && cmd.startsWith('/')) await tgReply(env, chat, '/status — состояние сейчас\n/errors — ошибки на страницах за сутки');
+      else if (known && cmd === '/seo') await tgReply(env, chat, await seoText(env));
+      else if (known && cmd === '/tips') await tgReply(env, chat, await tipsText(env));
+      else if (known && cmd.startsWith('/')) await tgReply(env, chat, '/status — состояние сейчас\n/errors — ошибки на страницах за сутки\n/seo — сайт в поиске\n/tips — что улучшить в SEO');
       else if (cmd.startsWith('/')) await tgReply(env, chat, chats.length ? 'Этот чат не подключён. Отправьте /start и код из админки сайта.' : 'Этот чат не подключён. Отправьте /start — и бот начнёт писать сюда.');
       return json({ ok: true });
     }
 
-    if (path === '/health') return json({ ok: true, ts: Date.now(), pending: ((await env.SETTINGS.get('pending', 'json')) || []).length, ...(url.searchParams.has('tg') ? { tg: await tgInfo(env) } : {}) }, 200, C);
+    if (path === '/health') return json({ ok: true, ts: Date.now(), pending: ((await env.SETTINGS.get('pending', 'json')) || []).length, ...(url.searchParams.has('tg') ? { tg: await tgInfo(env) } : {}), ...(url.searchParams.get('seo') === 'run' ? { seo: await seoRunNow(env, (t) => tgSend(env, t)) } : url.searchParams.has('seo') ? { seo: await seoHealth(env) } : {}) }, 200, C);
     if (path === '/retry' && req.method === 'POST' && authed(req, env)) return json(await retryPending(env), 200, C);
 
     if (path === '/lead' && req.method === 'POST') {

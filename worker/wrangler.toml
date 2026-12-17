@@ -11,11 +11,11 @@ id = "2ac07987f2c6478ca55cdfd2628592c5"
 
 # Повторная отправка заявок, которые CRM не приняла (очередь в KV, ключ pending)
 [triggers]
-crons = ["*/15 * * * *", "0 4 * * *"]   # каждые 15 мин: повторы заявок и проверка сайта; 04:00 UTC = 9:00 Алматы — сводка в Telegram
+crons = ["*/15 * * * *", "0 4 * * *"]   # каждые 15 мин: повторы заявок, проверка сайта, SEO-обход (в 03:00–03:30 UTC — Яндекс и Google); 04:00 UTC = 9:00 Алматы — сводка в Telegram
 
 [vars]
 # Сайт, который проверяет бот-сторож, и адрес самого сервера (для вебхука Telegram)
-SITE_URL = "https://interna-clinic.vercel.app"
+SITE_URL = "https://internaclinic.kz"
 WORKER_URL = "https://interna-api.kabdyzhanzhaina.workers.dev"
 # Откуда разрешены запросы (сайт). Через запятую.
 ALLOWED_ORIGINS = "https://interna-clinic.vercel.app,https://internaclinic.kz,https://www.internaclinic.kz,http://localhost:4321,http://127.0.0.1:4321"
@@ -24,6 +24,8 @@ ALLOWED_ORIGINS = "https://interna-clinic.vercel.app,https://internaclinic.kz,ht
 #   npx wrangler secret put ADMIN_PASSWORD   — пароль админки /admin
 #   npx wrangler secret put RESEND_API_KEY   — (необязательно) ключ resend.com для запасных писем; без него — formsubmit.co
 #   npx wrangler secret put TG_TOKEN         — (необязательно) токен Telegram-бота от @BotFather: бот-сторож пишет о сбоях и шлёт сводку
+#   npx wrangler secret put GSC_KEY < ключ.json — (необязательно) JSON-ключ сервисного аккаунта Google с доступом к ресурсу в Search Console: бот следит за кликами, позициями, индексацией
+#   npx wrangler secret put YA_TOKEN         — (необязательно) OAuth-токен Яндекса с правом «Яндекс Вебмастер»: ИКС, страницы в поиске, проблемы сайта
 #   npx wrangler secret put WA_TOKEN         — (необязательно) постоянный токен WhatsApp Cloud API: заявки сразу в WhatsApp администратора
 # WA_API_VERSION = "v23.0"   — версия Graph API для WhatsApp (менять не нужно)
 # MAIL_FROM = "Сайт Interna Clinic <site@internaclinic.kz>"   — отправитель писем через Resend (домен подтверждается в Resend)
