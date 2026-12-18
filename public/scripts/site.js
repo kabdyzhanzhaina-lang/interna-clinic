@@ -60,7 +60,7 @@
     items.forEach((item) => $(".acc-q", item).addEventListener("click", () => {
       const open = item.classList.contains("open");
       items.forEach((o) => { o.classList.remove("open"); $(".acc-a", o).style.height = "0px"; });
-      if (!open) { item.classList.add("open"); const a = $(".acc-a", item); a.style.height = a.scrollHeight + "px"; window.track && window.track("faq_expand", { faq_question: ($(".acc-q", item).firstChild?.textContent || "").trim().slice(0, 100) }); }
+      if (!open) { item.classList.add("open"); const a = $(".acc-a", item); a.style.height = a.scrollHeight + "px"; window.track && window.track("faq_expand", { faq_question: ((($(".acc-q", item).firstChild) || {}).textContent || "").trim().slice(0, 100) }); }
     }));
   });
 
@@ -356,7 +356,7 @@
   }, true);
   const started = new WeakSet();
   document.addEventListener("focusin", (e) => {
-    const f = e.target.closest("#mform,#qForm,#cuReq,form"); if (!f || started.has(f) || !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const f = e.target && e.target.closest ? e.target.closest("#mform,#qForm,#cuReq,form") : null; if (!f || started.has(f) || !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     started.add(f); window.track("form_start", { form_id: f.id || "form" });
   });
   window.sendLead = async (api, payload) => {
@@ -370,7 +370,7 @@
   window.leadFail = (el, T) => {
     if (!el) return;
     el.classList.add("err"); el.style.color = "#B4342C";
-    el.innerHTML = (T && T.fail ? T.fail : "Не получилось отправить заявку. Позвоните <a href='" + (document.querySelector('.hdr-phone,[href^="tel:"]')?.getAttribute('href') || '#') + "'>по телефону</a> или напишите в WhatsApp — мы на связи.");
+    el.innerHTML = (T && T.fail ? T.fail : "Не получилось отправить заявку. Позвоните <a href='" + ((document.querySelector('.hdr-phone,[href^="tel:"]') || { getAttribute: () => '' }).getAttribute('href') || '#') + "'>по телефону</a> или напишите в WhatsApp — мы на связи.");
   };
   const modal = $("#modal"), mSvc = $("#mSvc"), mDate = $("#mDate");
   const svcLabel = () => mSvc.value;
