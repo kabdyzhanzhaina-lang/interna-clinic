@@ -149,10 +149,10 @@ function crawlIssues(c, base) {
 
 /* ── 3. Google Search Console ── */
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-async function gscToken(env) {
+async function gscToken(env, scope = 'https://www.googleapis.com/auth/webmasters.readonly') {
   let k; try { k = JSON.parse(env.GSC_KEY); } catch (_) { throw new Error('секрет GSC_KEY — не JSON-ключ сервисного аккаунта'); }
   const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o))), now = Math.floor(Date.now() / 1000);
-  const unsigned = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: k.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  const unsigned = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: k.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
   const der = Uint8Array.from(atob(String(k.private_key).replace(/-----[^-]+-----|\s/g, '')), (ch) => ch.charCodeAt(0));
   const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned));
@@ -160,6 +160,21 @@ async function gscToken(env) {
   const d = await r.json().catch(() => ({}));
   if (!d.access_token) throw new Error('Google не выдал доступ: ' + (d.error_description || d.error || r.status));
   return { tok: d.access_token, email: k.client_email };
+}
+// Подтверждение бота владельцем ресурса через файл (когда Search Console не даёт добавить сервисный аккаунт как пользователя).
+// /health?seo=verify: если файла на сайте ещё нет — вернёт его имя; когда файл выложен — подтвердит и добавит ресурс в список бота.
+export async function gscVerify(env) {
+  const { tok, email } = await gscToken(env, 'https://www.googleapis.com/auth/siteverification https://www.googleapis.com/auth/webmasters');
+  const site = { type: 'SITE', identifier: gscSite(env) }, H = { authorization: 'Bearer ' + tok, 'content-type': 'application/json' };
+  const v = await fetch('https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE', { method: 'POST', headers: H, body: JSON.stringify({ site }) });
+  const vd = await v.json().catch(() => ({}));
+  if (v.ok) {
+    const a = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(gscSite(env))}`, { method: 'PUT', headers: H });
+    return { verified: true, bot: email, owners: vd.owners, gscAdded: a.ok || a.status };
+  }
+  const t = await fetch('https://www.googleapis.com/siteVerification/v1/token', { method: 'POST', headers: H, body: JSON.stringify({ site, verificationMethod: 'FILE' }) });
+  const td = await t.json().catch(() => ({}));
+  return { verified: false, bot: email, file: td.token, why: vd.error?.message || v.status, tokenErr: t.ok ? undefined : td.error?.message || t.status };
 }
 async function gscQuery(env, tok, body) {
   const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(gscSite(env))}/searchAnalytics/query`, { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify(body) });

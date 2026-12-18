@@ -29,12 +29,13 @@
  */
 
 /* ───────── тип заявки ───────── */
-const TYPES = { visit: 'Приём', checkup: 'Check-up', kids: 'KIDS', vacancy: 'Вакансия', promo: 'Акция' };
+const TYPES = { visit: 'Приём', checkup: 'Check-up', kids: 'KIDS', vacancy: 'Вакансия', promo: 'Акция', gastro: 'Гастрочекап' };
 function leadType(lead) {
   const t = String(lead.type || '').toLowerCase();
   if (TYPES[t]) return t;
   const s = `${lead.service || ''} ${lead.page || ''}`.toLowerCase();
   if (/ваканс|резюме|vacanc/.test(s)) return 'vacancy';
+  if (/гастрочек|\/gastro-checkup/.test(s)) return 'gastro';
   if (/check-?up|чек-?ап|\/checkup/.test(s)) return 'checkup';
   if (/kids|детск|\/kids/.test(s)) return 'kids';
   if (/акци|\/promo/.test(s)) return 'promo';
@@ -42,7 +43,7 @@ function leadType(lead) {
 }
 const leadTags = (lead) => ['Сайт', TYPES[leadType(lead)]];
 const leadComment = (lead) => [
-  `Тип: ${TYPES[leadType(lead)]}`, `Теги: ${leadTags(lead).join(', ')}`, `Услуга: ${lead.service || '-'}`,
+  `Тип: ${TYPES[leadType(lead)]}`, `Теги: ${leadTags(lead).join(', ')}`, `Услуга: ${lead.service || '-'}`, ...gastroLines(lead),
   lead.date ? `Дата: ${lead.date}` : '', lead.time ? `Время: ${lead.time}` : '', lead.slot && !lead.date ? `Желаемое время: ${lead.slot}` : '',
   lead.contact ? `Связь: ${lead.contact}` : '', lead.format ? `Формат: ${lead.format}` : '',
   lead.position ? `Должность: ${lead.position}` : '', lead.message ? `Сообщение: ${lead.message}` : '', lead.resumeName ? `Резюме: ${lead.resumeName} (во вложении письма)` : '',
@@ -57,7 +58,13 @@ const fmtPhone = (p) => { const d = String(p || '').replace(/\D/g, ''); return d
 // идентификаторы рекламных кликов (Google, Яндекс, Meta, TikTok) — по ним реклама сопоставляет заявку с кликом
 const CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'yclid', 'ymclid', 'fbclid', 'ttclid'];
 const clickIds = (lead) => CLICK_IDS.filter((k) => lead[k]).map((k) => `${k}: ${lead[k]}`).join('\n');
-const FORM_NAMES = { visit: 'Запись на приём', checkup: 'Check-up', kids: 'Interna KIDS', vacancy: 'Вакансия', promo: 'Акция' };
+const FORM_NAMES = { visit: 'Запись на приём', checkup: 'Check-up', kids: 'Interna KIDS', vacancy: 'Вакансия', promo: 'Акция', gastro: 'Гастрочекап' };
+// лендинг /gastro-checkup/: блок, где оставили заявку, блок рекламы, с которого пришли, и технический ID (по нему сверяются CRM и Google Ads)
+const gastroLines = (lead) => [
+  lead.direction ? `Направление: ${lead.direction}` : '',
+  lead.direction_first && lead.direction_first !== lead.direction ? `Пришёл из рекламы блока: ${lead.direction_first}` : '',
+  lead.lead_id ? `ID заявки: ${lead.lead_id}` : '',
+].filter(Boolean);
 const formName = (lead) => {
   const kind = FORM_NAMES[leadType(lead)], svc = String(lead.service || '').trim();
   if (!svc) return kind;
@@ -67,7 +74,7 @@ const pageUrl = (p) => { const page = String(p || '/'); return 'https://internac
 // карточка заявки для ленты сделки: построчно, только заполненное
 const leadCard = (lead) => [
   `Заявка с сайта: ${formName(lead)}`,
-  lead.name ? `Имя: ${lead.name}` : '', `Телефон: ${fmtPhone(lead.phone)}`,
+  lead.name ? `Имя: ${lead.name}` : '', `Телефон: ${fmtPhone(lead.phone)}`, ...gastroLines(lead),
   lead.date ? `Дата: ${lead.date}` : '', lead.time ? `Время: ${lead.time}` : '', lead.slot && !lead.date ? `Желаемое время: ${lead.slot}` : '',
   lead.format ? `Формат: ${lead.format}` : '', lead.contact ? `Как связаться: ${lead.contact}` : '',
   lead.position ? `Должность: ${lead.position}` : '', lead.message ? `\n${lead.message}\n` : '', lead.resumeName ? `Резюме: ${lead.resumeName} (во вложении письма)` : '',
@@ -90,11 +97,12 @@ const DF = {
 function dealFields(lead) {
   const t = leadType(lead), svc = String(lead.service || '').trim(), low = `${svc} ${lead.page || ''}`.toLowerCase();
   const f = {};
-  if (t === 'checkup') f[DF.direction] = 1092;
+  if (t === 'checkup' || t === 'gastro') f[DF.direction] = 1092;
   else if (/баллон|baloon/.test(low)) f[DF.direction] = 1064;
   else if (/капсул|capsule/.test(low)) f[DF.direction] = 1062;
   else if (/стационар/.test(low)) f[DF.direction] = 1060;
   else if (t !== 'vacancy') f[DF.direction] = 1066;
+  if (t === 'gastro') f[DF.checkup] = svc || 'Гастрочекап';   // «Гастрочекап · Печень»
   if (t === 'checkup') {
     const prog = svc.replace(/^check-?up\s*·?\s*/i, '').trim();
     if (prog) f[DF.checkup] = prog;
@@ -593,7 +601,7 @@ document.getElementById('test').onclick=async()=>{msg.textContent='Отправ�
 </script></body></html>`;
 }
 
-import { seoTick, seoRunNow, seoHealth, seoSummaryLines, seoText, tipsText } from './seo.js';
+import { seoTick, seoRunNow, seoHealth, seoSummaryLines, seoText, tipsText, gscVerify } from './seo.js';
 
 /* ───────── роутер ───────── */
 export default {
@@ -644,7 +652,7 @@ export default {
       return json({ ok: true });
     }
 
-    if (path === '/health') return json({ ok: true, ts: Date.now(), pending: ((await env.SETTINGS.get('pending', 'json')) || []).length, ...(url.searchParams.has('tg') ? { tg: await tgInfo(env) } : {}), ...(url.searchParams.get('seo') === 'run' ? { seo: await seoRunNow(env, (t) => tgSend(env, t)) } : url.searchParams.has('seo') ? { seo: await seoHealth(env) } : {}) }, 200, C);
+    if (path === '/health') return json({ ok: true, ts: Date.now(), pending: ((await env.SETTINGS.get('pending', 'json')) || []).length, ...(url.searchParams.has('tg') ? { tg: await tgInfo(env) } : {}), ...(url.searchParams.get('seo') === 'verify' ? { seo: await gscVerify(env).catch((e) => ({ err: e.message })) } : url.searchParams.get('seo') === 'run' ? { seo: await seoRunNow(env, (t) => tgSend(env, t)) } : url.searchParams.has('seo') ? { seo: await seoHealth(env) } : {}) }, 200, C);
     if (path === '/retry' && req.method === 'POST' && authed(req, env)) return json(await retryPending(env), 200, C);
 
     if (path === '/lead' && req.method === 'POST') {
@@ -654,18 +662,37 @@ export default {
       if (!body.agree) return json({ ok: false, error: 'consent' }, 400, C);
       if (body.website) return json({ ok: true }, 200, C); // honeypot для ботов
       const S = (v, n) => String(v || '').slice(0, n);
+      // ID заявки от страницы: повтор той же заявки (двойное нажатие, повтор после сбоя сети) не создаёт второй лид
+      const leadId = /^[\w-]{8,64}$/.test(String(body.lead_id || '')) ? String(body.lead_id) : '';
+      if (leadId && await env.SETTINGS.get('lid:' + leadId)) return json({ ok: true, dup: true }, 200, C);
+      const ip = req.headers.get('cf-connecting-ip') || '';
+      if (String(body.type) === 'gastro') {
+        // рекламный лендинг: строгая проверка на сервере и не больше 8 заявок с одного адреса за 10 минут
+        const digits = phone.replace(/\D/g, '');
+        if (!(digits.length === 11 && /^77/.test(digits))) return json({ ok: false, error: 'phone' }, 400, C);
+        if (!String(body.name || '').trim()) return json({ ok: false, error: 'name' }, 400, C);
+        if (!['stomach', 'liver', 'intestine'].includes(String(body.direction_id))) return json({ ok: false, error: 'direction' }, 400, C);
+        if (ip) {
+          const rk = 'rl:' + ip, n = Number(await env.SETTINGS.get(rk)) || 0;
+          if (n >= 8) return json({ ok: false, error: 'rate' }, 429, C);
+          ctx.waitUntil(env.SETTINGS.put(rk, String(n + 1), { expirationTtl: 600 }));
+        }
+      }
       const resume = body.resume && typeof body.resume.data === 'string' && body.resume.data.length < 7.2e6 ? body.resume : null; // ≤ 5 МБ файла в base64
       const lead = { name: S(body.name, 120), phone, service: S(body.service, 120), type: S(body.type, 20), date: S(body.date, 20), time: S(body.time, 40), contact: S(body.contact, 20), slot: S(body.slot, 60), format: S(body.format, 40),
         position: S(body.position, 120), message: S(body.message, 2000), resumeName: resume ? S(resume.name, 120).replace(/[^\w.\-а-яёА-ЯЁәғқңөұүһіӘҒҚҢӨҰҮҺІ ]/g, '_') : '', resume: resume ? resume.data : undefined,
-        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), gbraid: S(body.gbraid, 120), wbraid: S(body.wbraid, 120), yclid: S(body.yclid, 120), ymclid: S(body.ymclid, 120), fbclid: S(body.fbclid, 300), ttclid: S(body.ttclid, 120), ip: req.headers.get('cf-connecting-ip') || '' };
+        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), gbraid: S(body.gbraid, 120), wbraid: S(body.wbraid, 120), yclid: S(body.yclid, 120), ymclid: S(body.ymclid, 120), fbclid: S(body.fbclid, 300), ttclid: S(body.ttclid, 120),
+        direction: S(body.direction, 60), direction_first: S(body.direction_first, 60), lead_id: leadId, url: S(body.url, 500), consent_text: S(body.consent_text, 300), ip };
       const settings = await getSettings(env);
       const result = await dispatch(lead, settings, env);
       if (result.bitrix?.id) ctx.waitUntil(commentDeal(lead, result.bitrix.id, settings.bitrix || {}));
       ctx.waitUntil(alertLead(env, lead, result, settings).catch(() => null));
-      const id = crypto.randomUUID();
+      const id = leadId || crypto.randomUUID();
       const stored = { ...lead, resume: undefined };
       await log(env, { id, at: Date.now(), lead: stored, result });
       await enqueue(env, id, stored, result);
+      // заявка сохранена (и при сбое CRM стоит в очереди повторов) — повтор с тем же ID больше не отправляется; ID помним 30 дней
+      if (leadId) await env.SETTINGS.put('lid:' + leadId, '1', { expirationTtl: 30 * 86400 });
       const delivered = Object.entries(result).filter(([k]) => !NOTIFY.includes(k)).every(([, r]) => !r.error) || !result.email?.error;
       return json({ ok: delivered || settings.provider === 'none', result }, 200, C);
     }
