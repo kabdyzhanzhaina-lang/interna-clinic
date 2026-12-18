@@ -1,0 +1,268 @@
+/* Лендинг «Гастрочекап» (/gastro-checkup/) — в стиле сайта v2: Manrope, пилюли, синий акцент, тёмно-синий подвал.
+   Отдельный лёгкий файл: страница не грузит общий CSS сайта (скорость с мобильной рекламы).
+   Каждый блок — свой «рекламный экран» со своим цветом: желудок — голубой, печень — тёплый янтарный, кишечник — бирюзовый.
+   Режимы формы: html.gz-btn — на телефоне «Подобрать программу» открывает форму листом поверх блока (вариант Б);
+   html.gz-open — форма открыта прямо в блоке (вариант А). На десктопе форма всегда открыта в правой колонке. */
+@font-face{font-family:"Manrope Fallback";src:local("Arial");size-adjust:104%;ascent-override:102%;descent-override:29%;line-gap-override:0%}
+:root{
+  --font:"Manrope","Manrope Fallback","Helvetica Neue",Arial,sans-serif;
+  --black:#111;--g600:#555E66;--g400:#8A939B;--g200:#E4E7EA;--g100:#F2F2F3;--ice50:#EEF8FE;
+  --deep:#0A2E45;--err:#B4342C;
+  --top:60px;--hdr:var(--top);--pad:18px;
+  --ease:cubic-bezier(.2,.85,.3,1);
+}
+@media(min-width:1024px){:root{--top:76px;--pad:40px}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;font-family:var(--font);font-size:16px;line-height:1.6;color:var(--g600);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{margin:0;color:var(--black);letter-spacing:-.015em;line-height:1.15;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+img,svg{display:block}
+:focus-visible{outline:3px solid rgba(0,158,233,.45);outline-offset:2px}
+.gz-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gz-skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--black);color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none}
+.gz-skip:focus{top:10px}
+.gz-wrap{max-width:1200px;margin:0 auto;padding:0 var(--pad)}
+/* десктоп: шапка и подвал по краям текста и формы в панели (панель 1360 = 1440 − поля 40, внутри отступ 64) */
+@media(min-width:1024px){.gz-hdr-in,.gz-ftr>.gz-wrap{max-width:1440px;padding:0 calc(var(--pad) + 64px)}}
+
+/* цвет каждого направления: --ac акцент на белом (цифры, кавычки), --lt светлый оттенок на тёмной панели (подпись), --glow свечение под органом */
+[data-block=stomach],[data-for=stomach]{--ac:#009EE9;--lt:#7BD7FF;--glow:rgba(123,215,255,.24);--ink:#0A6DB4;--tint:#EAF6FD}
+[data-block=liver],[data-for=liver]{--ac:#E8962A;--lt:#F6C27A;--glow:rgba(246,194,122,.22);--ink:#9A5806;--tint:#FFF5E6}
+[data-block=intestine],[data-for=intestine]{--ac:#17A08A;--lt:#8FE3CF;--glow:rgba(143,227,207,.22);--ink:#0B6B5B;--tint:#E8F6F2}
+
+/* ── шапка: логотип, телефон, WhatsApp ── */
+.gz-hdr{position:fixed;inset:0 0 auto;z-index:40;background:rgba(255,255,255,.94);box-shadow:0 1px 0 var(--g200);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);padding-top:env(safe-area-inset-top)}
+.gz-hdr-in{height:var(--top);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gz-logo{min-height:44px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--deep);font-weight:600;font-size:16px;letter-spacing:-.01em}
+.gz-logo-mark{width:30px;height:30px;background:var(--deep);-webkit-mask:url(/images/logo.png) center/contain no-repeat;mask:url(/images/logo.png) center/contain no-repeat}
+.gz-hdr-r{display:flex;align-items:center;gap:8px}
+.gz-hphone,.gz-hwa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;color:var(--black);border:1px solid var(--g200);background:#fff;padding:0 12px;transition:border-color .2s,background .2s}
+.gz-hphone:hover{border-color:var(--g400)}
+.gz-hwa{color:#1A9E57}
+.gz-hphone span,.gz-hwa span{display:none}
+@media(min-width:720px){.gz-hphone span,.gz-hwa span{display:inline}.gz-hphone,.gz-hwa{padding:0 16px}.gz-hphone{border-color:transparent}.gz-hwa{background:var(--black);border-color:var(--black);color:#fff}.gz-hwa:hover{background:#2a2a2a}}
+@media(min-width:1024px){.gz-logo-mark{width:38px;height:38px}.gz-logo{font-size:17px}}
+main{padding-top:var(--hdr)}
+
+/* ── тематический блок (макет «вариант D»): тёмно-синяя панель с органом, текстом и кнопками,
+   ниже на белом — перечень, полоса преимуществ, отзыв. Форма на десктопе — белая карточка в панели справа,
+   на телефоне — после преимуществ (вариант А) или листом по кнопке (вариант Б), отзыв — под формой. ── */
+.gz-blk{scroll-margin-top:var(--hdr);padding:0 0 56px}
+.gz-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+.gz-panel{grid-area:1/1;margin:0 calc(-1 * var(--pad));background:var(--deep)}
+.gz-main{grid-area:1/1;position:relative;padding:36px 0 44px;color:#fff;min-width:0}
+.gz-organ{display:block;width:96px;height:96px;margin-bottom:14px;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent)}
+.gz-organ img{width:100%;height:100%;object-fit:contain}
+.gz-eye{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lt)}
+.gz-dot{width:8px;height:8px;border-radius:50%;background:var(--lt)}
+.gz-blk h2{margin-top:14px;color:#fff;font-weight:500;font-size:32px;line-height:1.08;letter-spacing:-.025em}
+.gz-text{margin-top:18px}
+.gz-text p{font-size:17px;line-height:1.55;color:#fff}
+.gz-text p+p{margin-top:14px;font-size:15px;color:rgba(255,255,255,.76)}
+.gz-cta{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+
+/* кнопки (как на сайте: пилюли) */
+.gz-btn-main{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px 26px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:16.5px;line-height:1.3;box-shadow:0 14px 30px -14px rgba(0,158,233,.9);transition:background .2s,transform .15s var(--ease),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.gz-btn-main:hover{background:var(--blue-600)}
+.gz-btn-main:active{transform:scale(.985)}
+.gz-btn-main[disabled]{opacity:.65;cursor:progress}
+.gz-btn-white{background:#fff;color:var(--deep);box-shadow:none}
+.gz-btn-white:hover{background:#E6F4FC}
+.gz-wa-line{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);color:#fff;text-decoration:none;font-weight:600;font-size:16px;transition:border-color .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.gz-wa-line:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.gz-btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid var(--g200);background:#fff;color:var(--black);font-weight:600;font-size:15px}
+.gz-btn-line:hover{border-color:var(--blue)}
+.gz-btn-main.sm,.gz-btn-line.sm{width:auto;min-height:44px;padding:10px 18px;font-size:14px;box-shadow:none}
+.gz-link{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--g600);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+/* перечень исследований: тёмные кружки с галочкой */
+.gz-list{grid-row:2;margin-top:40px}
+.gz-list h3,.gz-ben h3{font-size:22px;font-weight:600;line-height:1.2}
+.gz-checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}
+.gz-checks li{position:relative;display:flex;align-items:center;min-height:26px;padding-left:38px;font-size:16px;line-height:1.4;color:var(--black)}
+.gz-checks li::before{content:"";position:absolute;left:0;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9.5 16.2 5.3 12a1 1 0 1 0-1.4 1.4l4.9 4.9a1 1 0 0 0 1.4 0L20.1 8.4A1 1 0 0 0 18.7 7l-9.2 9.2Z'/%3E%3C/svg%3E") center/15px no-repeat}
+.gz-note{margin-top:16px;font-size:13.5px;line-height:1.5;color:var(--g600)}
+
+/* три преимущества — серая полоса, цифры в цвет направления */
+.gz-ben{grid-row:3;margin-top:32px;background:var(--g100);border-radius:24px;padding:24px 20px}
+.gz-bens{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:16px}
+.gz-bens li{display:flex;align-items:flex-start;gap:14px;font-size:16px;line-height:1.45;color:var(--black)}
+.gz-num{flex:none;min-width:18px;font-size:28px;line-height:1;font-weight:500;color:var(--ac)}
+.gz-bens sup{font-size:.7em;color:var(--g400)}
+.gz-foot{margin-top:18px;font-size:13px;line-height:1.45;color:var(--g600)}
+
+/* ── форма заявки: белая карточка ── */
+.gz-side{grid-row:4;margin:40px calc(-1 * var(--pad)) 0;padding:32px var(--pad);background:var(--g100)}
+.gz-sheet{background:#fff;border-radius:24px;padding:24px 20px;box-shadow:0 24px 60px -40px rgba(10,46,69,.5)}
+.gz-ftop{margin-bottom:16px}
+.gz-fhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gz-ftitle{font-size:22px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.gz-ftag{display:none;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:12.5px;font-weight:600}
+.gz-x{flex:none;display:none;place-items:center;width:44px;height:44px;margin:-10px -10px 0 0;border:0;border-radius:50%;background:none;color:var(--black)}
+.gz-x:hover{background:var(--g100)}
+.gz-fsub{margin-top:6px;font-size:14.5px;line-height:1.5}
+.gz-fbody{display:grid;gap:14px}
+.gz-form{display:block}
+.gz-field label{display:block;font-size:13px;font-weight:600;color:var(--black);margin-bottom:6px}
+.gz-field input{width:100%;height:52px;padding:0 16px;border:1px solid var(--g200);border-radius:14px;background:#F4F5F6;color:var(--black);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.gz-field input::placeholder{color:#A0A8AE}
+.gz-field input:focus{outline:0;background:#fff;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,158,233,.14)}
+.gz-field.err input{border-color:var(--err);background:#fff}
+.gz-ferr{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:var(--err)}
+.gz-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.gz-chk{display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--g600);cursor:pointer;padding:4px 0}
+.gz-chk input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--blue);cursor:pointer}
+.gz-chk a{color:var(--blue);text-underline-offset:2px}
+.gz-chk.err span{color:var(--err)}
+.gz-status:empty{display:none}
+.gz-status{font-size:14px;line-height:1.45;color:var(--err);background:#FCEEEC;border-radius:12px;padding:10px 14px}
+.gz-falt{font-size:13px;line-height:1.5;color:var(--g400);text-align:center}
+.gz-falt a{color:var(--black);font-weight:600;text-underline-offset:3px;text-decoration-color:rgba(17,17,17,.25)}
+.gz-falt a:hover{color:var(--blue)}
+.gz-done{text-align:center;padding:16px 0 6px;outline:0}
+.gz-ok{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#E0F6EE;color:#1A9E57;animation:gzPop .45s var(--ease)}
+.gz-done-t{font-size:18px;line-height:1.45;color:var(--black);font-weight:500;text-wrap:balance}
+.gz-done .gz-close{display:none;margin-top:20px}
+@keyframes gzPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+/* отзыв пациентки — цитата по центру, на телефоне сразу под формой */
+.gz-review{grid-row:5;margin:40px 0 0;text-align:center}
+.gz-q{display:block;margin:0 auto 18px;color:var(--ac)}
+.gz-review blockquote{margin:0}
+.gz-review blockquote p{font-size:18px;line-height:1.55;color:var(--black);text-wrap:pretty}
+.gz-review figcaption{margin-top:16px;font-size:14px;line-height:1.5;color:var(--g600)}
+.gz-review figcaption b{color:var(--black);font-weight:600}
+
+/* ── вариант Б (по умолчанию на телефоне): форма скрыта, «Подобрать программу» открывает её листом поверх блока ── */
+@media(max-width:1023px){
+  .gz-btn .gz-side{margin:0;padding:0;background:none}
+  .gz-btn .gz-apply{display:none;position:fixed;inset:0;z-index:60;background:rgba(10,46,69,.55);align-items:flex-end;justify-content:center;padding-top:calc(env(safe-area-inset-top) + 24px)}
+  .gz-btn .gz-apply.open{display:flex;animation:gzFade .2s ease}
+  .gz-btn .gz-sheet{width:100%;max-width:560px;max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 24px);overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:20px var(--pad) calc(20px + env(safe-area-inset-bottom));animation:gzUp .32s var(--ease);transform:translateY(calc(-1 * var(--kb,0px)))}
+  .gz-btn .gz-x{display:grid}
+  .gz-btn .gz-ftag{display:inline-flex}
+  .gz-btn .gz-done .gz-close{display:inline-flex}
+}
+@media(max-width:1023px) and (prefers-reduced-motion:reduce){.gz-btn .gz-sheet,.gz-btn .gz-apply.open{animation:none}}
+@keyframes gzUp{from{transform:translateY(56px)}to{transform:none}}
+@keyframes gzFade{from{opacity:0}to{opacity:1}}
+html.gz-lock,html.gz-lock body{overflow:hidden}
+
+/* ── закреплённая кнопка внизу (телефон и планшет) ── */
+.gz-bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:10px;align-items:center;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--g200);box-shadow:0 -10px 30px -18px rgba(10,46,69,.35);transform:translateY(110%);transition:transform .3s var(--ease);pointer-events:none}
+html.gz-bar-on .gz-bar{transform:none;pointer-events:auto}
+.gz-bar-btn{flex:1;min-height:54px}
+.gz-bar-ic{display:none;color:#fff}
+.gz-bar[data-cur=stomach] [data-for=stomach],.gz-bar[data-cur=liver] [data-for=liver],.gz-bar[data-cur=intestine] [data-for=intestine]{display:grid}
+.gz-bar-wa{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--g200);color:#1A9E57}
+/* место под закреплённую кнопку, чтобы она не закрывала низ подвала */
+html.gz-bar-on .gz-ftr{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+@media(min-width:1024px){.gz-bar{display:none}html.gz-bar-on .gz-ftr{padding-bottom:28px}}
+@media(prefers-reduced-motion:reduce){.gz-bar{transition:none}}
+
+/* маленькие экраны (320–360): текст чуть компактнее, но не мельче 15px */
+@media(max-width:360px){
+  :root{--pad:16px;--top:56px}
+  .gz-main{padding:28px 0 36px}
+  .gz-organ{width:80px;height:80px;margin-bottom:10px}
+  .gz-blk h2{font-size:28px}
+  .gz-text{margin-top:14px}
+  .gz-text p{font-size:16px;line-height:1.5}
+  .gz-text p+p{font-size:15px}
+  .gz-cta{margin-top:22px}
+  .gz-review blockquote p{font-size:17px}
+  .gz-bar-btn{padding:12px 14px}
+  .gz-bar-btn .gz-bar-ic{display:none!important}   /* «Подобрать программу» в одну строку */
+  .gz-logo span:last-child{font-size:15px}
+}
+
+/* ── планшет ── */
+@media(min-width:720px){
+  .gz-main{padding:56px 0 64px}
+  .gz-organ{width:128px;height:128px}
+  .gz-blk h2{font-size:48px;line-height:1.04}
+  .gz-text{max-width:640px}
+  .gz-text p{font-size:18px}
+  .gz-text p+p{font-size:16px}
+  .gz-cta{flex-direction:row;gap:12px}
+  .gz-btn-main{width:auto}
+  .gz-form .gz-btn-main,.gz-bar-btn{width:100%}
+  .gz-checks{grid-template-columns:1fr 1fr;column-gap:40px;row-gap:16px}
+  .gz-ben{padding:32px 36px}
+  .gz-bens{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+  .gz-num{font-size:36px}
+  .gz-review{max-width:720px;margin-left:auto;margin-right:auto}
+  .gz-review blockquote p{font-size:21px}
+  .gz-sheet{max-width:520px;margin:0 auto}
+}
+
+/* ── десктоп: панель со скруглением, текст слева, открытая форма справа; ниже перечень, преимущества, отзыв ── */
+@media(min-width:1024px){
+  .gz-blk{padding:12px 0 104px}
+  .gz-blk .gz-grid{max-width:1440px;grid-template-columns:64px minmax(0,1fr) 420px 64px}
+  .gz-panel{grid-column:1/-1;grid-row:1;margin:0;border-radius:32px}
+  .gz-main{grid-column:2;grid-row:1;align-self:center;padding:72px 64px 72px 0}
+  .gz-organ{width:150px;height:150px;margin-bottom:18px}
+  .gz-blk h2{margin-top:20px;font-size:64px;line-height:1.03;letter-spacing:-.03em}
+  .gz-text{margin-top:24px;max-width:720px}
+  .gz-text p{font-size:19px}
+  .gz-text p+p{margin-top:16px;font-size:16px}
+  .gz-cta{margin-top:36px}
+  .gz-side{grid-column:3;grid-row:1;align-self:center;margin:0;padding:72px 0;background:none}
+  .gz-sheet{max-width:none;padding:32px}
+  .gz-ftitle{font-size:24px}
+  .gz-list{grid-column:1/-1;grid-row:2;margin:80px 20px 0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
+  .gz-list h3{font-size:30px;letter-spacing:-.02em}
+  .gz-checks{margin:4px 0 0;column-gap:48px}
+  .gz-checks li{font-size:17px}
+  .gz-note{margin-top:20px}
+  .gz-ben{grid-column:1/-1;grid-row:3;margin:64px 20px 0;padding:40px 48px;border-radius:28px}
+  .gz-ben h3{font-size:26px}
+  .gz-bens{margin-top:28px;gap:48px}
+  .gz-bens li{font-size:17px}
+  .gz-num{font-size:44px}
+  .gz-review{grid-column:1/-1;grid-row:4;margin-top:80px;max-width:820px}
+  .gz-q{margin-bottom:24px}
+  .gz-review blockquote p{font-size:24px;line-height:1.5}
+  .gz-review figcaption{margin-top:20px;font-size:15px}
+}
+
+/* ── подвал ── */
+.gz-ftr{background:var(--deep);color:rgba(255,255,255,.72);padding:36px 0 calc(28px + env(safe-area-inset-bottom));font-size:13.5px;line-height:1.55}
+.gz-ftr a{color:#fff;text-decoration:none}
+.gz-ftr-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.12)}
+.gz-ftr-name{color:#fff;font-weight:600;font-size:16px;margin-bottom:4px}
+.gz-ftr-c{display:flex;flex-direction:column;gap:0;font-size:16px;font-weight:600}
+.gz-ftr-c a{min-height:44px;display:flex;align-items:center}
+.gz-legal{margin-top:18px}
+.gz-warn{margin-top:8px;color:rgba(255,255,255,.55)}
+.gz-links{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 20px}
+.gz-links a,.gz-links button{color:rgba(255,255,255,.72);font-size:13px;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:6px 0;min-height:32px}
+
+/* ── cookies: уведомление снизу и окно настроек ── */
+.gz-cookie{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--g200);border-radius:20px;box-shadow:0 24px 60px -24px rgba(10,46,69,.4);padding:14px 16px}
+.gz-ask .gz-cookie{display:block}
+.gz-cookie p{font-size:13px;line-height:1.45;color:var(--g600)}
+.gz-cookie p a{color:var(--blue)}
+.gz-cookie-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+@media(max-width:400px){.gz-cookie-b .gz-btn-main.sm,.gz-cookie-b .gz-btn-line.sm{flex:1 1 auto;padding:10px 12px}}
+@media(min-width:1024px){.gz-cookie{left:auto;right:24px;bottom:24px;margin:0}}
+.gz-cset{position:fixed;inset:0;z-index:70;background:rgba(10,46,69,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.gz-cset[hidden]{display:none}
+.gz-cset-box{width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:22px 20px}
+.gz-cset .gz-x{display:grid;color:var(--black)}
+.gz-cset h3{font-size:21px;font-weight:600}
+.gz-tg{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--g200);cursor:pointer}
+.gz-tg b{display:block;color:var(--black);font-size:15px;font-weight:600}
+.gz-tg small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--g600)}
+.gz-tg input{flex:none;width:46px;height:28px;margin:2px 0 0;-webkit-appearance:none;appearance:none;border-radius:999px;background:var(--g200);position:relative;cursor:pointer;transition:background .2s}
+.gz-tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.gz-tg input:checked{background:var(--blue)}
+.gz-tg input:checked::after{transform:translateX(18px)}
+.gz-tg input:disabled{opacity:.55;cursor:default}
+.gz-cset .gz-cookie-b{margin-top:18px}
+html.gz-lock .gz-bar{transform:translateY(110%)}

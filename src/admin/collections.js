@@ -242,6 +242,46 @@ export const COLLECTIONS = {
       { key: 'body', label: 'Текст', type: 'blocks' },
     ],
   },
+  gastro: {
+    label: 'Гастрочекап', one: 'блок', icon: 'gastroenterology', file: 'src/data/gastro.json', idKey: 'id', noAdd: true,
+    // рекламный лендинг /gastro-checkup/: три блока (желудок, печень, кишечник) — порядок и адреса #stomach, #liver, #intestine фиксированы,
+    // их используют рекламные ссылки; общие тексты (преимущества, форма, cookies) — на странице раздела
+    title: (b) => b.title || b.label, sub: (b) => `/gastro-checkup/#${b.id}`,
+    fileFields: [
+      { key: 'title', label: 'Заголовок вкладки браузера (title)', max: 90 },
+      { key: 'description', label: 'Описание для поисковиков (description)', type: 'textarea', max: 220 },
+      { key: 'listTitle', label: 'Подпись над списком исследований' },
+      { key: 'listNote', label: 'Пояснение под списком исследований', type: 'textarea' },
+      { key: 'benefitsTitle', label: 'Заголовок преимуществ' },
+      { key: 'benefits', label: 'Преимущества', type: 'lines', hint: 'три строки; звёздочка * отсылает к сноске ниже' },
+      { key: 'footnote', label: 'Сноска к преимуществам', type: 'textarea', opt: true },
+      { key: 'cta', label: 'Кнопка, открывающая форму' },
+      { key: 'formTitle', label: 'Заголовок формы' },
+      { key: 'formSub', label: 'Подпись под заголовком формы', type: 'textarea', opt: true },
+      { key: 'submit', label: 'Кнопка отправки' },
+      { key: 'consent', label: 'Текст согласия у чекбокса', type: 'textarea', hint: 'формулировку утверждают юристы клиники' },
+      { key: 'consentLinkText', label: 'Текст ссылки на документ о согласии' },
+      { key: 'consentLink', label: 'Ссылка на документ о согласии', hint: 'например /legal#consent' },
+      { key: 'success', label: 'Сообщение после отправки', type: 'textarea' },
+      { key: 'error', label: 'Сообщение, если заявка не отправилась', type: 'textarea' },
+      { key: 'contactsNote', label: 'Подпись у телефона и WhatsApp' },
+      { key: 'reviewLabel', label: 'Подпись над отзывом' },
+      { key: 'licenseIssuer', label: 'Кем выдана лицензия', opt: true, hint: 'номер и дата берутся из раздела «Контакты»' },
+      { key: 'formMode', label: 'Форма на телефоне', type: 'select', options: [['auto', 'Кнопка «Подобрать программу» открывает форму (рекомендуется)'], ['open', 'Форма открыта сразу под преимуществами']] },
+      { key: 'cookieText', label: 'Уведомление о cookies', type: 'textarea' },
+      { key: 'cookieVersion', label: 'Версия уведомления о cookies', hint: 'поменяйте дату, когда меняете текст — посетители увидят уведомление заново' },
+    ],
+    fields: [
+      { key: 'title', label: 'Заголовок блока' },
+      { key: 'label', label: 'Название направления', hint: 'попадает в заявку и в CRM: «Желудок», «Печень», «Кишечник»' },
+      { key: 'icon', label: 'Иконка', type: 'select', options: [['stomach', 'Желудок'], ['liver', 'Печень'], ['intestine', 'Кишечник'], ['', 'Без иконки']] },
+      { key: 'text', label: 'Основной текст', type: 'paras', hint: 'абзацы разделяйте пустой строкой' },
+      { key: 'list', label: 'Что может включать гастрочекап', type: 'lines', hint: '4–5 пунктов, каждый с новой строки' },
+      { key: 'review', label: 'Отзыв пациентки', type: 'textarea', max: 400, hint: '2–3 предложения; публикуется с разрешения пациентки' },
+      { key: 'reviewAuthor', label: 'Автор отзыва', hint: 'например «Мария, 40 лет»' },
+      { key: 'wa', label: 'Текст сообщения в WhatsApp', type: 'textarea' },
+    ],
+  },
   site: {
     label: 'Контакты', icon: 'contact_phone', file: 'src/data/site.json', single: true,
     toData: (raw) => ({ ...raw, items: [] }), fromData: ({ items, ...raw }) => raw,
@@ -335,7 +375,7 @@ const docOptions = () => (get().data.doctors?.items || []).filter((d) => !d.hidd
 export const checkCount = (p) => (p.groups || []).reduce((n, g) => n + g.items.filter((i) => i.in).length, 0);
 export const PRICES_FILE = 'src/data/prices.json';
 export const NAV = [['', 'Обзор', 'dashboard'], ['doctors'], ['prices', 'Прайс', 'payments'], ['checkups'], ['promos'], ['news'], ['events'], ['media'], ['services'], ['reviews'], ['faq'], ['vacancies'], ['equipment'],
-  ['|', 'Страницы'], ['extra'], ['kids'], ['prepare'], ['legal'], ['site'], ['kk'], ['access']]
+  ['|', 'Страницы'], ['gastro'], ['extra'], ['kids'], ['prepare'], ['legal'], ['site'], ['kk'], ['access']]
   .map(([k, l, i]) => (k === '|' ? { cap: l } : l ? { key: k, label: l, icon: i } : { key: k, label: COLLECTIONS[k].label, icon: COLLECTIONS[k].icon }));
 
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];

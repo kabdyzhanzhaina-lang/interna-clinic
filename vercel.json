@@ -66,14 +66,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "www.internaclinic.kz"
         }
       ],
-      "destination": "https://internaclinic.kz/:path*",
+      "destination": "https://internaclinic.kz/$1",
       "statusCode": 301
     },
     {
@@ -2123,16 +2123,6 @@
     },
     {
       "source": "/women-checkup/",
-      "destination": "/checkup/",
-      "statusCode": 301
-    },
-    {
-      "source": "/gastro-checkup",
-      "destination": "/checkup/",
-      "statusCode": 301
-    },
-    {
-      "source": "/gastro-checkup/",
       "destination": "/checkup/",
       "statusCode": 301
     },
