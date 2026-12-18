@@ -14,6 +14,11 @@ import '../styles/gastro.css';
 import G from '../data/gastro.json';
 import KK from '../i18n/kk.json';
 import { SITE, ANALYTICS } from '../lib/site.js';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+// версия скрипта по его содержимому: браузер держит /scripts/* сутки, а с ?v= новая версия приходит сразу после выкладки
+const jsVer = createHash('md5').update(readFileSync(new URL('../../public/scripts/gastro.js', import.meta.url))).digest('hex').slice(0, 8);
 
 // язык страницы: на /kk/… все строки — из словаря; нет перевода — остаётся русская строка (её покажет админка в «Переводах»)
 const isKk = Astro.currentLocale === 'kk';
@@ -255,6 +260,6 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
 
     {/* Бот-сторож: ошибки скриптов и неотправленные заявки уходят на сервер заявок (/err) — без личных данных, как на всём сайте */}
     <script is:inline>(function(){var n=0,seen={};window.reportBug=function(k,m,s,l,c){var a=(window.GZ||{}).api;if(!a||n>=5||(navigator.onLine===false))return;m=String(m||"").slice(0,300);var key=k+"|"+m+"|"+s+":"+l;if(seen[key])return;seen[key]=1;n++;try{fetch(a.replace(/\/$/,"")+"/err",{method:"POST",keepalive:true,headers:{"content-type":"text/plain"},body:JSON.stringify({kind:k,msg:m,src:String(s||"").slice(0,200),line:l||0,col:c||0,page:location.pathname,ua:navigator.userAgent.slice(0,160)})}).catch(function(){})}catch(e){}};addEventListener("error",function(e){if(e.message)reportBug("js",e.message,e.filename,e.lineno,e.colno)})})();</script>
-    <script is:inline src="/scripts/gastro.js" defer></script>
+    <script is:inline src={`/scripts/gastro.js?v=${jsVer}`} defer></script>
   </body>
 </html>

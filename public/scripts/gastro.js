@@ -23,7 +23,18 @@
   /* ── 1. Переход к блоку из рекламы ── */
   var q = new URLSearchParams(location.search);
   var hashId = location.hash.slice(1), paramId = q.get("block");
-  var target = BLOCKS[hashId] ? hashId : BLOCKS[paramId] ? paramId : "";
+  // запасной вариант для ссылок без #блока и block=: блок по названию кампании или объявления
+  // (checkup_pechen → печень; рус. транслит, англ. и каз.: bauyr, ishek, askazan)
+  var CAMP_BLOCK = [["liver", /pechen|liver|bauyr|bauir/], ["intestine", /kishech|intestin|kolon|colon|ishek/], ["stomach", /zheludo|zhelud|stomach|askazan|egds|gastroskop/]];
+  var fromCampaign = function () {   // сначала кампания, потом объявление: название кампании надёжнее
+    var src = [q.get("utm_campaign"), q.get("utm_content")];
+    for (var j = 0; j < src.length; j++) {
+      var s = (src[j] || "").toLowerCase();
+      for (var i = 0; s && i < CAMP_BLOCK.length; i++) if (BLOCKS[CAMP_BLOCK[i][0]] && CAMP_BLOCK[i][1].test(s)) return CAMP_BLOCK[i][0];
+    }
+    return "";
+  };
+  var target = BLOCKS[hashId] ? hashId : BLOCKS[paramId] ? paramId : fromCampaign();
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // обновление и «назад» — снова к началу нужного блока, а не к случайной позиции
   var userMoved = false;
   ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { addEventListener(ev, function () { userMoved = true; }, { passive: true, once: true }); });
