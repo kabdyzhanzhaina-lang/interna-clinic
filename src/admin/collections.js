@@ -358,7 +358,7 @@ export const COLLECTIONS = {
 };
 
 /* ── Казахский: строки из данных, которых нет ни в словаре, ни в списке «не переводить» ── */
-export const KK_SOURCES = ['doctors', 'prices', 'checkups', 'promos', 'news', 'events', 'media', 'reviews', 'faq', 'vacancies', 'services', 'equipment', 'extra', 'kids', 'free', 'prepare', 'legal', 'site'];
+export const KK_SOURCES = ['doctors', 'prices', 'checkups', 'promos', 'news', 'events', 'media', 'reviews', 'faq', 'vacancies', 'services', 'equipment', 'extra', 'kids', 'free', 'prepare', 'legal', 'site', 'gastro'];
 export const rawOf = (k, d) => (COLLECTIONS[k]?.fromData && d ? COLLECTIONS[k].fromData(d) : d);
 const strCache = new WeakMap(); // данные неизменяемые — пересчитываем только изменённый раздел
 export const stringsOf = (k, d) => { if (!d) return new Map(); let m = strCache.get(d); if (!m) { m = ruStrings(rawOf(k, d)); strCache.set(d, m); } return m; };

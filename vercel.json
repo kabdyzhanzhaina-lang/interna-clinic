@@ -473,12 +473,12 @@
     },
     {
       "source": "/gastro-checkup_kaz",
-      "destination": "/kk/checkup/",
+      "destination": "/kk/gastro-checkup/",
       "statusCode": 301
     },
     {
       "source": "/gastro-checkup_kaz/",
-      "destination": "/kk/checkup/",
+      "destination": "/kk/gastro-checkup/",
       "statusCode": 301
     },
     {

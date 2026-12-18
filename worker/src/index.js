@@ -48,8 +48,8 @@ const leadComment = (lead) => [
   lead.contact ? `Связь: ${lead.contact}` : '', lead.format ? `Формат: ${lead.format}` : '',
   lead.position ? `Должность: ${lead.position}` : '', lead.message ? `Сообщение: ${lead.message}` : '', lead.resumeName ? `Резюме: ${lead.resumeName} (во вложении письма)` : '',
   `Страница: ${lead.page || '-'}`, lead.referrer ? `Источник перехода: ${lead.referrer}` : '',
-  lead.utm_source ? `UTM: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}` : '',
-  clickIds(lead),
+  lead.utm_source ? `UTM: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}${lead.utm_content ? ` / ${lead.utm_content}` : ''}${lead.utm_term ? ` / ${lead.utm_term}` : ''}` : '',
+  ...sourceLines(lead).filter((l) => !l.startsWith('Кампания')), clickIds(lead),
 ].filter(Boolean).join('\n');
 
 // +77015141992 → +7 (701) 514-19-92 — как в заявках со старого сайта
@@ -58,12 +58,21 @@ const fmtPhone = (p) => { const d = String(p || '').replace(/\D/g, ''); return d
 // идентификаторы рекламных кликов (Google, Яндекс, Meta, TikTok) — по ним реклама сопоставляет заявку с кликом
 const CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'yclid', 'ymclid', 'fbclid', 'ttclid'];
 const clickIds = (lead) => CLICK_IDS.filter((k) => lead[k]).map((k) => `${k}: ${lead[k]}`).join('\n');
+// лендинг гастрочекапа: откуда пришёл человек, даже без UTM (по gclid/yclid/fbclid или сайту-источнику), и адрес входа со всеми метками
+const SOURCE_BY = { utm: 'по UTM-меткам', referrer: 'по сайту, с которого перешёл', direct: 'прямой заход', internal: 'с сайта клиники' };
+const sourceLines = (lead) => !lead.source || !lead.source_by ? [] : [
+  `Источник: ${lead.source}${lead.medium ? ` / ${lead.medium}` : ''} (${SOURCE_BY[lead.source_by] || `по ${lead.source_by}`})`,
+  lead.utm_campaign ? `Кампания: ${lead.utm_campaign}` : '', lead.utm_id ? `ID кампании: ${lead.utm_id}` : '',
+  lead.attr_date ? `Рекламный переход: ${lead.attr_date.split('-').reverse().join('.')}, заявка — при повторном заходе (${!lead.visit_source || /^\(direct\)/.test(lead.visit_source) ? 'напрямую' : lead.visit_source})` : '',
+  lead.landing ? `Адрес входа: ${lead.landing}` : '',
+].filter(Boolean);
 const FORM_NAMES = { visit: 'Запись на приём', checkup: 'Check-up', kids: 'Interna KIDS', vacancy: 'Вакансия', promo: 'Акция', gastro: 'Гастрочекап' };
 // лендинг /gastro-checkup/: блок, где оставили заявку, блок рекламы, с которого пришли, и технический ID (по нему сверяются CRM и Google Ads)
 const gastroLines = (lead) => [
   lead.direction ? `Направление: ${lead.direction}` : '',
   lead.direction_first && lead.direction_first !== lead.direction ? `Пришёл из рекламы блока: ${lead.direction_first}` : '',
   lead.lead_id ? `ID заявки: ${lead.lead_id}` : '',
+  lead.lang === 'kk' ? 'Язык страницы: казахский' : '',
 ].filter(Boolean);
 const formName = (lead) => {
   const kind = FORM_NAMES[leadType(lead)], svc = String(lead.service || '').trim();
@@ -79,7 +88,7 @@ const leadCard = (lead) => [
   lead.format ? `Формат: ${lead.format}` : '', lead.contact ? `Как связаться: ${lead.contact}` : '',
   lead.position ? `Должность: ${lead.position}` : '', lead.message ? `\n${lead.message}\n` : '', lead.resumeName ? `Резюме: ${lead.resumeName} (во вложении письма)` : '',
   `Страница заявки: ${pageUrl(lead.page)}`, lead.referrer ? `Пришёл со страницы: ${lead.referrer}` : '',
-  lead.utm_source ? `Реклама: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}` : '',
+  ...(lead.source_by ? sourceLines(lead) : [lead.utm_source ? `Реклама: ${lead.utm_source} / ${lead.utm_medium || '-'} / ${lead.utm_campaign || '-'}` : '']),
   lead.utm_content ? `Объявление: ${lead.utm_content}` : '', lead.utm_term ? `Ключевое слово: ${lead.utm_term}` : '', clickIds(lead),
 ].filter(Boolean).join('\n');
 
@@ -113,7 +122,7 @@ function dealFields(lead) {
   if (doc) f[DF.doctor] = doc[1].trim();
   const city = String(lead.message || '').match(/Город:\s*([^\n]+)/);
   if (city) f[DF.city] = city[1].trim();
-  const src = `${lead.utm_source || ''} ${lead.gclid ? 'google' : ''} ${lead.referrer || ''}`.toLowerCase();
+  const src = `${lead.utm_source || ''} ${lead.source_by ? lead.source : ''} ${lead.gclid ? 'google' : ''} ${lead.referrer || ''}`.toLowerCase();
   if (/google/.test(src)) f[DF.heard] = 2901; else if (/instagram|\big\b/.test(src)) f[DF.heard] = 2903; else if (/2gis/.test(src)) f[DF.heard] = 2905;
   f[DF.comment] = [
     svc && `Услуга: ${svc}`, (lead.date || lead.time) && `Желаемое время: ${[lead.date, lead.time].filter(Boolean).join(', ')}`,
@@ -681,8 +690,9 @@ export default {
       const resume = body.resume && typeof body.resume.data === 'string' && body.resume.data.length < 7.2e6 ? body.resume : null; // ≤ 5 МБ файла в base64
       const lead = { name: S(body.name, 120), phone, service: S(body.service, 120), type: S(body.type, 20), date: S(body.date, 20), time: S(body.time, 40), contact: S(body.contact, 20), slot: S(body.slot, 60), format: S(body.format, 40),
         position: S(body.position, 120), message: S(body.message, 2000), resumeName: resume ? S(resume.name, 120).replace(/[^\w.\-а-яёА-ЯЁәғқңөұүһіӘҒҚҢӨҰҮҺІ ]/g, '_') : '', resume: resume ? resume.data : undefined,
-        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), gbraid: S(body.gbraid, 120), wbraid: S(body.wbraid, 120), yclid: S(body.yclid, 120), ymclid: S(body.ymclid, 120), fbclid: S(body.fbclid, 300), ttclid: S(body.ttclid, 120),
-        direction: S(body.direction, 60), direction_first: S(body.direction_first, 60), lead_id: leadId, url: S(body.url, 500), consent_text: S(body.consent_text, 300), ip };
+        page: S(body.page, 200), referrer: S(body.referrer, 300), utm_source: S(body.utm_source, 100), utm_medium: S(body.utm_medium, 100), utm_campaign: S(body.utm_campaign, 100), utm_content: S(body.utm_content, 200), utm_term: S(body.utm_term, 200), gclid: S(body.gclid, 120), gbraid: S(body.gbraid, 120), wbraid: S(body.wbraid, 120), yclid: S(body.yclid, 120), ymclid: S(body.ymclid, 120), fbclid: S(body.fbclid, 300), ttclid: S(body.ttclid, 120), utm_id: S(body.utm_id, 100),
+        source: S(body.source, 80), medium: S(body.medium, 40), source_by: S(body.source_by, 20), landing: S(body.landing, 500), attr_date: /^\d{4}-\d{2}-\d{2}$/.test(body.attr_date || '') ? body.attr_date : '', visit_source: S(body.visit_source, 120),
+        direction: S(body.direction, 60), direction_first: S(body.direction_first, 60), lead_id: leadId, lang: body.lang === 'kk' ? 'kk' : '', url: S(body.url, 500), consent_text: S(body.consent_text, 300), ip };
       const settings = await getSettings(env);
       const result = await dispatch(lead, settings, env);
       if (result.bitrix?.id) ctx.waitUntil(commentDeal(lead, result.bitrix.id, settings.bitrix || {}));

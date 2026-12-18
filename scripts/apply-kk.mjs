@@ -179,7 +179,10 @@ const ldWalk = (v, ctx) => {
 let translated = 0, links = 0, ldCount = 0;
 for (const f of files) {
   const page = path.relative(ROOT, f).replace(/\/index\.html$/, '') || '/';
-  const doc = parse(fs.readFileSync(f, 'utf8'));
+  const src = fs.readFileSync(f, 'utf8');
+  // страница уже собрана на казахском сама (лендинг гастрочекапа: <html data-kk-ready>) — не трогаем
+  if (/<html[^>]*\sdata-kk-ready/.test(src)) continue;
+  const doc = parse(src);
   const ctx = { titleMap: new Map() };
   const w = (n) => {
     if (n.nodeName === '#text') {

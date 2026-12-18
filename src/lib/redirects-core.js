@@ -78,6 +78,7 @@ export function vercelRedirects(map) {
   // Адреса с точкой (файлы) и служебные /api/ не трогаем.
   redirects.push({ source: '/:path((?!api/)[^.]*[^/.])', destination: '/:path/', statusCode: 301 });
   // www → без www (после привязки домена)
-  redirects.unshift({ source: '/:path*', has: [{ type: 'host', value: 'www.internaclinic.kz' }], destination: 'https://internaclinic.kz/:path*', statusCode: 301 });
+  // www → без www одним переходом; регулярное выражение вместо :path*, как уже работает на боевом сайте
+  redirects.unshift({ source: '/(.*)', has: [{ type: 'host', value: 'www.internaclinic.kz' }], destination: 'https://internaclinic.kz/$1', statusCode: 301 });
   return redirects;
 }

@@ -43,6 +43,11 @@ img,svg{display:block}
 .gz-hphone,.gz-hwa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;color:var(--black);border:1px solid var(--g200);background:#fff;padding:0 12px;transition:border-color .2s,background .2s}
 .gz-hphone:hover{border-color:var(--g400)}
 .gz-hwa{color:#1A9E57}
+.gz-lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 10px;border-radius:999px;text-decoration:none;font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--deep);transition:background .2s}
+.gz-lang:hover{background:var(--g100)}
+.gz-logo{white-space:nowrap}
+.gz-nw{white-space:nowrap}   /* «INTERNA-да» не рвётся по дефису */
+@media(max-width:359px){.gz-hdr-in{gap:4px}.gz-hdr-r{gap:4px}.gz-logo{gap:8px}.gz-lang{padding:0 6px}}
 .gz-hphone span,.gz-hwa span{display:none}
 @media(min-width:720px){.gz-hphone span,.gz-hwa span{display:inline}.gz-hphone,.gz-hwa{padding:0 16px}.gz-hphone{border-color:transparent}.gz-hwa{background:var(--black);border-color:var(--black);color:#fff}.gz-hwa:hover{background:#2a2a2a}}
 @media(min-width:1024px){.gz-logo-mark{width:38px;height:38px}.gz-logo{font-size:17px}}

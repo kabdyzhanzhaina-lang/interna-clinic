@@ -4,18 +4,30 @@
  * Одна страница, три блока: #stomach, #liver, #intestine (порядок и адреса не менять — на них ведут объявления).
  * Тексты — src/data/gastro.json (админка → «Гастрочекап»), контакты и лицензия — src/data/site.json («Контакты»).
  * Свой минимальный макет без меню сайта: на рекламной странице ничто не уводит от заявки.
+ * Казахская версия /kk/gastro-checkup/ (обёртка из scripts/make-kk-pages.mjs): тексты переводятся здесь, при сборке,
+ * по общему словарю src/i18n/kk.json (админка → «Переводы»), поэтому scripts/apply-kk.mjs эту страницу не трогает (data-kk-ready).
+ * В заявку направление уходит по-русски (для CRM), язык страницы — отдельным полем lang.
  * Счётчики (GTM, Метрика, колл-трекинг) — только после согласия на cookies, см. скрипт в <head> и public/scripts/gastro.js.
  */
 import '../styles/tokens.css';
 import '../styles/gastro.css';
-import g from '../data/gastro.json';
+import G from '../data/gastro.json';
+import KK from '../i18n/kk.json';
 import { SITE, ANALYTICS } from '../lib/site.js';
 
-const canonical = new URL('/gastro-checkup/', Astro.site).href;
+// язык страницы: на /kk/… все строки — из словаря; нет перевода — остаётся русская строка (её покажет админка в «Переводах»)
+const isKk = Astro.currentLocale === 'kk';
+const L = isKk ? '/kk' : '';
+const T = (s) => (isKk && typeof s === 'string' && KK[s.replace(/\s+/g, ' ').trim()]) || s;
+const tr = (v) => (typeof v === 'string' ? T(v) : Array.isArray(v) ? v.map(tr) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tr(x)])) : v);
+const g = isKk ? tr(G) : G;
+const lnk = (u) => (u && u.startsWith('/') ? L + u : u);   // внутренние ссылки на /kk/… для казахской версии
+const ruUrl = new URL('/gastro-checkup/', Astro.site).href, kkUrl = new URL('/kk/gastro-checkup/', Astro.site).href;
+const canonical = isKk ? kkUrl : ruUrl;
 const api = import.meta.env.PUBLIC_API_URL || '';
 const WA = SITE.whatsapp;
 const WA_PATH = 'M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.21-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.24-9.44 9.45-9.44a9.4 9.4 0 0 1 9.44 9.45c0 5.21-4.24 9.43-9.45 9.43zm8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.77.7.67 5.8.67 12.06c0 2 .52 3.96 1.52 5.68L.57 23.7l6.1-1.6a11.33 11.33 0 0 0 5.37 1.37h.01c6.27 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.9-3.34-8.04z';
-const waHref = (text) => `${WA}?text=${encodeURIComponent(text)}`;
+const waHref = (text) => `${WA}?text=${encodeURIComponent(T(text))}`;
 const ICONS = {
   stomach: '<path d="M12.5 3.5v5.2c0 1.7-1.1 2.9-2.7 3.4C6.9 13 5 15.6 5 18.8 5 23.8 9 27.5 14 27.5c7.3 0 13.5-4.9 13.5-12 0-4-2.8-6.9-6.4-6.9-2.5 0-4.2 1.4-4.8 3.6"/><path d="M16.3 12.2c-.6 2.9-2.7 5-5.6 5.7"/><path d="M19.5 3.5v2.3"/>',
   liver: '<path d="M4.5 12c0-3.2 2.7-5.3 6.3-5.3 3.7 0 6.9 1.2 10.5.6 3.4-.6 7.2-.2 7.2 3.8 0 5.9-6.4 11.7-13.7 14.1-1.9.6-3.4-.3-3.9-2C10.4 19.6 4.5 17.4 4.5 12Z"/><path d="M16.6 7.4c-1.4 3.6-1.8 8-1.5 12"/><path d="M11 22.4c1.3-.2 2.2-1.1 2.4-2.4"/>',
@@ -26,19 +38,20 @@ const icon = (k, size = 32) => (ICONS[k] ? `<svg viewBox="0 0 32 32" width="${si
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const star = (s) => esc(s).replace(/\*$/, '<sup>*</sup>');
 // «Проверить желудок» / «в INTERNA» — вторая строка всегда с новой строки, как в макете
-const license = [`Лицензия ${SITE.license}`, g.licenseIssuer && `выдана ${g.licenseIssuer}`].filter(Boolean).join(', ');
+const license = isKk ? `Лицензия ${SITE.license.replace(' от ', ', ')}${g.licenseIssuer ? `, ${g.licenseIssuer}` : ''}` : [`Лицензия ${SITE.license}`, g.licenseIssuer && `выдана ${g.licenseIssuer}`].filter(Boolean).join(', ');
 const org = {
   '@context': 'https://schema.org', '@type': 'MedicalClinic', '@id': 'https://internaclinic.kz/#clinic', name: SITE.name, url: 'https://internaclinic.kz/',
   telephone: SITE.phone, email: SITE.email,
-  address: { '@type': 'PostalAddress', streetAddress: 'ул. Богенбай батыра, 248', addressLocality: 'Алматы', addressCountry: 'KZ' },
+  address: { '@type': 'PostalAddress', streetAddress: isKk ? 'Бөгенбай батыр көшесі, 248' : 'ул. Богенбай батыра, 248', addressLocality: 'Алматы', addressCountry: 'KZ' },
 };
-const page = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: g.title, description: g.description, url: canonical, inLanguage: 'ru', about: g.items.map((b) => ({ '@type': 'MedicalProcedure', name: b.title.replace(/ в INTERNA$/, '') })), publisher: { '@id': 'https://internaclinic.kz/#clinic' } };
+const page = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: g.title, description: g.description, url: canonical, inLanguage: isKk ? 'kk' : 'ru', about: g.items.map((b) => ({ '@type': 'MedicalProcedure', name: b.title.replace(/ в INTERNA$/, '') })), publisher: { '@id': 'https://internaclinic.kz/#clinic' } };
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap';
 // настройки для скриптов: режим формы, адрес API, версия уведомления о cookies, тексты
-const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: g.cookieVersion, hosts: ANALYTICS.hosts, gtm: ANALYTICS.gtm, ym: ANALYTICS.ymId, calltracker: ANALYTICS.bitrixCallTracker, success: g.success, error: g.error, consentText: `${g.consent} (${g.consentLinkText})`, blocks: Object.fromEntries(g.items.map((b) => [b.id, b.label])) };
+const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: g.cookieVersion, hosts: ANALYTICS.hosts, gtm: ANALYTICS.gtm, ym: ANALYTICS.ymId, calltracker: ANALYTICS.bitrixCallTracker, success: g.success, error: g.error, consentText: `${g.consent} (${g.consentLinkText})`, blocks: Object.fromEntries(G.items.map((b) => [b.id, b.label])), lang: isKk ? 'kk' : 'ru',
+  t: Object.fromEntries(['Укажите имя', 'Введите номер полностью: +7 (7xx) xxx-xx-xx', 'Нужно согласие на обработку данных', 'Отправляем…', 'Слишком много заявок подряд. Позвоните нам или напишите в WhatsApp — ответим сразу.'].map((x) => [x, T(x)])) };
 ---
 <!doctype html>
-<html lang="ru" class="gz-btn">
+<html lang={isKk ? 'kk' : 'ru'} class="gz-btn" data-kk-ready>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -50,7 +63,11 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ru_KZ" />
+    <meta property="og:locale" content={isKk ? 'kk_KZ' : 'ru_KZ'} />
+    <meta property="og:locale:alternate" content={isKk ? 'ru_KZ' : 'kk_KZ'} />
+    <link rel="alternate" hreflang="ru-KZ" href={ruUrl} />
+    <link rel="alternate" hreflang="kk-KZ" href={kkUrl} />
+    <link rel="alternate" hreflang="x-default" href={ruUrl} />
     <meta property="og:site_name" content="Interna Clinic" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={g.title} />
@@ -102,13 +119,14 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
     </script>
   </head>
   <body>
-    <a class="gz-skip" href="#stomach">К содержанию</a>
+    <a class="gz-skip" href="#stomach">{T('К содержанию')}</a>
     <header class="gz-hdr">
       <div class="gz-wrap gz-hdr-in">
-        <a class="gz-logo" href="/" aria-label="Interna Clinic — главная страница сайта"><span class="gz-logo-mark" aria-hidden="true"></span><span>Interna Clinic</span></a>
+        <a class="gz-logo" href={L + '/'} aria-label={T('Interna Clinic — главная страница сайта')}><span class="gz-logo-mark" aria-hidden="true"></span><span>Interna Clinic</span></a>
         <div class="gz-hdr-r">
+          <a class="gz-lang" href={isKk ? '/gastro-checkup/' : '/kk/gastro-checkup/'} hreflang={isKk ? 'ru' : 'kk'} lang={isKk ? 'ru' : 'kk'} data-lang-switch aria-label={isKk ? 'Русская версия' : 'Қазақша нұсқасы'}>{isKk ? 'РУС' : 'ҚАЗ'}</a>
           <a class="gz-hphone" href={SITE.phoneHref} data-place="header"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg><span>{SITE.phone}</span></a>
-          <a class="gz-hwa" href={waHref('Здравствуйте! Хочу узнать о программах гастрочекапа.')} target="_blank" rel="noopener" data-place="header" aria-label="Написать в WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.21-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.24-9.44 9.45-9.44a9.4 9.4 0 0 1 9.44 9.45c0 5.21-4.24 9.43-9.45 9.43zm8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.77.7.67 5.8.67 12.06c0 2 .52 3.96 1.52 5.68L.57 23.7l6.1-1.6a11.33 11.33 0 0 0 5.37 1.37h.01c6.27 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.9-3.34-8.04z"/></svg><span>WhatsApp</span></a>
+          <a class="gz-hwa" href={waHref('Здравствуйте! Хочу узнать о программах гастрочекапа.')} target="_blank" rel="noopener" data-place="header" aria-label={T('Написать в WhatsApp')}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.21-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.24-9.44 9.45-9.44a9.4 9.4 0 0 1 9.44 9.45c0 5.21-4.24 9.43-9.45 9.43zm8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.77.7.67 5.8.67 12.06c0 2 .52 3.96 1.52 5.68L.57 23.7l6.1-1.6a11.33 11.33 0 0 0 5.37 1.37h.01c6.27 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.9-3.34-8.04z"/></svg><span>WhatsApp</span></a>
         </div>
       </div>
     </header>
@@ -122,7 +140,7 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
             <div class="gz-main">
               <span class="gz-organ"><img src={`/images/organs/${b.id}.webp`} width="160" height="160" alt="" decoding="async" /></span>
               <p class="gz-eye"><span class="gz-dot" aria-hidden="true"></span>{b.label}</p>
-              <h2 id={`t-${b.id}`} set:html={esc(b.title).replace(/ в INTERNA$/, ' <br />в\u00A0INTERNA')} />
+              <h2 id={`t-${b.id}`} set:html={esc(b.title).replace(/ в INTERNA$/, ' <br />в\u00A0INTERNA').replace(/ INTERNA-да тексеру$/, ' <br /><span class="gz-nw">INTERNA-да</span> тексеру')} />
               <div class="gz-text">{(b.text || []).map((p) => <p>{p}</p>)}</div>
               <div class="gz-cta">
                 <button class="gz-btn-main gz-btn-white gz-open-form" type="button" aria-controls={`f-${b.id}`} aria-haspopup="dialog">{g.cta}</button>
@@ -141,28 +159,28 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
               <ol class="gz-bens">{g.benefits.map((x, k) => <li><span class="gz-num" aria-hidden="true">{k + 1}</span><span set:html={star(x)} /></li>)}</ol>
               {g.footnote && <p class="gz-foot">{g.footnote}</p>}
             </div>
-            <aside class="gz-side" aria-label={`Заявка: ${b.label}`}>
+            <aside class="gz-side" aria-label={`${T('Заявка')}: ${b.label}`}>
               <div class="gz-apply" id={`f-${b.id}`} aria-labelledby={`ft-${b.id}`}>
                 <div class="gz-sheet">
                   <form class="gz-form" data-block={b.id} novalidate>
                     <div class="gz-ftop">
                     <div class="gz-fhead">
                       <h3 class="gz-ftitle" id={`ft-${b.id}`}>{g.formTitle}<span class="gz-ftag">{b.label}</span></h3>
-                      <button class="gz-x" type="button" aria-label="Закрыть форму"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.7 5.3a1 1 0 0 0-1.4 1.4l5.3 5.3-5.3 5.3a1 1 0 1 0 1.4 1.4l5.3-5.3 5.3 5.3a1 1 0 0 0 1.4-1.4L13.4 12l5.3-5.3a1 1 0 0 0-1.4-1.4L12 10.6 6.7 5.3Z"/></svg></button>
+                      <button class="gz-x" type="button" aria-label={T('Закрыть форму')}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.7 5.3a1 1 0 0 0-1.4 1.4l5.3 5.3-5.3 5.3a1 1 0 1 0 1.4 1.4l5.3-5.3 5.3 5.3a1 1 0 0 0 1.4-1.4L13.4 12l5.3-5.3a1 1 0 0 0-1.4-1.4L12 10.6 6.7 5.3Z"/></svg></button>
                     </div>
                     {g.formSub && <p class="gz-fsub">{g.formSub}</p>}
                     </div>
                     <div class="gz-fbody">
                     <div class="gz-field">
-                      <label for={`n-${b.id}`}>Имя</label>
-                      <input class="ym-disable-keys" id={`n-${b.id}`} name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" required aria-required="true" placeholder="Как к вам обращаться" />
+                      <label for={`n-${b.id}`}>{T('Имя')}</label>
+                      <input class="ym-disable-keys" id={`n-${b.id}`} name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" required aria-required="true" placeholder={T('Как к вам обращаться')} />
                     </div>
                     <div class="gz-field">
-                      <label for={`p-${b.id}`}>Телефон</label>
+                      <label for={`p-${b.id}`}>{T('Телефон')}</label>
                       <input class="ym-disable-keys" id={`p-${b.id}`} name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" maxlength="18" required aria-required="true" placeholder="+7 (7__) ___-__-__" />
                     </div>
                     <div class="gz-hp" aria-hidden="true"><label>Сайт<input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
-                    <label class="gz-chk"><input name="agree" type="checkbox" required aria-required="true" /><span>{g.consent} (<a href={g.consentLink} target="_blank" rel="noopener">{g.consentLinkText}</a>)</span></label>
+                    <label class="gz-chk"><input name="agree" type="checkbox" required aria-required="true" /><span>{g.consent} (<a href={lnk(g.consentLink)} target="_blank" rel="noopener">{g.consentLinkText}</a>)</span></label>
                     <button class="gz-btn-main gz-submit" type="submit"><span>{g.submit}</span></button>
                     <p class="gz-status" role="alert" aria-live="assertive"></p>
                     <p class="gz-falt">{g.contactsNote}: <a href={SITE.phoneHref}>{SITE.phone}</a> · <a href={waHref(b.wa)} target="_blank" rel="noopener">WhatsApp</a></p>
@@ -171,7 +189,7 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
                   <div class="gz-done" hidden tabindex="-1">
                     <span class="gz-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M9.5 16.2 5.3 12a1 1 0 1 0-1.4 1.4l4.9 4.9a1 1 0 0 0 1.4 0L20.1 8.4A1 1 0 0 0 18.7 7l-9.2 9.2Z"/></svg></span>
                     <p class="gz-done-t">{g.success}</p>
-                    <button class="gz-btn-line gz-close" type="button">Закрыть</button>
+                    <button class="gz-btn-line gz-close" type="button">{T('Закрыть')}</button>
                   </div>
                 </div>
               </div>
@@ -188,10 +206,10 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
       ))}
     </main>
 
-    {/* Закреплённая кнопка на телефоне: появляется, когда кнопка блока ушла из кадра; открывает форму того блока, который сейчас на экране */}
-    <div class="gz-bar" role="region" aria-label="Быстрая заявка">
+    {/* Закреплённая кнопка на телефоне и планшете: всегда внизу экрана (кроме открытой формы и уведомления о cookies), открывает форму блока, который сейчас на экране */}
+    <div class="gz-bar" role="region" aria-label={T('Быстрая заявка')}>
       <button class="gz-btn-main gz-bar-btn" type="button">{g.items.map((b) => <span class="gz-bar-ic" data-for={b.id} set:html={icon(b.icon || b.id, 22)} />)}<span>{g.cta}</span></button>
-      <a class="gz-bar-wa" href={waHref('Здравствуйте! Хочу узнать о программах гастрочекапа.')} target="_blank" rel="noopener" data-place="sticky" aria-label="Написать в WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.21-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.24-9.44 9.45-9.44a9.4 9.4 0 0 1 9.44 9.45c0 5.21-4.24 9.43-9.45 9.43zm8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.77.7.67 5.8.67 12.06c0 2 .52 3.96 1.52 5.68L.57 23.7l6.1-1.6a11.33 11.33 0 0 0 5.37 1.37h.01c6.27 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.9-3.34-8.04z"/></svg></a>
+      <a class="gz-bar-wa" href={waHref('Здравствуйте! Хочу узнать о программах гастрочекапа.')} target="_blank" rel="noopener" data-place="sticky" aria-label={T('Написать в WhatsApp')}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.21-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.24-9.44 9.45-9.44a9.4 9.4 0 0 1 9.44 9.45c0 5.21-4.24 9.43-9.45 9.43zm8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.77.7.67 5.8.67 12.06c0 2 .52 3.96 1.52 5.68L.57 23.7l6.1-1.6a11.33 11.33 0 0 0 5.37 1.37h.01c6.27 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.9-3.34-8.04z"/></svg></a>
     </div>
 
     <footer class="gz-ftr">
@@ -199,38 +217,38 @@ const CFG = { api, mode: g.formMode === 'open' ? 'open' : 'btn', cookieVersion: 
         <div class="gz-ftr-top">
           <div>
             <p class="gz-ftr-name">{SITE.name}</p>
-            <p>{SITE.address}</p>
-            <p>{SITE.hoursShort}</p>
+            <p>{T(SITE.address)}</p>
+            <p>{T(SITE.hoursShort)}</p>
           </div>
           <div class="gz-ftr-c">
             <a href={SITE.phoneHref} data-place="footer">{SITE.phone}</a>
             <a href={waHref('Здравствуйте! Хочу узнать о программах гастрочекапа.')} target="_blank" rel="noopener" data-place="footer">WhatsApp</a>
           </div>
         </div>
-        <p class="gz-legal">{SITE.legalName} · БИН {SITE.bin} · {license}.</p>
-        <p class="gz-warn">Имеются противопоказания, необходима консультация специалиста. Медицинские рекомендации и состав обследования определяет врач.</p>
-        <p class="gz-links"><a href="/legal#privacy">Политика конфиденциальности</a><a href={g.consentLink}>Согласие на обработку данных</a><button type="button" class="gz-cookie-open">Настройки cookies</button></p>
+        <p class="gz-legal">{isKk ? `«Гастроэнтерология, гепатология және метаболизм институты» ЖШС · БСН ${SITE.bin}` : `${SITE.legalName} · БИН ${SITE.bin}`} · {license}.</p>
+        <p class="gz-warn">{T('Имеются противопоказания, необходима консультация специалиста. Медицинские рекомендации и состав обследования определяет врач.')}</p>
+        <p class="gz-links"><a href={L + '/legal#privacy'}>{T('Политика конфиденциальности')}</a><a href={lnk(g.consentLink)}>{T('Согласие на обработку данных')}</a><button type="button" class="gz-cookie-open">{T('Настройки cookies')}</button></p>
       </div>
     </footer>
 
     {/* Уведомление о cookies (ТЗ, раздел «Управление cookies»): не мешает читать страницу и отправлять заявку */}
-    <div class="gz-cookie" role="region" aria-label="Уведомление о cookies">
-      <p>{g.cookieText.replace(/Политике конфиденциальности\.?$/, '')}<a href="/legal#privacy">Политике конфиденциальности</a>.</p>
+    <div class="gz-cookie" role="region" aria-label={T('Уведомление о cookies')}>
+      <p>{g.cookieText.replace(new RegExp(`${T('Политике конфиденциальности')}\\.?$`), '')}<a href={L + '/legal#privacy'}>{T('Политике конфиденциальности')}</a>.</p>
       <div class="gz-cookie-b">
-        <button type="button" class="gz-btn-main sm" data-consent="all">Принять все</button>
-        <button type="button" class="gz-btn-line sm" data-consent="none">Отклонить необязательные</button>
-        <button type="button" class="gz-link" data-consent="settings">Настроить</button>
+        <button type="button" class="gz-btn-main sm" data-consent="all">{T('Принять все')}</button>
+        <button type="button" class="gz-btn-line sm" data-consent="none">{T('Отклонить необязательные')}</button>
+        <button type="button" class="gz-link" data-consent="settings">{T('Настроить')}</button>
       </div>
     </div>
     <div class="gz-cset" role="dialog" aria-modal="true" aria-labelledby="cset-t" hidden>
       <div class="gz-cset-box">
-        <div class="gz-fhead"><h3 id="cset-t">Настройки cookies</h3><button class="gz-x" type="button" data-consent="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.7 5.3a1 1 0 0 0-1.4 1.4l5.3 5.3-5.3 5.3a1 1 0 1 0 1.4 1.4l5.3-5.3 5.3 5.3a1 1 0 0 0 1.4-1.4L13.4 12l5.3-5.3a1 1 0 0 0-1.4-1.4L12 10.6 6.7 5.3Z"/></svg></button></div>
-        <label class="gz-tg"><span><b>Необходимые</b><small>Работа сайта, безопасность, отправка заявки и сохранение ваших настроек. Отключить нельзя.</small></span><input type="checkbox" checked disabled /></label>
-        <label class="gz-tg"><span><b>Аналитические</b><small>Google Analytics 4 и Яндекс Метрика: посещаемость и работа страницы.</small></span><input type="checkbox" name="analytics" /></label>
-        <label class="gz-tg"><span><b>Рекламные</b><small>Google Ads, Meta и другие рекламные системы: оценка эффективности рекламы. Имена, телефоны и сведения о здоровье не передаются.</small></span><input type="checkbox" name="ads" /></label>
+        <div class="gz-fhead"><h3 id="cset-t">{T('Настройки cookies')}</h3><button class="gz-x" type="button" data-consent="close" aria-label={T('Закрыть')}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.7 5.3a1 1 0 0 0-1.4 1.4l5.3 5.3-5.3 5.3a1 1 0 1 0 1.4 1.4l5.3-5.3 5.3 5.3a1 1 0 0 0 1.4-1.4L13.4 12l5.3-5.3a1 1 0 0 0-1.4-1.4L12 10.6 6.7 5.3Z"/></svg></button></div>
+        <label class="gz-tg"><span><b>{T('Необходимые')}</b><small>{T('Работа сайта, безопасность, отправка заявки и сохранение ваших настроек. Отключить нельзя.')}</small></span><input type="checkbox" checked disabled /></label>
+        <label class="gz-tg"><span><b>{T('Аналитические')}</b><small>{T('Google Analytics 4 и Яндекс Метрика: посещаемость и работа страницы.')}</small></span><input type="checkbox" name="analytics" /></label>
+        <label class="gz-tg"><span><b>{T('Рекламные')}</b><small>{T('Google Ads, Meta и другие рекламные системы: оценка эффективности рекламы. Имена, телефоны и сведения о здоровье не передаются.')}</small></span><input type="checkbox" name="ads" /></label>
         <div class="gz-cookie-b">
-          <button type="button" class="gz-btn-main sm" data-consent="save">Сохранить выбор</button>
-          <button type="button" class="gz-btn-line sm" data-consent="all">Принять все</button>
+          <button type="button" class="gz-btn-main sm" data-consent="save">{T('Сохранить выбор')}</button>
+          <button type="button" class="gz-btn-line sm" data-consent="all">{T('Принять все')}</button>
         </div>
       </div>
     </div>

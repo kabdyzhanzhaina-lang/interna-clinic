@@ -12,6 +12,32 @@
 
 UTM-метки ставятся до `#`: `/gastro-checkup/?utm_source=google&utm_medium=cpc&utm_campaign=gastro&utm_content=liver#liver`.
 
+Казахская версия — те же якоря с префиксом `/kk`: `/kk/gastro-checkup/#liver`. Переключатель РУС/ҚАЗ сохраняет и якорь, и метки.
+
+### UTM-метки (ТЗ: разд. 3, 9, 10)
+
+Схема одна для всех кампаний: `utm_campaign` — кампания и язык, `utm_content` — блок (совпадает с якорем), `utm_term` — ключевое слово макросом площадки.
+
+| Площадка | Шаблон ссылки (на примере «Печень», RU) |
+|---|---|
+| Google Ads | `https://internaclinic.kz/gastro-checkup/?utm_source=google&utm_medium=cpc&utm_campaign=gastro_ru&utm_content=liver&utm_term={keyword}#liver` |
+| Яндекс Директ | `https://internaclinic.kz/gastro-checkup/?utm_source=yandex&utm_medium=cpc&utm_campaign=gastro_ru&utm_content=liver&utm_term={keyword}#liver` |
+| Meta (Instagram/Facebook) | `https://internaclinic.kz/gastro-checkup/?utm_source=meta&utm_medium=paid_social&utm_campaign=gastro_ru&utm_content=liver#liver` |
+| TikTok | `https://internaclinic.kz/gastro-checkup/?utm_source=tiktok&utm_medium=paid_social&utm_campaign=gastro_ru&utm_content=liver#liver` |
+
+Для казахских объявлений: путь `/kk/gastro-checkup/` и `utm_campaign=gastro_kk`. Для других блоков — `stomach` / `intestine` и в `utm_content`, и в якоре.
+В Google Ads включить автопометку (gclid) — она работает вместе с UTM. Если площадка режет `#`, вместо якоря — `&block=liver`.
+
+Что сохраняется и уходит в заявку (Битрикс24: поля UTM лида + строки в карточке):
+
+- `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `utm_id` и идентификаторы кликов `gclid`, `gbraid`, `wbraid`, `yclid`, `ymclid`, `fbclid`, `ttclid`;
+- **источник** — по UTM, а без UTM — по идентификатору клика (gclid → google / cpc) или по сайту, с которого пришли (google → organic, instagram → social); иначе «прямой заход»;
+- **адрес входа** — первая страница визита со всеми метками и якорем; **сайт, с которого пришли**;
+- **блок рекламы** (первый блок визита) и **блок заявки** — раздельно;
+- метки хранятся весь визит (переходы, обновление, смена языка) и ещё **30 дней** после рекламного перехода: если человек вернулся напрямую и оставил заявку, она придёт с метками той рекламы и датой перехода.
+
+В аналитику (dataLayer → GA4/Ads/Meta, цели Метрики) уходят только `traffic_source`, `traffic_medium`, `traffic_campaign`, `traffic_content`, блок и тип устройства — без имён и телефонов.
+
 ## Файлы
 
 | Что | Где |

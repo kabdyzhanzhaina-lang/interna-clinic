@@ -44,18 +44,45 @@
   // блок, с которого начался визит (первое касание за визит) — сохраняется, даже если заявку оставят в другом блоке
   if (target && !ss.get("gz_entry")) ss.set("gz_entry", target);
 
-  /* ── 2. UTM и идентификаторы рекламных кликов: первое касание за визит ── */
+  /* ── 2. Рекламный переход (ТЗ: разд. 3, 9, 10): UTM-метки, идентификаторы кликов, источник и адрес входа ──
+     Первое касание за визит (sessionStorage): переходы по странице, обновление, смена языка РУС/ҚАЗ метки не теряют.
+     Рекламный переход ещё и запоминается на 30 дней (localStorage): кто пришёл из рекламы, а заявку оставил позже,
+     зайдя напрямую, — всё равно приходит с метками той рекламы (attr_date — когда был рекламный переход).
+     Источник определяется и без UTM: по gclid/yclid/fbclid или по сайту, с которого пришли. Имён и телефонов здесь нет. */
   var UTM_RE = /^(utm_source|utm_medium|utm_campaign|utm_content|utm_term|utm_id|gclid|gbraid|wbraid|yclid|ymclid|fbclid|ttclid)$/;
+  var CLICK_SRC = { gclid: "google/cpc", gbraid: "google/cpc", wbraid: "google/cpc", yclid: "yandex/cpc", ymclid: "yandex/cpc", fbclid: "meta/social", ttclid: "tiktok/social" };
   var fresh = {};
   q.forEach(function (v, k) { if (UTM_RE.test(k) && v) fresh[k] = v.slice(0, 300); });
-  if (Object.keys(fresh).length && !ss.get("gz_utm")) ss.set("gz_utm", JSON.stringify(fresh));
-  var utm = function () { try { return JSON.parse(ss.get("gz_utm") || "null") || fresh; } catch (e) { return fresh; } };
+  var refHost = ""; try { refHost = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (e) {}
+  var detect = function (p) {
+    if (p.utm_source) return { source: p.utm_source, medium: p.utm_medium || "", source_by: "utm" };
+    for (var k in CLICK_SRC) if (p[k]) return { source: CLICK_SRC[k].split("/")[0], medium: CLICK_SRC[k].split("/")[1], source_by: k };
+    if (refHost && refHost !== location.hostname.replace(/^www\./, "")) {
+      var m = refHost.match(/(^|\.)(google|yandex|bing|instagram|facebook|2gis|tiktok|youtube|t\.me|telegram|vk|mail)\./) || refHost.match(/^(l\.)?(instagram|facebook)\.com$/);
+      var name = m ? m[2].replace("t.me", "telegram") : refHost;
+      return { source: name, medium: /google|yandex|bing|mail/.test(name) ? "organic" : /instagram|facebook|tiktok|youtube|telegram|vk/.test(name) ? "social" : "referral", source_by: "referrer" };
+    }
+    return { source: refHost ? "internaclinic.kz" : "(direct)", medium: refHost ? "internal" : "(none)", source_by: refHost ? "internal" : "direct" };
+  };
+  var AD_TTL = 30 * 864e5, isAd = function (a) { return a && (a.source_by === "utm" || !!CLICK_SRC[a.source_by]); };
+  var attr = null;
+  try { attr = JSON.parse(ss.get("gz_attr") || "null"); } catch (e) {}
+  if (!attr) {
+    attr = Object.assign({}, fresh, detect(fresh), { landing: (location.origin + location.pathname + location.search + location.hash).slice(0, 500), entry_ref: (document.referrer || "").slice(0, 300) });
+    if (isAd(attr)) ls.set("gz_ad", JSON.stringify({ t: Date.now(), a: attr }));
+    else {   // зашёл без рекламы — берём рекламный переход за последние 30 дней, если был
+      var saved = null; try { saved = JSON.parse(ls.get("gz_ad") || "null"); } catch (e) {}
+      if (saved && saved.a && Date.now() - saved.t < AD_TTL) attr = Object.assign({}, saved.a, { attr_date: new Date(saved.t).toISOString().slice(0, 10), visit_source: attr.source + " / " + attr.medium, entry_ref: attr.entry_ref, landing_now: attr.landing });
+    }
+    ss.set("gz_attr", JSON.stringify(attr));
+  }
+  var utm = function () { return attr; };
 
   /* ── 3. События аналитики: в dataLayer (GTM → GA4, Google Ads, Meta) и цели Метрики. Без имён и телефонов. ── */
   var track = function (event, params) {
     var u = utm(), w = innerWidth;
     var data = Object.assign({ event: event, page_path: location.pathname, device_type: w < 768 ? "mobile" : w < 1024 ? "tablet" : "desktop",
-      block_entry: ss.get("gz_entry") || "", traffic_source: u.utm_source || "", traffic_medium: u.utm_medium || "", traffic_campaign: u.utm_campaign || "", traffic_content: u.utm_content || "" }, params || {});
+      block_entry: ss.get("gz_entry") || "", traffic_source: u.source || "", traffic_medium: u.medium || "", traffic_campaign: u.utm_campaign || "", traffic_content: u.utm_content || "" }, params || {});
     (window.dataLayer = window.dataLayer || []).push(data);
     try { if (window.ym && GZ.ym) window.ym(GZ.ym, "reachGoal", event, params || {}); } catch (e) {}
     if (window.GZ_DEBUG) console.log("[gz]", event, data);
@@ -157,6 +184,11 @@
   });
   mqDesk.addEventListener && mqDesk.addEventListener("change", function () { if (mqDesk.matches) closeForm(); });
 
+  /* ── 5б. Переключатель языка: тот же блок (#liver) и те же метки рекламы (?utm_…) на другой версии ── */
+  $$("[data-lang-switch]").forEach(function (a) {
+    a.addEventListener("click", function () { a.href = a.pathname + location.search + (location.hash || (cur ? "#" + cur : "")); track("lang_switch", { lang: a.getAttribute("hreflang") }); });
+  });
+
   /* ── 5а. Закреплённая кнопка внизу (телефон и планшет): открывает форму блока, который сейчас на экране ── */
   var secs = $$("section[data-block]"), bar = $(".gz-bar"), barBtn = $(".gz-bar-btn");
   var cur = "", hdrH = function () { var h = $(".gz-hdr"); return h ? h.getBoundingClientRect().bottom : 0; };
@@ -186,7 +218,9 @@
   });
 
   /* ── 6. Отправка заявки ── */
-  var FT = { name: "Укажите имя", phone: "Введите номер полностью: +7 (7xx) xxx-xx-xx", agree: "Нужно согласие на обработку данных" };
+  // тексты на языке страницы (на /kk/ — казахские, из конфига страницы)
+  var t = function (s) { return (GZ.t && GZ.t[s]) || s; };
+  var FT = { name: t("Укажите имя"), phone: t("Введите номер полностью: +7 (7xx) xxx-xx-xx"), agree: t("Нужно согласие на обработку данных") };
   var ferr = function (el, msg) {
     var chk = el.type === "checkbox", box = chk ? el.closest("label") : el.closest(".gz-field");
     box.classList.add("err"); el.setAttribute("aria-invalid", "true");
@@ -229,14 +263,14 @@
         type: "gastro", lead_id: id, name: nm, phone: ph, agree: true, consent_text: GZ.consentText || "",
         service: "Гастрочекап · " + (BLOCKS[block] || block), direction: BLOCKS[block] || block, direction_id: block,
         direction_first: entry ? BLOCKS[entry] || entry : "", direction_first_id: entry,
-        page: location.pathname, url: location.origin + location.pathname + location.search, referrer: document.referrer.slice(0, 300),
+        lang: GZ.lang || "ru", page: location.pathname, url: location.origin + location.pathname + location.search, referrer: attr.entry_ref || (document.referrer || "").slice(0, 300),   // сайт, с которого пришли в начале визита, а не своя страница после смены языка
         website: form.elements.website ? form.elements.website.value : "", fill_ms: Date.now() - opened,
       });
-      busy = true; btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.firstElementChild.textContent = "Отправляем…";
+      busy = true; btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.firstElementChild.textContent = t("Отправляем…");
       post(payload).then(function (res) {
         busy = false; btn.disabled = false; btn.removeAttribute("aria-busy"); btn.firstElementChild.textContent = btn.getAttribute("data-label") || "Отправить";
         if (!res.ok) {   // ошибка не выглядит как успех; введённое остаётся в полях
-          status.textContent = res.error === "phone" ? FT.phone : res.error === "rate" ? "Слишком много заявок подряд. Позвоните нам или напишите в WhatsApp — ответим сразу." : GZ.error;
+          status.textContent = res.error === "phone" ? FT.phone : res.error === "rate" ? t("Слишком много заявок подряд. Позвоните нам или напишите в WhatsApp — ответим сразу.") : GZ.error;
           report(res.error || ("ответ " + res.status), block);
           return;
         }
