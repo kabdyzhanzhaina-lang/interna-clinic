@@ -13,7 +13,7 @@ import Cta from '../../components/Cta.astro';
 import extra from '../../data/services_extra.json';
 import doctorsFile from '../../data/doctors.json';
 import { uslugiPrices } from '../../lib/uslugi-prices.js';
-import { SITE, img } from '../../lib/site.js';
+import { SITE, img, rowNote } from '../../lib/site.js';
 const doctors = doctorsFile.items.filter((d) => !d.hidden);
 
 // стационар — своя страница uslugi/station.astro (лечебный и диагностический)
@@ -88,7 +88,7 @@ const t = s.t.toLowerCase();
 
   <section id="price" style="padding:80px 0 96px"><div class="shell"><div class="lay g60">
     <div class="pcard w560 rv"><p class="kicker">Стоимость</p>
-      {priceRows.length ? priceRows.map((p) => <div class="r"><span>{p[0]}{p[1] && <small> · {p[1].length > 70 ? p[1].slice(0, p[1].lastIndexOf(' ', 70)) + '…' : p[1]}</small>}</span><span>{/запрос/i.test(p[2]) ? '' : p[2]}</span></div>) : <div class="r"><span>{s.t}</span><span></span></div>}
+      {priceRows.length ? priceRows.map((p) => <div class="r"><span>{p[0]}{rowNote(p) && <small> · {rowNote(p).length > 70 ? rowNote(p).slice(0, rowNote(p).lastIndexOf(' ', 70)) + '…' : rowNote(p)}</small>}</span><span>{/запрос/i.test(p[2]) ? '' : p[2]}</span></div>) : <div class="r"><span>{s.t}</span><span></span></div>}
       <div class="b"><button class="btn btn-primary" data-book data-svc={s.t}>{s.cat === 'Приём врача' ? 'Записаться на приём' : 'Записаться'}</button><a class="btn btn-wa" href="#" data-wa={`Здравствуйте! Хочу записаться: ${s.t}.`}><span class="msr">chat</span>Спросить в WhatsApp</a></div>
     </div>
     <div class="main" id="faq"><Faq items={faq} /></div>

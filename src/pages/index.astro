@@ -11,6 +11,7 @@ import checkupsFile from '../data/checkups.json';
 import services from '../data/services.json';
 import reviewsFile from '../data/reviews.json';
 import promosFile from '../data/promos.json';
+import kidsFile from '../data/kids.json';
 import { img, SITE, activePromos } from '../lib/site.js';
 import { fmtDate } from '../lib/media.js';
 
@@ -19,11 +20,13 @@ const byId = (id) => all.find((d) => d.id === id);
 const cols = [[byId('nersesov'), byId('shamshidinova')], [byId('raisova'), byId('kontorshchikov')]].map((c) => c.filter(Boolean));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const docWord = (n) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? 'врачей' : k === 1 ? 'врач' : k > 1 && k < 5 ? 'врача' : 'врачей'; };
-const news = (newsFile.items || newsFile).slice(0, 4);
+// в «Что нового» — только новости: памятки «Подготовка» не новость (правка клиники 18.12)
+const news = (newsFile.items || newsFile).filter((n) => !/подготовк/i.test(n.tag || '')).slice(0, 4);
 
-// карточки «В чём мы сильны» — фото аппаратов клиники (Olympus EVIS X1, FibroScan, GE LOGIQ E10s) на белом, по просьбе клиники
+// карточки под хиро — фото аппаратов клиники (Olympus EVIS X1, FibroScan, GE LOGIQ E10s) на белом. Правки клиники 18.12:
+// заголовок «В чём мы сильны» выбивался — наверх перенесён посыл «Один институт…»; эндоскопию продаём комплексом (ЭГДС + колоноскопия во сне за один визит, после — покормим)
 const best = [
-  ['Эндоскопия', 'Видеоколоноскопия и ЭГДС во сне', 'Olympus EVIS X1, заключение — сразу после процедуры.', '/service/colonoscopy', 'card-endo'],
+  ['Эндоскопический центр', 'Эндоскопия во сне — за один визит', 'ЭГДС и видеоколоноскопия во сне, видеокапсула и pH-метрия. Отдых в палате, после процедуры покормим.', '/service/colonoscopy', 'card-endo'],
   ['Гепатология', 'Хотите узнать, в каком состоянии ваша печень?', 'FibroScan, УЗИ и анализы — в одной клинике.', '/service/fibroscan', 'card-fibro'],
   ['Check-up', 'Полное обследование за 1–2 дня', 'Личный координатор на каждом этапе.', '/checkup', 'card-checkup'],
 ];
@@ -39,7 +42,8 @@ const dirs = [
 // главные услуги карточками в хиро (вместо поиска): название, цена «от» и иконка — из services.json, check-up — минимальная цена программ
 const svc = (k, t) => ({ t: t || services[k].t, price: services[k].price, icon: services[k].icon, href: `/service/${k}` });
 const cuMin = checkupsFile.programs.map((p) => p.price).filter(Boolean).sort((a, b) => parseInt(a.replace(/\D/g, '')) - parseInt(b.replace(/\D/g, '')))[0];
-const hsvc = [svc('colonoscopy', 'Видеоколоноскопия'), svc('fgds'), svc('fibroscan'), svc('gastro'), { t: 'Check-up', price: cuMin, icon: 'checklist', href: '/checkup' }];
+// УЗИ и Interna KIDS — выделены цветом (просьба клиники 18.12: «чтобы бросалось в глаза»)
+const hsvc = [svc('colonoscopy', 'Видеоколоноскопия'), svc('fgds'), { ...svc('ultrasound', 'УЗИ'), hot: true }, svc('fibroscan'), svc('gastro'), { t: 'Check-up', price: cuMin, icon: 'checklist', href: '/checkup' }, { t: 'Interna KIDS', price: `${kidsFile.services.length} детских направлений`, icon: 'child_care', href: '/kids', hot: true }];
 // Программы check-up (макет CheckupSec): три карточки — название и цена из данных, три главных пункта программы
 // на главной — программы с заполненной карточкой «home» (eb — надпись сверху, hi — 3 пункта)
 const cuProgs = checkupsFile.programs.filter((p) => p.home?.hi?.length).slice(0, 3).map((p) => ({ ...p, eb: p.hot ? p.home.eb : (p.sub || p.home.eb), hi: p.home.hi }));
@@ -63,19 +67,19 @@ const promo = activePromos(promosFile.items)[0];
         <h1 class="sub rise d2"><span class="sr-only">Interna Clinic, Алматы — </span>Институт гастроэнтерологии, гепатологии и метаболизма.</h1>
         <div class="hacts rise d2 hide-m"><button class="btn btn-primary" data-book>Записаться на приём</button><a class="btn btn-ghost" href={SITE.phoneHref}>{SITE.phone}</a></div>
       </div>
-      <nav class="hsvc rise d3" aria-label="Главные услуги">{hsvc.map((c) => <a class="hsc" href={c.href}><span class="msr ic" aria-hidden="true">{c.icon}</span><b>{c.t}</b><small>{c.price}</small><span class="msr ai" aria-hidden="true">arrow_outward</span></a>)}</nav>
+      <nav class="hsvc rise d3" aria-label="Главные услуги">{hsvc.map((c) => <a class={`hsc${c.hot ? ' hot' : ''}`} href={c.href}><span class="msr ic" aria-hidden="true">{c.icon}</span><b>{c.t}</b><small>{c.price}</small><span class="msr ai" aria-hidden="true">arrow_outward</span></a>)}</nav>
     </div>
   </section>
 
   <section class="best3"><div class="shell">
-    <SecHead eyebrow="В чём мы сильны" title="Первая клиника доказательной медицины в Центральной Азии" link={['Все услуги', '/services']} />
+    <SecHead eyebrow="Interna Clinic" title="Один институт — все специалисты по ЖКТ и обмену веществ" link={['Все услуги', '/services']} />
     <div class="bcards">{best.map((b, i) => <a class={`bcard rv d${i + 1}`} href={b[3]}><span class="bg" style={`background-image:url(${img(b[4])})`}></span><span class="eb">{b[0]}</span><b>{b[1]}</b><p>{b[2]}</p><span class="link w">Подробнее <span class="msr">arrow_forward</span></span></a>)}</div>
   </div></section>
 
   <section class="dirs3"><div class="shell"><div class="g">
     <div class="l rv">
       <p class="kicker">Направления</p>
-      <h2 class="h">Один институт — все специалисты по ЖКТ и обмену веществ</h2>
+      <h2 class="h">Направления клиники</h2>
       <p>{all.length} {docWord(all.length)}, 18 направлений и стационар.</p>
       <a class="link" href="/services">Все направления <span class="msr">arrow_forward</span></a>
     </div>
@@ -91,6 +95,7 @@ const promo = activePromos(promosFile.items)[0];
     <SecHead eyebrow="Check-up" title="Программы check-up" link={['Все программы', '/checkup']} />
     <div class="cucards">{cuProgs.map((p, i) => <article class={`cuc rv d${i + 1}${i === 1 ? ' dark' : ''}`}>
       <p class="kicker">{p.eb}</p><b class="t">{p.title}</b><span class="price">{p.price}</span>
+      {/* кому и для чего программа (правка клиники 18.12) */}{p.for && <p class="for">{p.for}</p>}
       <ul>{p.hi.map((h) => <li><span class="msr">check</span>{h}</li>)}</ul>
       <a class={`btn ${i === 1 ? 'btn-wline' : 'btn-line'}`} href={`/checkup#${p.id}`}>Подробнее</a>
     </article>)}</div>
@@ -105,19 +110,20 @@ const promo = activePromos(promosFile.items)[0];
     </article>)}</div>
   </div></section>
 
-  <section class="newssec"><div class="shell"><div class="g">
-    <div class="nl">
-      <SecHead eyebrow="Новости" title="Что нового в клинике" link={['Все новости', '/news']} />
-      <div class="rows">{news.map((n, i) => <a class={`rv d${i + 1}`} href={n.link || '/news'}><span class="i"><span class="meta">{n.tag}{n.date && `  •  ${fmtDate(n.date)}`}</span><b>{n.title}</b></span><span class="msr ai">arrow_forward</span></a>)}</div>
-    </div>
-    {promo && <aside class="events rv d2">
-      <p class="kicker">Акция</p>
-      <b class="t">{promo.t}</b>
-      <p>{promo.d}</p>
-      <span class="when"><span class="msr">sell</span>{promo.p} · {promo.off}</span>
-      <button class="btn btn-dark" data-book data-svc={promo.t}>Записаться</button>
-    </aside>}
-  </div></div></section>
+  {news.length > 0 && <section class="newssec"><div class="shell">
+    <SecHead eyebrow="Новости" title="Что нового в клинике" link={['Все новости', '/news']} />
+    <div class="rows">{news.map((n, i) => <a class={`rv d${i + 1}`} href={n.link || '/news'}><span class="i"><span class="meta">{n.tag}{n.date && `  •  ${fmtDate(n.date)}`}</span><b>{n.title}</b></span><span class="msr ai">arrow_forward</span></a>)}</div>
+  </div></section>}
+
+  {promo && <section class="newssec"><div class="shell">
+    <aside class="events wide rv">
+      <div class="et"><p class="kicker">Акция</p><b class="t">{promo.t}</b></div>
+      <div class="ed"><p>{promo.d}</p>
+        <span class="when"><span class="msr">sell</span>{promo.p} · {promo.off}</span>
+        <div class="eb"><button class="btn btn-dark" data-book data-svc={promo.t} data-type="promo">Записаться</button><a class="link" href="/promo">Подробнее <span class="msr">arrow_forward</span></a></div>
+      </div>
+    </aside>
+  </div></section>}
 
   <Cta title="Запишитесь на приём уже сегодня" text="Администратор подберёт врача и ответит на вопросы." />
   <script is:inline>

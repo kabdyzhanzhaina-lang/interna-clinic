@@ -217,13 +217,15 @@ if(window.TRACK){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new D
             <div><p class="eyebrow">Онлайн-запись</p><h3 id="mtitle">Записаться на приём</h3></div>
             <button type="button" class="x" id="modalX" aria-label="Закрыть"><span class="msr">close</span></button>
           </div>
-          <p class="sub">Администратор перезвонит или напишет в WhatsApp в рабочее время, чтобы подтвердить время.</p>
+          <p class="sub" id="msub">Администратор перезвонит или напишет в WhatsApp в рабочее время, чтобы подтвердить время.</p>
           <div class="mrow names">
             <div class="field"><label for="mName">Имя</label><input id="mName" placeholder="Как к вам обращаться" autocomplete="name" /></div>
             <div class="field"><label for="mPhone">Телефон</label><input id="mPhone" placeholder="+7 ___ ___ __ __" inputmode="tel" autocomplete="tel" /></div>
           </div>
           <div class="field"><label for="mSvc">Услуга или врач</label>
             <div class="sel"><select id="mSvc">{Object.values(services).map((s) => <option>{s.t}</option>)}<option>Check-up</option><option>Детский приём (KIDS)</option><option data-def>Не знаю, нужна консультация</option></select><span class="msr" aria-hidden="true">keyboard_arrow_down</span></div></div>
+          {/* жалобы — когда пациент не знает, к кому записаться (правка клиники 18.12: «предлагаете описать жалобы, но этого негде сделать») */}
+          <div class="field" id="mMsgF" hidden><label for="mMsg">Что беспокоит</label><textarea id="mMsg" rows="3" placeholder="Например: изжога и тяжесть после еды уже месяц"></textarea></div>
           <div class="mrow">
             <div class="field"><label for="mDate">Дата</label><div class="sel"><input id="mDate" type="date" /><span class="msr" aria-hidden="true">calendar_month</span></div></div>
             <div class="field"><label for="mTime">Время</label><div class="sel"><select id="mTime"><option>Утро · 08:00–12:00</option><option>День · 12:00–17:00</option><option>Вечер · 17:00–20:00</option><option>Любое время</option></select><span class="msr" aria-hidden="true">keyboard_arrow_down</span></div></div>

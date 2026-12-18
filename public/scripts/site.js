@@ -9,8 +9,8 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const KK = window.LANG === "kk";
   // строки, которые скрипт пишет сам (остальной текст переводится при сборке)
-  const T = KK ? { copied: "Көшірілді", slots: [["Таң", "08:00–12:00"], ["Күндіз", "12:00–17:00"], ["Кеш", "17:00–20:00"], ["Кез келген", "ыңғайлы уақыт"]], book: "Жазылу: ", any: "кез келген уақыт", stac: "Стационарлық формат: палата, дәрігер бақылауы, тамақтану және емшаралар кіреді. Бағдарлама бағасына стационарда болу қосылады.", amb: "Амбулаторлық формат: ыңғайлы, икемді жоспарлау, оңтайлы баға.", plusStac: " + стационар", yours: "Сіздің бағдарламаңыз: ", bookBtn: "Жазылу", ask: "Сұрақ қалдыру", confirm: "Растау — ", callTo: "қоңыраумен: ", waBook: "Сәлеметсіз бе! Жазылғым келеді: ", none: "Ештеңе табылмады — телефон соғыңыз, көмектесеміз", hintEnter: "Enter — бірінші нәтижені ашу", hintEsc: "Esc — жабу", date: "күні ", waCu: "Сәлеметсіз бе! Сайтта check-up-қа өтінім қалдырдым.", tel: "Телефон: ", fail: "Өтінімді жіберу мүмкін болмады. Телефон соғыңыз немесе WhatsApp-қа жазыңыз — біз байланыстамыз." }
-    : { copied: "Скопировано", slots: [["Утро", "08:00–12:00"], ["День", "12:00–17:00"], ["Вечер", "17:00–20:00"], ["Любое", "как удобно"]], book: "Записаться: ", any: "любое время", stac: "", amb: "", plusStac: " + стационар", yours: "Ваша программа: ", bookBtn: "Записаться", ask: "Оставить вопрос", confirm: "Подтверждение — ", callTo: "звонком на ", waBook: "Здравствуйте! Хочу записаться: ", none: "Ничего не нашли — позвоните, подскажем", hintEnter: "Enter — открыть первый результат", hintEsc: "Esc — закрыть", date: "дата ", waCu: "Здравствуйте! Оставил(а) заявку на check-up на сайте.", tel: "Телефон: " };
+  const T = KK ? { copied: "Көшірілді", slots: [["Таң", "08:00–12:00"], ["Күндіз", "12:00–17:00"], ["Кеш", "17:00–20:00"], ["Кез келген", "ыңғайлы уақыт"]], book: "Жазылу: ", any: "кез келген уақыт", stac: "Стационарлық формат: палата, дәрігер бақылауы, тамақтану және емшаралар кіреді. Бағдарлама бағасына стационарда болу қосылады.", amb: "Амбулаторлық формат: ыңғайлы, икемді жоспарлау, оңтайлы баға.", plusStac: " + стационар", yours: "Сіздің бағдарламаңыз: ", bookBtn: "Жазылу", ask: "Сұрақ қалдыру", pick: "Жағдайыңызды сипаттаңыз — дәрігерді бірге таңдаймыз", pickSub: "Не мазалайтынын жазыңыз: әкімші дәрігер мен тексерулерді таңдап, жұмыс уақытында хабарласады.", msg: "Шағымдар: ", confirm: "Растау — ", callTo: "қоңыраумен: ", waBook: "Сәлеметсіз бе! Жазылғым келеді: ", none: "Ештеңе табылмады — телефон соғыңыз, көмектесеміз", hintEnter: "Enter — бірінші нәтижені ашу", hintEsc: "Esc — жабу", date: "күні ", waCu: "Сәлеметсіз бе! Сайтта check-up-қа өтінім қалдырдым.", tel: "Телефон: ", fail: "Өтінімді жіберу мүмкін болмады. Телефон соғыңыз немесе WhatsApp-қа жазыңыз — біз байланыстамыз." }
+    : { copied: "Скопировано", slots: [["Утро", "08:00–12:00"], ["День", "12:00–17:00"], ["Вечер", "17:00–20:00"], ["Любое", "как удобно"]], book: "Записаться: ", any: "любое время", stac: "", amb: "", plusStac: " + стационар", yours: "Ваша программа: ", bookBtn: "Записаться", pick: "Опишите своё состояние — мы поможем подобрать врача", pickSub: "Напишите, что беспокоит: администратор подберёт врача и обследования и свяжется с вами в рабочее время.", msg: "Жалобы: ", ask: "Оставить вопрос", confirm: "Подтверждение — ", callTo: "звонком на ", waBook: "Здравствуйте! Хочу записаться: ", none: "Ничего не нашли — позвоните, подскажем", hintEnter: "Enter — открыть первый результат", hintEsc: "Esc — закрыть", date: "дата ", waCu: "Здравствуйте! Оставил(а) заявку на check-up на сайте.", tel: "Телефон: " };
   const SLOTS = T.slots;   // точное время подтверждает администратор
 
   /* ── шапка: «Алматы · сегодня до 20:00» — часы на текущий день ── */
@@ -372,6 +372,8 @@
     el.classList.add("err"); el.style.color = "#B4342C";
     el.innerHTML = (T && T.fail ? T.fail : "Не получилось отправить заявку. Позвоните <a href='" + ((document.querySelector('.hdr-phone,[href^="tel:"]') || { getAttribute: () => '' }).getAttribute('href') || '#') + "'>по телефону</a> или напишите в WhatsApp — мы на связи.");
   };
+  // плавающая «Записаться» прячется, когда видна нижняя строка подвала
+  (function () { const lg = document.querySelector("footer .legal"); if (!lg || !("IntersectionObserver" in window)) return; new IntersectionObserver((es) => es.forEach((e) => document.body.classList.toggle("atfoot", e.isIntersecting))).observe(lg); })();
   const modal = $("#modal"), mSvc = $("#mSvc"), mDate = $("#mDate");
   const svcLabel = () => mSvc.value;
   const dateLabel = () => { if (!mDate.value) return ""; const [y, m, d] = mDate.value.split("-"); return `${d}.${m}.${y}`; };
@@ -379,11 +381,19 @@
   const summary = () => [svcLabel(), dateLabel(), $("#mTime").value].filter(Boolean).join(", ");
   let mType = "";   // тип заявки для CRM: visit | checkup | kids | vacancy | promo (data-type на кнопке, иначе воркер определит по услуге/странице)
   const mTitle0 = $("#mtitle").textContent;   // «Записаться на приём»; кнопки data-ask (статьи) — «Оставить вопрос»
+  const mSub0 = $("#msub") ? $("#msub").textContent : "";
+  // «Подобрать врача» и «Не знаю, нужна консультация» — поле «Что беспокоит» и свой заголовок (правка клиники 18.12)
+  const isPick = () => /Подобрать врача|Не знаю|Дәрігер таңдау|Білмеймін/i.test(mSvc.value);
+  const syncPick = () => { const f = $("#mMsgF"); if (f) f.hidden = !isPick(); };
+  mSvc.addEventListener("change", syncPick);
   function openModal(svc, type, ask) {
-    $("#mtitle").textContent = ask ? T.ask : mTitle0;
+    const pick = !ask && /Подобрать врача|Дәрігер таңдау/i.test(svc || "");
+    $("#mtitle").textContent = ask ? T.ask : pick ? T.pick : mTitle0;
+    if ($("#msub")) $("#msub").textContent = pick ? T.pickSub : mSub0;
     mType = type || ""; modal.classList.add("open"); $("#mform").hidden = false; $("#mdone").hidden = true;
     if (svc) { let o = [...mSvc.options].find((x) => x.text === svc); if (!o) { o = new Option(svc, svc); mSvc.add(o, 0); } mSvc.value = o.value; }
     else { const d = mSvc.querySelector("[data-def]"); if (d) mSvc.value = d.value; }
+    syncPick();
     if (!mDate.min) mDate.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     document.body.style.overflow = "hidden";
     if (matchMedia("(min-width:701px)").matches) setTimeout(() => $("#mName").focus(), 320);
@@ -407,6 +417,7 @@
     if (!window.fcheck([[$("#mName"), !!name, FT.name], [$("#mPhone"), window.phoneOk(phone), FT.phone], [mDate, !mDate.value || mDate.value >= mDate.min, FT.date], [$("#mAgree"), $("#mAgree").checked, FT.agree]])) return;
     const utm = window.getUtm();
     const payload = { name, phone, service: svcLabel(), type: mType, referrer: document.referrer, date: dateLabel(), time: $("#mTime").value, contact: contact(), slot: [dateLabel(), $("#mTime").value].filter(Boolean).join(", ") || T.any, agree: true, page: location.pathname, ...utm };
+    const msg = $("#mMsg") && !$("#mMsgF").hidden ? $("#mMsg").value.trim() : ""; if (msg) payload.message = T.msg + msg.slice(0, 1000);
     // Адрес API задаётся при сборке (PUBLIC_API_URL); куда дальше уходит заявка — настраивается в админке API (/admin)
     const api = window.SITE_API ? window.SITE_API.replace(/\/$/, "") + "/lead" : null;
     $("#mSubmit").disabled = true;

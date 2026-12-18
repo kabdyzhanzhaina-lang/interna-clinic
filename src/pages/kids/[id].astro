@@ -50,7 +50,7 @@ const isProc = /ЭГДС|колоноскоп|эндоскоп|импеданс|
       <p class="crumbs rise d1"><a href="/kids">Interna KIDS</a><span class="msr">chevron_right</span><span>{s.t}</span></p>
       <h1 class="rise d2">{s.t}</h1>
       <p class="sub rise d3">{lead}</p>
-      {s.price && !/запрос/i.test(s.price) && <div class="price rise d3"><span class="p">{s.price}</span><span class="l">{isSchool ? 'групповые занятия, 3 дня' : isProc ? 'исследование' : 'первичный приём'}</span></div>}
+      {s.price && !/запрос/i.test(s.price) && <div class="price rise d3"><span class="p">{s.price}</span><span class="l">{isSchool ? 'групповые занятия, 3 дня' : isProc ? 'исследование' : 'приём'}</span></div>}
       <div class="btns rise d4"><a class="btn btn-primary" href="#" data-book data-svc={s.t}>Записать ребёнка</a><a class="btn btn-wa" href="#" data-wa={`Здравствуйте! Хочу записать ребёнка: ${s.t}.`}><span class="msr">chat</span>Спросить в WhatsApp</a></div>
       {s.note && <p class="note rise d5"><span class="msr">info</span><span>{s.note}</span></p>}
     </div>

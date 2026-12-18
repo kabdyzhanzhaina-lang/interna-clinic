@@ -17,12 +17,15 @@ const jsonld = { '@context': 'https://schema.org', '@type': 'MedicalClinic', nam
   <SubNav items={[['О KIDS', '#features'], ['Направления', '#services'], ['Школа диабета', '#school'], ['Подготовка', '/prepare'], ['Цены', '/prices']]} />
 
   <section id="features" style="padding:96px 0 0"><div class="shell">
-    <SecHead eyebrow="Почему Interna KIDS" title="Ребёнку спокойно, родителям понятно" />
+    {/* «О KIDS» — сначала что такое Interna KIDS, потом преимущества (правка клиники 18.12) */}
+    <div class="kabout rv"><p class="kicker">Об Interna KIDS</p><h2 class="h">Детское отделение Interna Clinic</h2>
+      <p>Interna KIDS — детское отделение Института гастроэнтерологии, гепатологии и метаболизма. Педиатр, детские гастроэнтерологи, эндокринологи, диетологи и другие специалисты принимают в одной клинике, а УЗИ, анализы, FibroScan, ЭГДС и видеоколоноскопию ребёнку делают здесь же.</p></div>
+    <p class="kicker kwhy rv">Почему Interna KIDS</p>
     <Steps items={kids.features.map((f) => [f.t, f.d])} />
   </div></section>
 
   <section id="services" style="padding:96px 0 0"><div class="shell">
-    <SecHead eyebrow="Направления" title={`${kids.services.length} детских направлений`} link={['Все направления', '/services']} />
+    <SecHead eyebrow="Направления" title={`${kids.services.length} детских направлений`} />
     <div class="ksvc">{kids.services.map((s, i) => <a class={`ks rv d${(i % 4) + 1}`} href={`/kids/${s.id}`}><img src={s.icon} alt="" width="44" height="44" loading="lazy" /><b>{s.t}</b><span class="msr">arrow_forward</span></a>)}</div>
   </div></section>
 

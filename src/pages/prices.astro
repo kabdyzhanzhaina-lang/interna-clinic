@@ -3,18 +3,31 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Cta from '../components/Cta.astro';
-import prices from '../data/prices.json';
+import pricesRaw from '../data/prices.json';
 import promos from '../data/promos.json';
-import { activePromos, untilLabel, priceRank } from '../lib/site.js';
-const cats = Object.keys(prices);
-// Разделы — как в прайсе клиники (Google-таблица), позиции внутри раздела — по алфавиту (кроме PRICE_FIRST — первыми); строки «по запросу» — в конце раздела
+import checkupsFile from '../data/checkups.json';
+import { activePromos, untilLabel, priceRank, endoCombo, rowNote } from '../lib/site.js';
+// Правки клиники 18.12: разделы — гастроэнтеролог-гепатолог, детский гастроэнтеролог, эндоскопия, УЗИ, функциональная диагностика … лаборатория в самом конце;
+// «Функциональная диагностика» — мониторинг глюкозы + СМАД и Холтер (из раздела кардиолога), вместо непонятной вкладки «Другие»; check-up — программы клиники;
+// у эндоскопии первым — комплекс ЭГДС + видеоколоноскопия во сне (сумма строк прайса); строка детского гастроэнтеролога с ФИО — дубль той же цены, не показываем
+const FUNC = /мониторирование ЭКГ|мониторирование артериального/i;
+const prices = {};
+for (const [k, rows] of Object.entries(pricesRaw)) prices[k] = rows.filter((r) => !(/кардиолога/.test(k) && FUNC.test(r[0])) && !(/детского гастроэнтеролога/.test(k) && /\(Абдрахманов/.test(r[0])));
+prices['Функциональная диагностика'] = [...(pricesRaw['Мониторинг глюкозы'] || []), ...(pricesRaw['Услуги кардиолога'] || []).filter((r) => FUNC.test(r[0]))];
+delete prices['Мониторинг глюкозы'];
+const combo = endoCombo(pricesRaw); if (combo) prices['Эндоскопические исследования'] = [combo, ...prices['Эндоскопические исследования']];
+prices['Check-up программы'] = checkupsFile.programs.map((p) => [`Check-up «${p.title}»`, p.sub || '', p.price, `/checkup#${p.id}`]);
+const ORDER = [/гастроэнтеролога-гепатолога/, /детского гастроэнтеролога/, /^Эндоскопические/, /^Ультразвуковое/, /^УЗДГ/, /эластография/, /^Функциональная/, /^Рентген/, /^Check-up/, /^Услуги (?!процедурного|стационара|детского|педиатра)/, /детского|педиатра/, /стационара/, /процедурного/, /^Хирургические/, /^Лаборатория/];
+const rank = (k) => { const i = ORDER.findIndex((re) => re.test(k)); return i < 0 ? ORDER.length - 1 : i; };
+const cats = Object.keys(prices).sort((a, b) => rank(a) - rank(b));
+// позиции внутри раздела — по алфавиту (кроме PRICE_FIRST — первыми); строки «по запросу» — в конце раздела; check-up — по уровню программ
 const byName = (a, b) => { const pr = priceRank(a[0]) - priceRank(b[0]); if (pr) return pr; const qa = /по запросу/i.test(a[2]), qb = /по запросу/i.test(b[2]); if (qa !== qb) return qa ? 1 : -1; return a[0].localeCompare(b[0], 'ru', { sensitivity: 'base' }); };
-cats.forEach((k) => { prices[k] = prices[k].slice().sort(byName); });
+cats.forEach((k) => { if (k !== 'Check-up программы') prices[k] = prices[k].slice().sort(byName); });
 const total = Object.values(prices).reduce((a, v) => a + v.length, 0);
-// Чипы: основные направления, остальные разделы прайса — под «Другие»; разделы на странице — как в документе
-const TABS = [['Эндоскопия', /^Эндоскопические/], ['УЗИ и УЗДГ', /^Ультразвуковое|^УЗДГ/], ['FibroScan', /эластография/], ['Рентген', /^Рентген/], ['Interna KIDS', /детского|педиатра/], ['Приёмы врачей', /^Услуги (?!процедурного|стационара)/], ['Стационар', /стационара/], ['Лаборатория', /^Лаборатория/]];
-const tabOf = (k) => (TABS.find(([, re]) => re.test(k)) || ['Другие'])[0];
-const tabs = [...TABS.map(([t]) => t), 'Другие'].map((t) => [t, cats.filter((k) => tabOf(k) === t).reduce((a, k) => a + prices[k].length, 0)]).filter(([, n]) => n);
+// Чипы — направления в порядке разделов страницы
+const TABS = [['Приёмы врачей', /гастроэнтеролога-гепатолога|^Услуги (?!процедурного|стационара|детского|педиатра)/], ['Эндоскопия', /^Эндоскопические/], ['УЗИ и УЗДГ', /^Ультразвуковое|^УЗДГ/], ['FibroScan', /эластография/], ['Функциональная диагностика', /^Функциональная/], ['Рентген', /^Рентген/], ['Check-up', /^Check-up/], ['Interna KIDS', /детского|педиатра/], ['Стационар', /стационара/], ['Процедуры', /процедурного|^Хирургические/], ['Лаборатория', /^Лаборатория/]];
+const tabOf = (k) => (TABS.find(([, re]) => re.test(k)) || ['Приёмы врачей'])[0];
+const tabs = TABS.map(([t]) => t).map((t) => [t, cats.filter((k) => tabOf(k) === t).reduce((a, k) => a + prices[k].length, 0)]).filter(([, n]) => n);
 const LIMIT = 8;
 // Пояснения клиники к разделам прайса
 const NOTES = { 'Лаборатория': 'Цены на анализы не отличаются от цен лаборатории.' };
@@ -23,7 +36,7 @@ const plural = (n) => n % 10 === 1 && n % 100 !== 11 ? 'услуга' : [2, 3, 4
 const slug = (k) => encodeURIComponent(k);
 const pay = [['verified', 'Актуальные цены', 'Прайс клиники по направлениям'], ['call', 'Вопрос по стоимости', 'Позвоните или напишите в WhatsApp']]; // способы оплаты и рассрочку клиника не подтвердила — не пишем
 ---
-<Base og="prices" title="Цены на услуги — Interna Clinic, Алматы" description={`Прайс клиники: ${total} позиций по ${cats.length} разделам — эндоскопия, УЗИ и УЗДГ, рентген, приёмы врачей, стационар.`} active="prices">
+<Base og="prices" title="Цены на услуги — Interna Clinic, Алматы" description={`Прайс клиники: ${total} позиций по ${cats.length} разделам — приёмы врачей, эндоскопия, УЗИ и УЗДГ, функциональная диагностика, check-up, стационар.`} active="prices">
   <PageHero crumbs={[['Цены']]} title="Цены на услуги" sub="Актуальный прайс клиники по направлениям. Найдите услугу или выберите раздел.">
     <div class="sbar rise d2"><div class="sin"><span class="msr" aria-hidden="true">search</span><input id="psearch" type="search" placeholder="Найти услугу, например УЗИ" aria-label="Поиск по прайсу" autocomplete="off" /><button type="button" class="btn btn-dark" id="psearch-go">Найти</button></div></div>
     <div class="chips rise d3" id="ptabs"><button class="chip on" type="button" data-all>Все <span class="cnt">{total}</span></button>{tabs.map(([t, n]) => <button class="chip" type="button" data-tab={t}>{t} <span class="cnt">{n}</span></button>)}</div>
@@ -35,7 +48,7 @@ const pay = [['verified', 'Актуальные цены', 'Прайс клин�
         <div class="pgroup" id={slug(k)} data-price-tab={tabOf(k)} data-collapsed={extra > 0 ? '' : undefined}>
           <div class="gh rv"><div class="tt"><h3>{k}</h3><span class="cnt">{rows.length} {plural(rows.length)}</span></div></div>
           {NOTES[k] && <p class="gnote rv">{NOTES[k]}</p>}
-          {rows.map((r, i) => <div class={`tr srow sm${i >= LIMIT ? ' more' : ''}${i < 6 ? ` rv d${(i % 3) + 1}` : ''}`}><span class="i"><b>{r[0]}</b>{r[1] && <small>{r[1]}</small>}</span><span class="pr">{/запрос/i.test(r[2]) ? '' : r[2]}</span></div>)}
+          {rows.map((r, i) => { const cls = `tr srow sm${i >= LIMIT ? ' more' : ''}${i < 6 ? ` rv d${(i % 3) + 1}` : ''}`; const body = <><span class="i"><b>{r[0]}</b>{rowNote(r) && <small>{rowNote(r)}</small>}</span><span class="pr">{/запрос/i.test(r[2]) ? '' : r[2]}</span></>; return r[3] ? <a class={cls} href={r[3]}>{body}</a> : <div class={cls}>{body}</div>; })}
           {extra > 0 && <button type="button" class="link showall" data-showall>Показать все в разделе <span class="msr">expand_more</span></button>}
         </div>
       ); })}
@@ -43,11 +56,11 @@ const pay = [['verified', 'Актуальные цены', 'Прайс клин�
     </div>
 
     <aside class="pside">
-      <div class="pcard p28 rv"><p class="kicker">Цены</p>
+      {promo && <div class="dkcard rv"><p class="kicker">{untilLabel(promo).replace(/^До/, 'Акция до')}</p><b>{promo.t}</b><p>{promo.d}</p><div class="pp"><span class="new">{promo.p}</span><s>{promo.old}</s><span class="off">{promo.off}</span></div><div class="pb"><button class="btn btn-white" data-book data-svc={promo.t} data-type="promo">Записаться</button><a class="link w" href="/promo">Подробнее <span class="msr">arrow_forward</span></a></div></div>}
+      <div class="pcard p28 rv d2"><p class="kicker">Цены</p>
         {pay.map(([ic, b, t]) => <div class="payrow"><span class="msr">{ic}</span><span class="i"><b>{b}</b><small>{t}</small></span></div>)}
         <div class="b"><button class="btn btn-primary" data-book>Записаться</button></div>
       </div>
-      {promo && <div class="dkcard rv d2"><p class="kicker">{untilLabel(promo).replace(/^До/, 'Акция до')}</p><b>{promo.t}</b><p>{promo.d}</p><div class="pp"><span class="new">{promo.p}</span><s>{promo.old}</s><span class="off">{promo.off}</span></div><a class="link w" href="/promo">Подробнее <span class="msr">arrow_forward</span></a></div>}
       <button type="button" class="srow sm dl rv d3" data-print><span class="msr ai">download</span><span class="i"><b>Полный прайс-лист PDF</b><small>{total} позиций, {cats.length} разделов · распечатать или сохранить</small></span><span class="msr ai">arrow_outward</span></button>
     </aside>
   </div></div></section>

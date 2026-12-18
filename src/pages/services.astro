@@ -7,22 +7,24 @@ import SideToc from '../components/SideToc.astro';
 import Cta from '../components/Cta.astro';
 import services from '../data/services.json';
 import extra from '../data/services_extra.json';
-import prices from '../data/prices.json';
+import pricesRaw from '../data/prices.json';
 import checkupsFile from '../data/checkups.json';
-import { img, priceRank } from '../lib/site.js';
+import kidsFile from '../data/kids.json';
+import { img, priceRank, endoCombo } from '../lib/site.js';
 import { uslugiPrices } from '../lib/uslugi-prices.js';
 
+// прайс как на странице цен (правки клиники 18.12): СМАД и Холтер — в «Функциональной диагностике» вместе с мониторингом глюкозы; дубль строки детского гастроэнтеролога с ФИО не показываем
+const FUNC = /мониторирование ЭКГ|мониторирование артериального/i;
+const prices = {};
+for (const [k, rows] of Object.entries(pricesRaw)) prices[k] = rows.filter((r) => !(/кардиолога/.test(k) && FUNC.test(r[0])) && !(/детского гастроэнтеролога/.test(k) && /\(Абдрахманов/.test(r[0])));
+prices['Функциональная диагностика'] = [...(pricesRaw['Мониторинг глюкозы'] || []), ...(pricesRaw['Услуги кардиолога'] || []).filter((r) => FUNC.test(r[0]))];
+delete prices['Мониторинг глюкозы'];
 const total = Object.values(prices).reduce((a, v) => a + v.length, 0);
-// разделы прайса — как в документе клиники; группа каталога и чип собирают несколько разделов
+// разделы прайса — как в документе клиники; группа каталога собирает несколько разделов
 const SEC = Object.keys(prices);
 const kidsSec = SEC.filter((k) => /детского|педиатра/.test(k));
 const recSec = SEC.filter((k) => /^Услуги /.test(k) && !/процедурного|стационара/.test(k) && !kidsSec.includes(k));
-const chipMap = [['Приёмы', recSec], ['Эндоскопия', ['Эндоскопические исследования']], ['УЗИ и УЗДГ', ['Ультразвуковое исследование', 'УЗДГ сосудов']], ['FibroScan', ['Непрямая эластография печени']], ['Рентген', ['Рентген диагностика']], ['Стационар', ['Услуги стационара без учёта медикаментов']], ['Процедурный', ['Услуги процедурного кабинета']], ['KIDS', kidsSec]];
-const nRows = (ks) => ks.reduce((a, k) => a + (prices[k]?.length || 0), 0);
 const cuProgs = checkupsFile.programs;
-const chips = [['Все', total, '#catalog'], ...chipMap.map(([l, ks]) => [l, nRows(ks), `/prices#${encodeURIComponent(ks[0])}`])];
-chips.splice(2, 0, ['Check-up', cuProgs.length, '/checkup']);
-
 const featured = ['colonoscopy', 'fgds', 'fibroscan', 'ultrasound'].map((k) => [k, services[k]]);
 const featTitle = { colonoscopy: 'Видеоколоноскопия во сне', fgds: 'ЭГДС (гастроскопия)', fibroscan: 'FibroScan печени', ultrasound: 'УЗИ и ЭхоКГ' };
 
@@ -35,7 +37,7 @@ const groupDefs = [
   ['checkup', 'Check-up программы', [], []],
   ['endoscopy', 'Эндоскопия', ['Эндоскопия', 'Эндоскопические процедуры'], ['Эндоскопические исследования']],
   ['uzi', 'УЗИ и УЗДГ', ['Диагностика', 'УЗИ'], ['Ультразвуковое исследование', 'УЗДГ сосудов', 'Непрямая эластография печени']],
-  ['func', 'Функциональная диагностика', ['Функциональная диагностика'], ['Мониторинг глюкозы']],
+  ['func', 'Функциональная диагностика', ['Функциональная диагностика'], ['Функциональная диагностика']],
   ['xray', 'Рентген диагностика', [], ['Рентген диагностика']],
   ['station', 'Стационар', ['Стационар'], ['Услуги стационара без учёта медикаментов']],
   ['lab', 'Лаборатория', [], ['Лаборатория']],
@@ -44,21 +46,32 @@ const groupDefs = [
   ['kids', 'Interna KIDS', ['Interna KIDS'], kidsSec],
 ];
 // раздел check-up — программы клиники из checkups.json (не позиции прайса «Комплексы», просьба клиники)
+// эндоскопия — сначала то, что клиника продаёт в первую очередь (правка 18.12): комплекс ЭГДС + колоноскопия во сне, затем процедуры; баллонирование желудка скрыто — клиника не подтвердила, что делает его сейчас
+const combo = endoCombo(pricesRaw), breath = (pricesRaw['Эндоскопические исследования'] || []).find((r) => /^Дыхательный тест/.test(r[0]));
+const ENDO_TOP = ['/promo', '/service/colonoscopy', '/service/fgds', '#breath', '/uslugi/sedation', '/uslugi/capsule', '/uslugi/ph-metr', '/uslugi/endoscopist', '/uslugi/biopsia'];
+const endoExtra = [combo && { href: '/promo', t: 'Комплекс: ЭГДС + видеоколоноскопия во сне', d: 'С внутривенной анестезией, за один визит', price: combo[2], cat: 'Эндоскопия' }, breath && { href: `/prices#${encodeURIComponent('Эндоскопические исследования')}`, key: '#breath', t: breath[0], d: '', price: breath[2], cat: 'Эндоскопия' }].filter(Boolean);
+const HIDE = ['/uslugi/baloon'];
+const TITLE = { '/uslugi/endoscopist': 'Консультация эндоскописта' };
 const groups = groupDefs.map(([id, title, cats, pks]) => {
+  // Interna KIDS — все детские направления, как на странице /kids (у KIDS было 6–7 позиций при 15 направлениях — путало, правка 18.12)
+  if (id === 'kids') return { id, title, count: kidsFile.services.length, rows: kidsFile.services.map((k) => ({ href: `/kids/${k.id}`, t: k.t, d: '', price: k.price || '' })), href: '/kids', word: 'направлений' };
   if (id === 'checkup') return { id, title, count: cuProgs.length, rows: cuProgs.map((p) => ({ href: `/checkup#${p.id}`, t: `Check-up «${p.title}»`, d: p.sub || '', price: p.price })), href: '/checkup', word: cuProgs.length % 10 === 1 && cuProgs.length % 100 !== 11 ? 'программа' : [2, 3, 4].includes(cuProgs.length % 10) ? 'программы' : 'программ' };
-  const items = all.filter((x) => cats.includes(x.cat));
+  const items = [...all.filter((x) => cats.includes(x.cat) && !HIDE.includes(x.href)).map((x) => (TITLE[x.href] ? { ...x, t: TITLE[x.href] } : x)), ...(id === 'endoscopy' ? endoExtra : [])];
   // порядок как в прайсе: по алфавиту, позиции без цены — в конце
   const priceRows = pks.flatMap((k) => (prices[k] || []).map((r) => [...r, k])).slice().sort((x, y) => (/\d/.test(y[2]) - /\d/.test(x[2])) || priceRank(x[0]) - priceRank(y[0]) || x[0].localeCompare(y[0], 'ru', { sensitivity: 'base' }));
   // добавляем позиции прайса, если в группе мало страниц услуг
   const fromPrice = items.length < 4 ? priceRows.filter((r, j) => /\d/.test(r[2]) && priceRows.findIndex((q) => q[0] === r[0]) === j && !items.some((i) => i.t.toLowerCase() === r[0].toLowerCase() || i.pr === r[0])).slice(0, 5 - items.length).map((r) => ({ href: `/prices#${encodeURIComponent(r[4])}`, t: r[0], d: '', price: r[2], cat: r[4] })) : [];
   // по алфавиту, как прайс (просьба клиники); check-up выше — по уровню программ
-  const rows = [...items, ...fromPrice].sort((x, y) => priceRank(x.t) - priceRank(y.t) || x.t.localeCompare(y.t, 'ru', { sensitivity: 'base' }));
-  return { id, title, count: priceRows.length || rows.length, rows, href: `/prices#${encodeURIComponent(pks[0])}` };
+  const top = (x) => { const i = ENDO_TOP.indexOf(x.key || x.href); return i < 0 ? ENDO_TOP.length : i; };
+  const rows = [...items, ...fromPrice].sort((x, y) => (id === 'endoscopy' ? top(x) - top(y) : 0) || priceRank(x.t) - priceRank(y.t) || x.t.localeCompare(y.t, 'ru', { sensitivity: 'base' }));
+  return { id, title, count: (priceRows.length || rows.length) + (id === 'endoscopy' && combo ? 1 : 0), rows, href: id === 'kids' ? '/kids' : `/prices#${encodeURIComponent(pks[0])}` };
 }).filter((g) => g.rows.length);
+const CHIP = { reception: 'Приёмы', checkup: 'Check-up', endoscopy: 'Эндоскопия', uzi: 'УЗИ и УЗДГ', func: 'Функц. диагностика', xray: 'Рентген', station: 'Стационар', lab: 'Лаборатория', proc: 'Процедурный', surg: 'Хирургия', kids: 'KIDS' };
+const chips = [['Все', total, '#catalog'], ...groups.map((g) => [CHIP[g.id] || g.title, g.count, `#${g.id}`])];
 const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'услуга' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'услуги' : 'услуг');
 ---
 <Base og="services" title="Услуги и направления клиники в Алматы | Interna Clinic" description="Все услуги клиники: приёмы врачей, эндоскопия, УЗИ, функциональная диагностика, стационар, check-up в Алматы." active="services">
-  <PageHero crumbs={[['Услуги']]} title="Услуги и направления" sub="Диагностика и лечение заболеваний ЖКТ, печени и эндокринной системы.">
+  <PageHero crumbs={[['Услуги']]} title="Услуги и направления" sub="Диагностика и лечение заболеваний ЖКТ, печени и обмена веществ — для взрослых и детей.">
     <div class="rise d2" style="width:100%;display:flex;justify-content:center"><SearchBar dark placeholder="Найти услугу, симптом или врача…" /></div>
     <div class="chips rise d3">{chips.map(([l, n, href], i) => <a class={`chip${i === 0 ? ' on' : ''}`} href={href}>{l} {n}</a>)}</div>
   </PageHero>
@@ -68,7 +81,7 @@ const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'услуга' : [2, 3, 
   </div></div></section>
 
   <section id="catalog" style="padding:72px 0 96px"><div class="shell"><div class="lay">
-    <SideToc items={groups.map((g) => [g.title, `#${g.id}`])} card={{ title: 'Не знаете, к кому записаться?', text: 'Опишите жалобы — администратор подберёт врача и обследования.', btn: 'Написать в WhatsApp', wa: 'Здравствуйте! Не знаю, к какому врачу записаться. Помогите подобрать.' }} />
+    <SideToc items={groups.map((g) => [g.title, `#${g.id}`])} card={{ title: 'Не знаете, к какому врачу обратиться?', text: 'Напишите, что беспокоит, — администратор подберёт врача и обследования.', btn: 'Написать в WhatsApp', wa: 'Здравствуйте! Не знаю, к какому врачу записаться. Помогите подобрать.' }} />
     <div class="main svcgroups">
       {groups.map((g) => (
         <div class="svcgroup" id={g.id}>
