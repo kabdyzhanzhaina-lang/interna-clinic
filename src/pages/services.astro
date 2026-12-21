@@ -85,7 +85,7 @@ const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'услуга' : [2, 3, 
     <div class="main svcgroups">
       {groups.map((g) => (
         <div class="svcgroup" id={g.id}>
-          <div class="gh rv"><div class="tt"><h3>{g.title}</h3><span class="cnt">{g.count} {g.word || plural(g.count)}</span></div><a class="link" href={g.href}>Все в разделе <span class="msr">arrow_forward</span></a></div>
+          <div class="gh rv"><div class="tt"><h2>{g.title}</h2><span class="cnt">{g.count} {g.word || plural(g.count)}</span></div><a class="link" href={g.href}>Все в разделе <span class="msr">arrow_forward</span></a></div>
           {g.rows.map((r, i) => <a class={`srow rv d${(i % 5) + 1}`} href={r.href}><span class="i"><b>{r.t}</b>{r.d && <small>{r.d}</small>}</span>{r.price && <span class="pr">{r.price}</span>}<span class="msr ai">arrow_forward</span></a>)}
         </div>
       ))}

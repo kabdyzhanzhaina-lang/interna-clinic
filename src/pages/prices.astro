@@ -46,7 +46,7 @@ const pay = [['verified', 'Актуальные цены', 'Прайс клин�
     <div class="main pgroups">
       {cats.map((k, gi) => { const rows = prices[k]; const extra = rows.length - LIMIT; return (
         <div class="pgroup" id={slug(k)} data-price-tab={tabOf(k)} data-collapsed={extra > 0 ? '' : undefined}>
-          <div class="gh rv"><div class="tt"><h3>{k}</h3><span class="cnt">{rows.length} {plural(rows.length)}</span></div></div>
+          <div class="gh rv"><div class="tt"><h2>{k}</h2><span class="cnt">{rows.length} {plural(rows.length)}</span></div></div>
           {NOTES[k] && <p class="gnote rv">{NOTES[k]}</p>}
           {rows.map((r, i) => { const cls = `tr srow sm${i >= LIMIT ? ' more' : ''}${i < 6 ? ` rv d${(i % 3) + 1}` : ''}`; const body = <><span class="i"><b>{r[0]}</b>{rowNote(r) && <small>{rowNote(r)}</small>}</span><span class="pr">{/запрос/i.test(r[2]) ? '' : r[2]}</span></>; return r[3] ? <a class={cls} href={r[3]}>{body}</a> : <div class={cls}>{body}</div>; })}
           {extra > 0 && <button type="button" class="link showall" data-showall>Показать все в разделе <span class="msr">expand_more</span></button>}

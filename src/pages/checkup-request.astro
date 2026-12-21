@@ -37,7 +37,7 @@ const g5 = C('channel', 'Как с вами связаться', '', ['WhatsApp'
       </div>
 
       <div class="cq-step" data-step="1">
-        <div class="h"><span class="n">1</span><div><h3>Какая программа интересует</h3><p>Не уверены — нажмите «Не знаю».</p></div></div>
+        <div class="h"><span class="n">1</span><div><h2>Какая программа интересует</h2><p>Не уверены — нажмите «Не знаю».</p></div></div>
         <div class="pick progs" data-pick="program" data-single>
           {programs.map((p) => <button type="button" class={p.id === hot ? 'on' : ''} data-v={p.title}><span class="top"><b>{p.title}</b><span class="msr ic" aria-hidden="true">{p.id === hot ? 'check_circle' : 'radio_button_unchecked'}</span></span><span class="pz">{p.price}</span><small>{p.brief || p.sub}</small></button>)}
           <button type="button" class="unk" data-v="Не знаю — подобрать"><span class="top"><b>Не знаю</b><span class="msr ic" aria-hidden="true">help</span></span><span class="pz">помогите подобрать</span><small>Координатор предложит программу</small></button>
@@ -45,24 +45,24 @@ const g5 = C('channel', 'Как с вами связаться', '', ['WhatsApp'
       </div>
 
       <div class="cq-step" data-step="2">
-        <div class="h"><span class="n">2</span><div><h3>Формат и для кого</h3><p>Для близкого — мы позвоним вам, а не пациенту.</p></div></div>
+        <div class="h"><span class="n">2</span><div><h2>Формат и для кого</h2><p>Для близкого — мы позвоним вам, а не пациенту.</p></div></div>
         {g2.map((g) => <div class="g"><div class="lr"><b>{g.l}</b>{g.h && <small>{g.h}</small>}</div><div class="pick" data-pick={g.k} data-single>{g.vs.map((v, i) => <button type="button" class={i === g.on ? 'on' : ''} data-v={v}>{i === g.on && <span class="msr">check</span>}{v}</button>)}</div></div>)}
       </div>
 
       <div class="cq-step" data-step="3">
-        <div class="h"><span class="n">3</span><div><h3>Что важно проверить</h3><p>Можно выбрать несколько или ничего.</p></div></div>
+        <div class="h"><span class="n">3</span><div><h2>Что важно проверить</h2><p>Можно выбрать несколько или ничего.</p></div></div>
         <div class="pick goals" data-pick="goals">{goals.flat().map((g) => <button type="button" class={g === 'ЖКТ: боли, вздутие, изжога' ? 'on' : ''} data-v={g}>{g === 'ЖКТ: боли, вздутие, изжога' && <span class="msr">check</span>}{g}</button>)}</div>
         <div class="g"><label class="lr" for="cuComment"><b>Жалобы, диагнозы, что уже обследовали</b></label><textarea id="cuComment" rows="3" placeholder="Например: год назад был гастрит, беспокоит вздутие; принимаю лекарства от давления"></textarea></div>
       </div>
 
       <div class="cq-step" data-step="4">
-        <div class="h"><span class="n">4</span><div><h3>Когда удобно</h3><p>Дата ориентировочная: координатор подтвердит свободное окно.</p></div></div>
+        <div class="h"><span class="n">4</span><div><h2>Когда удобно</h2><p>Дата ориентировочная: координатор подтвердит свободное окно.</p></div></div>
         <div class="g"><label class="lr" for="cuDate"><b>Желаемая дата</b></label><span class="inp"><input id="cuDate" type="text" inputmode="numeric" maxlength="10" placeholder="12.11.2026" autocomplete="off" /><span class="msr">calendar_month</span></span></div>
         {[g4].map((g) => <div class="g"><div class="lr"><b>{g.l}</b></div><div class="pick" data-pick={g.k} data-single>{g.vs.map((v, i) => <button type="button" class={i === g.on ? 'on' : ''} data-v={v}>{i === g.on && <span class="msr">check</span>}{v}</button>)}</div></div>)}
       </div>
 
       <div class="cq-step last" data-step="5">
-        <div class="h"><span class="n">5</span><div><h3>Контакты</h3><p>Координатор свяжется в рабочее время: {SITE.hoursShort}.</p></div></div>
+        <div class="h"><span class="n">5</span><div><h2>Контакты</h2><p>Координатор свяжется в рабочее время: {SITE.hoursShort}.</p></div></div>
         <div class="r2">
           <div class="g"><label class="lr" for="cuName"><b>Имя</b><small>обязательно</small></label><span class="inp"><input id="cuName" placeholder="Как к вам обращаться" autocomplete="name" required /></span></div>
           <div class="g"><label class="lr" for="cuPhone"><b>Телефон</b><small>обязательно</small></label><span class="inp"><input id="cuPhone" placeholder="+7 ___ ___ __ __" inputmode="tel" autocomplete="tel" required /><span class="msr">call</span></span></div>
@@ -82,7 +82,7 @@ const g5 = C('channel', 'Как с вами связаться', '', ['WhatsApp'
 
     <div class="cq-done" id="cuDone" hidden>
       <span class="ok"><span class="msr">check</span></span>
-      <h3>Заявка принята</h3>
+      <h2>Заявка принята</h2>
       <p class="sub" id="cuDoneTxt"></p>
       <p>Координатор ответит в рабочее время.</p>
       <div class="cq-btns"><a class="btn btn-primary" href="#" id="cuDoneWa" rel="noopener">Продублировать в WhatsApp</a><a class="btn btn-line" href="/checkup">К программам</a></div>

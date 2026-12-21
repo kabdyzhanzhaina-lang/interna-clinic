@@ -34,12 +34,13 @@ const news = (newsFile.items || newsFile).slice(0, 4);
 ---
 <Base og="media" title="Новости и блог клиники в Алматы — статьи, видео, подкасты | Interna Clinic" description="Врачи Interna Clinic объясняют сложное простыми словами: статьи, видео, подкасты и новости клиники." active="media">
   <section class="mv3"><div class="mv3-in">
+    <h1 class="media-title">Новости и блог</h1>
     <div class="mhero rv" data-mslider>
       <div class="img">
         {slides.map((a, i) => <a class={`sl${i === 0 ? ' on' : ''}`} href={`/article/${a.id}`} aria-label={a.t}><img src={img(a.img)} alt={a.t} loading={i === 0 ? 'eager' : 'lazy'} /></a>)}
         <div class="dots">{slides.map((_, i) => <button type="button" class={i === 0 ? 'on' : ''} aria-label={`Слайд ${i + 1}`}></button>)}</div>
       </div>
-      <div class="cap">{slides.map((a, i) => <a class={`c${i === 0 ? ' on' : ''}`} href={`/article/${a.id}`}><span class="mcat">{cat(a)}</span>{i === 0 ? <h1 class="t">{a.t}</h1> : <h2 class="t">{a.t}</h2>}</a>)}</div>
+      <div class="cap">{slides.map((a, i) => <a class={`c${i === 0 ? ' on' : ''}`} href={`/article/${a.id}`}><span class="mcat">{cat(a)}</span><h2 class="t">{a.t}</h2></a>)}</div>
     </div>
 
     <div class="mgrid3">

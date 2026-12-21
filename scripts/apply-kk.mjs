@@ -200,6 +200,21 @@ for (const f of files) {
       if ((a.name === 'href' || a.name === 'action') && a.value.startsWith('/') && !ASSET.test(a.value) && !isBased(a.value) && !n.attrs.some((x) => x.name === 'data-lang-switch')) { a.value = '/kk' + (a.value === '/' ? '/' : a.value); links++; }
       if (TEXT_ATTRS.has(a.name) || (a.name === 'content' && n.nodeName === 'meta' && n.attrs.some((x) => x.name === 'name' && x.value === 'description' || x.name === 'property' && /^og:(title|description)$/.test(x.value)))) { const v = tr(a.value, page); if (v !== a.value) translated++; a.value = v; }
     }
+    // Переводим абзац целиком: в казахском после ссылки может появиться глагол.
+    if (n.nodeName === 'p' && n.childNodes.length === 3) {
+      const [before, link, after] = n.childNodes;
+      if (link.nodeName === 'a' && link.attrs.some(a => a.name === 'class' && a.value === 'service-link')) {
+        const label = link.childNodes[0];
+        const paragraph = tr(before.value + label.value + after.value, page);
+        const anchor = tr(label.value, page);
+        const pos = paragraph.indexOf(anchor);
+        if (pos < 0) throw new Error('Не найден текст ссылки: ' + page);
+        before.value = paragraph.slice(0, pos);
+        after.value = paragraph.slice(pos + anchor.length);
+        w(link);
+        return;
+      }
+    }
     (n.childNodes || []).forEach(w);
     if (n.content) w(n.content);
   };

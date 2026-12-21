@@ -118,7 +118,7 @@ body.kids .marq span{color:#FF6B4A}
 .has-dd.open .dd{opacity:1;transform:none;pointer-events:auto}
 .has-dd::after{content:"";position:absolute;left:-30px;right:-30px;top:100%;height:20px}
 .dd-col{display:flex;flex-direction:column;gap:4px}
-.dd-col h6{margin:6px 12px 8px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.dd-col h3{margin:6px 12px 8px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .dd-item{display:flex;align-items:center;gap:13px;padding:10px 12px;border-radius:var(--r-sm);transition:background .2s;color:var(--ink)}
 .dd-item:hover{background:var(--paper)}
 .dd-item:hover .itile{background:var(--blue);color:#fff;transform:scale(1.05)}
@@ -596,7 +596,7 @@ body.kids .readprog{background:linear-gradient(90deg,#FF6B4A,#FFC845)}
 .prepset .body .asub{margin-top:22px}
 .prepset .body p{font-size:15.5px;line-height:1.7;font-weight:400;margin:0 0 14px}
 .body.legal p{font-size:14.5px;line-height:1.75;font-weight:400;margin:0 0 12px;text-align:justify}
-.body.legal h4.asub{margin-top:30px;font-size:19px}
+.body.legal .asub{margin-top:30px;font-size:19px}
 .body .bh{font-family:var(--font);font-weight:600;letter-spacing:-.02em;font-size:24px;margin:32px 0 12px;line-height:1.25}
 [hidden]{display:none!important}
 .cu .ft{flex-wrap:wrap;gap:10px}.cu .ft b{white-space:nowrap;font-size:17px!important}

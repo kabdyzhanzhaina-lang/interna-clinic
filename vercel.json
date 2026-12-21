@@ -1273,12 +1273,12 @@
     },
     {
       "source": "/service/tproduct/792558353-599595341801-sutochnaya-ph-impedansomitriya",
-      "destination": "/uslugi/endoscopist/",
+      "destination": "/uslugi/ph-metr/",
       "statusCode": 301
     },
     {
       "source": "/service/tproduct/792558353-599595341801-sutochnaya-ph-impedansomitriya/",
-      "destination": "/uslugi/endoscopist/",
+      "destination": "/uslugi/ph-metr/",
       "statusCode": 301
     },
     {
@@ -2307,32 +2307,12 @@
       "statusCode": 301
     },
     {
-      "source": "/cal_inf",
-      "destination": "/contacts/",
-      "statusCode": 301
-    },
-    {
-      "source": "/cal_inf/",
-      "destination": "/contacts/",
-      "statusCode": 301
-    },
-    {
       "source": "/endo_cal",
       "destination": "/contacts/",
       "statusCode": 301
     },
     {
       "source": "/endo_cal/",
-      "destination": "/contacts/",
-      "statusCode": 301
-    },
-    {
-      "source": "/cal_nevro",
-      "destination": "/contacts/",
-      "statusCode": 301
-    },
-    {
-      "source": "/cal_nevro/",
       "destination": "/contacts/",
       "statusCode": 301
     },
@@ -2364,6 +2344,346 @@
     {
       "source": "/interna_cal_team/",
       "destination": "/doctors/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cal_nevro",
+      "destination": "/uslugi/nevro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cal_nevro/",
+      "destination": "/uslugi/nevro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558664-357427005051-uzdg-sosudov-shei",
+      "destination": "/uslugi/uzdg-head/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/792558664-357427005051-uzdg-sosudov-shei/",
+      "destination": "/uslugi/uzdg-head/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/698008011-357427005051-uzdg-sosudov-shei",
+      "destination": "/uslugi/uzdg-head/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/698008011-357427005051-uzdg-sosudov-shei/",
+      "destination": "/uslugi/uzdg-head/",
+      "statusCode": 301
+    },
+    {
+      "source": "/calculated/tproduct/695597023-761260174291-fibroskan-pecheni-selezyonki",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/calculated/tproduct/695597023-761260174291-fibroskan-pecheni-selezyonki/",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/698008011-201599776181-ehokardiografiya",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/698008011-201599776181-ehokardiografiya/",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cal_inf",
+      "destination": "/uslugi/infection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/cal_inf/",
+      "destination": "/uslugi/infection/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/698008443-897738999821-vnutrivennaya-inektsiya",
+      "destination": "/uslugi/proccab/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/698008443-897738999821-vnutrivennaya-inektsiya/",
+      "destination": "/uslugi/proccab/",
+      "statusCode": 301
+    },
+    {
+      "source": "/calculated/tproduct/695597023-784820035391-fibroskan-selezenki-dopolnitelno-k-obsle",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/calculated/tproduct/695597023-784820035391-fibroskan-selezenki-dopolnitelno-k-obsle/",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/357427005051-uzdg-sosudov-shei",
+      "destination": "/uslugi/uzdg-head/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/357427005051-uzdg-sosudov-shei/",
+      "destination": "/uslugi/uzdg-head/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/698008011-330572194971-uzdg-sosudov-nizhnih-konechnostei-arteri",
+      "destination": "/uslugi/uzdg-legs/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ultra/tproduct/698008011-330572194971-uzdg-sosudov-nizhnih-konechnostei-arteri/",
+      "destination": "/uslugi/uzdg-legs/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/551338158491-zabor-krovi",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/551338158491-zabor-krovi/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/698008443-758123919401-allergoproba-na-preparati",
+      "destination": "/uslugi/proccab/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/698008443-758123919401-allergoproba-na-preparati/",
+      "destination": "/uslugi/proccab/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/831745577281-uzi-myagkih-tkanei-odna-zona",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/service/tproduct/831745577281-uzi-myagkih-tkanei-odna-zona/",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-386297251861-uzi-kishechnika",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-386297251861-uzi-kishechnika/",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/childendo/tproduct/698011810-438982478841-shkola-diabeta-gruppovie-zanyatiya-3-dny",
+      "destination": "/kids/shkola-diabeta-dlya-detei-i-roditelei/",
+      "statusCode": 301
+    },
+    {
+      "source": "/childendo/tproduct/698011810-438982478841-shkola-diabeta-gruppovie-zanyatiya-3-dny/",
+      "destination": "/kids/shkola-diabeta-dlya-detei-i-roditelei/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hepatologist/tproduct/697937383-761260174291-fibroskan-pecheni-selezyonki",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hepatologist/tproduct/697937383-761260174291-fibroskan-pecheni-selezyonki/",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/endoscopist/tproduct/698004895-495750102481-dihatelnii-test-na-helicobacter-pylori",
+      "destination": "/service/fgds/",
+      "statusCode": 301
+    },
+    {
+      "source": "/endoscopist/tproduct/698004895-495750102481-dihatelnii-test-na-helicobacter-pylori/",
+      "destination": "/service/fgds/",
+      "statusCode": 301
+    },
+    {
+      "source": "/urologist/tproduct/698010458-204342107061-pervichnii-priem-urologa",
+      "destination": "/uslugi/urologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/urologist/tproduct/698010458-204342107061-pervichnii-priem-urologa/",
+      "destination": "/uslugi/urologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-502823683131-uzi-obp-pechen-podzheludochnaya-zheleza",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-502823683131-uzi-obp-pechen-podzheludochnaya-zheleza/",
+      "destination": "/service/ultrasound/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-802047648331-konsultatsiya-psihologapsihoterapevta",
+      "destination": "/uslugi/psychologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-802047648331-konsultatsiya-psihologapsihoterapevta/",
+      "destination": "/uslugi/psychologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hepatologist/tproduct/697937383-784820035391-fibroskan-selezenki-dopolnitelno-k-obsle",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/hepatologist/tproduct/697937383-784820035391-fibroskan-selezenki-dopolnitelno-k-obsle/",
+      "destination": "/service/fibroscan/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ginecologist/tproduct/698012337-887464780351-pervichnii-priem-ginekologa",
+      "destination": "/uslugi/ginecologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ginecologist/tproduct/698012337-887464780351-pervichnii-priem-ginekologa/",
+      "destination": "/uslugi/ginecologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ginecologist/tproduct/698012337-800051575901-provedenie-medikamentoznogo-aborta-lekar",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ginecologist/tproduct/698012337-800051575901-provedenie-medikamentoznogo-aborta-lekar/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/698014875-830419488361-diagnostika-vospalitelnih-zabolevanii-ki",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/698014875-830419488361-diagnostika-vospalitelnih-zabolevanii-ki/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/670374650-833492114921-antineitrofilnie-tsitoplazmaticheskie-an",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/670374650-833492114921-antineitrofilnie-tsitoplazmaticheskie-an/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gastroenterologist/tproduct/697936101-212347809941-pervichnii-priem-gastroenterologa",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gastroenterologist/tproduct/697936101-212347809941-pervichnii-priem-gastroenterologa/",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/670374650-406755125711-mazok-na-stepen-chistoti-s-okrashivaniem",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/670374650-406755125711-mazok-na-stepen-chistoti-s-okrashivaniem/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gematologist/tproduct/698010237-786143111771-povtornii-priem-gematologa",
+      "destination": "/uslugi/gematologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/gematologist/tproduct/698010237-786143111771-povtornii-priem-gematologa/",
+      "destination": "/uslugi/gematologist/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-129217937611-pervichnii-priem-gepatologa",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/tproduct/1-129217937611-pervichnii-priem-gepatologa/",
+      "destination": "/service/gastro/",
+      "statusCode": 301
+    },
+    {
+      "source": "/price/tproduct/670375768-174188103141-povtornii-priem-revmatologa",
+      "destination": "/uslugi/revmo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/price/tproduct/670375768-174188103141-povtornii-priem-revmatologa/",
+      "destination": "/uslugi/revmo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/698014875-295606966331-iod-v-sivorotke",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/lab/tproduct/698014875-295606966331-iod-v-sivorotke/",
+      "destination": "/prices/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-817505536361-nersesov-aleksandr-vitalevich",
+      "destination": "/doctor/nersesov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/interna_team/tproduct/699923219-817505536361-nersesov-aleksandr-vitalevich/",
+      "destination": "/doctor/nersesov/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/698008443-226180156511-vstruino-vnutrivenno-inektsiya",
+      "destination": "/uslugi/proccab/",
+      "statusCode": 301
+    },
+    {
+      "source": "/proccab/tproduct/698008443-226180156511-vstruino-vnutrivenno-inektsiya/",
+      "destination": "/uslugi/proccab/",
       "statusCode": 301
     },
     {
@@ -2417,7 +2737,7 @@
       "statusCode": 301
     },
     {
-      "source": "/tproduct/:rest(.*)",
+      "source": "/tproduct/:rest((?!1-740518224561-lyamblii-antitela-igg-k-lyambliyam-ifa/?$).*)",
       "destination": "/doctors/",
       "statusCode": 301
     },
@@ -2467,7 +2787,7 @@
       "statusCode": 301
     },
     {
-      "source": "/coloproctologist/tproduct/:rest(.*)",
+      "source": "/coloproctologist/tproduct/:rest((?!698012449-879091995841-perevyazka/?$).*)",
       "destination": "/services/",
       "statusCode": 301
     },
@@ -2502,7 +2822,7 @@
       "statusCode": 301
     },
     {
-      "source": "/:path((?!api/)[^.]*[^/.])",
+      "source": "/:path((?!api/)(?!(?:tproduct/1-740518224561-lyamblii-antitela-igg-k-lyambliyam-ifa|lab/tproduct/698014875-799104302661-gepatit-s-genotipirovanie-hcv-ptsr|lab/tproduct/670374650-146930298191-estrogeni-3-pokazatelya-v-krovi|lab/tproduct/670374650-818139180171-glikozilirovannii-gemoglobin|lab/tproduct/670374650-606613975371-bak-posev-kala-na-st-aureus-s-opredeleni|coloproctologist/tproduct/698012449-879091995841-perevyazka|lab/tproduct/670374650-954924026381-panel-allergenov-pleseni-1-mp-1-penicill|lab/tproduct/698014875-603814681271-kalii-k|lab/tproduct/698014875-816034668961-sifilis-antitela-ig-m-k-treponema-pallid|tech|ginecologist/tproduct/698012337-226766901521-perevyazka-drenirovannoi-posleoperatsion)$)[^.]*[^/.])",
       "destination": "/:path/",
       "statusCode": 301
     }
