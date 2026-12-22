@@ -449,28 +449,25 @@ async function checkSite(env) {
 }
 
 /* ошибки у посетителей: сайт присылает их на /err (без личных данных), здесь — счётчики по видам */
-const ERR_IGNORE = /^(Script error\.?|ResizeObserver loop.*|Load failed|cancelled|отменено)$/i;
+import { saveError, recentErrors } from './errors.js';
+
+function errorDetails(e) {
+  const location = e.src + (e.line ? ':' + e.line + (e.col ? ':' + e.col : '') : '');
+  const stack = [...new Set([location, ...(e.frames || [])].filter(Boolean))];
+  return [
+    stack.length && 'Файл и вызовы: ' + stack.map(x => '<code>' + esc(x) + '</code>').join('\n'),
+    e.phase && 'Загрузка страницы: ' + esc(e.phase),
+    e.ua && 'Браузер: ' + esc(e.ua.replace(/^Mozilla\/5\.0 /, '')),
+  ].filter(Boolean).join('\n');
+}
+
 async function recordError(env, body) {
-  const S = (v, n) => String(v ?? '').slice(0, n);
-  const kind = body.kind === 'form' ? 'form' : 'js', msg = S(body.msg, 300).trim(), src = S(body.src, 200).replace(/[?#].*$/, ''), line = Number(body.line) || 0;
-  if (!msg || ERR_IGNORE.test(msg) || /^(chrome|moz|safari)-extension:|^webkit-masked-url:/.test(src)) return null;
-  const errs = (await env.SETTINGS.get('errs', 'json')) || {}, now = Date.now();
-  for (const [k, e] of Object.entries(errs)) if (now - e.last > 7 * 864e5) delete errs[k];
-  const key = `${kind}|${msg}|${src}:${line}`;
-  const e = errs[key] || { kind, msg, src, line, first: now, count: 0, pages: [] };
-  if (e.count >= 50) { if (Math.random() > 0.1) return null; e.count += 9; }   // частая ошибка: считаем выборочно, чтобы не тратить записи KV
-  e.count++; e.last = now; e.ua = S(body.ua, 160);
-  const page = S(body.page, 200); if (page && !e.pages.includes(page) && e.pages.length < 5) e.pages.push(page);
-  const alert = !e.alertAt || (kind === 'form' && now - e.alertAt > 30 * 60e3);   // новая ошибка — сразу; несработавшая форма — не чаще раза в 30 минут
-  if (alert) e.alertAt = now;
-  errs[key] = e;
-  const keys = Object.keys(errs); if (keys.length > 100) keys.sort((a, b) => errs[a].last - errs[b].last).slice(0, keys.length - 100).forEach((k) => delete errs[k]);
-  await env.SETTINGS.put('errs', JSON.stringify(errs));
-  if (!alert) return null;
-  const where = `${e.pages.map(esc).join(', ') || '—'}${src ? `\nФайл: ${esc(src.replace(/^https?:\/\/[^/]+/, ''))}${line ? ':' + line : ''}` : ''}`;
-  return kind === 'form'
-    ? `🧾 <b>Форма на сайте не отправила заявку</b>\n${esc(msg)}\nСтраница: ${where}\nПосетитель увидел просьбу позвонить или написать в WhatsApp.${e.count > 1 ? `\nУже ${e.count} ${plural(e.count, 'раз', 'раза', 'раз')}.` : ''}`
-    : `🐞 <b>Новая ошибка на сайте</b>\n<code>${esc(msg)}</code>\nСтраница: ${where}\nБраузер: ${esc(e.ua.replace(/^Mozilla\/5\.0 /, ''))}`;
+  const e = await saveError(env.SETTINGS, body);
+  if (!e) return null;
+  const where = esc(e.page || '—');
+  return e.kind === 'form'
+    ? `🧾 <b>Форма на сайте не отправила заявку</b>\n${esc(e.msg)}\nСтраница: ${where}\nПосетитель увидел просьбу позвонить или написать в WhatsApp.`
+    : `🐞 <b>Ошибка на сайте</b>\n<code>${esc(e.msg)}</code>\nСтраница: ${where}\n${errorDetails(e)}`;
 }
 
 /* /status, /errors и сводка за сутки */
@@ -487,7 +484,7 @@ async function statusText(env) {
   const now = Date.now(), settings = await getSettings(env), mon = (await env.SETTINGS.get('mon', 'json')) || {};
   const pending = ((await env.SETTINGS.get('pending', 'json')) || []).length;
   const day = await leadStats(env, now - 864e5);
-  const errs = Object.values((await env.SETTINGS.get('errs', 'json')) || {}).filter((e) => now - e.last < 864e5);
+  const errs = await recentErrors(env.SETTINGS, now);
   const crm = crmTargets(settings).map((k) => CRM_NAMES[k] || k).join(' и ');
   return [
     '<b>Состояние сейчас</b>',
@@ -500,9 +497,20 @@ async function statusText(env) {
 }
 async function errorsText(env) {
   const now = Date.now();
-  const errs = Object.values((await env.SETTINGS.get('errs', 'json')) || {}).filter((e) => now - e.last < 864e5).sort((a, b) => b.count - a.count).slice(0, 8);
+  const errs = await recentErrors(env.SETTINGS, now);
   if (!errs.length) return '✅ За сутки ошибок на страницах не было.';
-  return '<b>Ошибки на страницах за сутки</b>\n' + errs.map((e) => `• ${e.kind === 'form' ? '🧾' : '🐞'} <code>${esc(e.msg.slice(0, 140))}</code> — ${e.count} ${plural(e.count, 'раз', 'раза', 'раз')}\n   ${e.pages.map(esc).join(', ')}`).join('\n');
+  let text = '<b>Ошибки на страницах за сутки</b>';
+  for (const [i, e] of errs.entries()) {
+    const details = e.kind === 'js' && e.msg.includes('indexOf') ? errorDetails(e) : '';
+    const row = `\n• ${e.kind === 'form' ? '🧾' : '🐞'} <code>${esc(e.msg.slice(0, 140))}</code> — ${e.count} ${plural(e.count, 'раз', 'раза', 'раз')}` +
+      (e.pages.length ? '\n   ' + e.pages.map(esc).join(', ') : '') + (details ? '\n' + details : '');
+    if (i >= 8 || text.length + row.length > 4000) {
+      text += '\nДругих видов ошибок: ' + (errs.length - i);
+      break;
+    }
+    text += row;
+  }
+  return text;
 }
 async function dailySummary(env) {
   const now = Date.now(), from = now - 864e5, settings = await getSettings(env);
@@ -510,7 +518,7 @@ async function dailySummary(env) {
   const pending = ((await env.SETTINGS.get('pending', 'json')) || []).length;
   const mon = (await env.SETTINGS.get('mon', 'json')) || {};
   const inc = (mon.incidents || []).filter((x) => x.until >= from), downMin = inc.reduce((a, x) => a + Math.round((x.until - Math.max(x.since, from)) / 60e3), 0);
-  const errs = Object.values((await env.SETTINGS.get('errs', 'json')) || {}).filter((e) => e.last >= from);
+  const errs = await recentErrors(env.SETTINGS, now);
   const fresh = errs.filter((e) => e.first >= from);
   const crm = crmTargets(settings).map((k) => CRM_NAMES[k] || k).join(' и ');
   return tgSend(env, [
