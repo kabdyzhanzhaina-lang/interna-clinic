@@ -12,7 +12,7 @@ export const ANALYTICS = {
   ymId: import.meta.env.PUBLIC_YM_ID || '90942940',
   bitrixCallTracker: 'https://cdn-ru.bitrix24.kz/b23661218/crm/tag/call.tracker.js',
   googleVerification: ['8qb1LqzKVkwGmNMx48FdFZHq2jLU05uCNfLuCEbnxgY', 'K4J8_qjNrPXoqi03CmHR_-OXBoZOSUDUg4-SZngFs-g'],
-  yandexVerification: ['18b49460fb448a0d'], // Яндекс Вебмастер, meta-тег (аккаунт Yume, добавлен 15.12.2026)
+  yandexVerification: ['18b49460fb448a0d', 'e18d9a253232fc1d'], // Яндекс Вебмастер, meta-теги: аккаунт Yume (15.12.2026), код от клиента (23.12.2026)
 };
 
 /** Ключ картинки из данных прототипа → путь в public/images */
