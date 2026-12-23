@@ -37,6 +37,15 @@ test('фильтр только для нужного скрипта и ошиб
   assert.ok(await saveError(kv,{...noise,src:'/site.js'},now));
   assert.ok(await saveError(kv,{...noise,msg:'other'},now));
 });
+test('скрипт робота поверх страницы отсеивается, похожие ошибки сайта — нет', async () => {
+  const robot = {kind:'js',msg:'Uncaught TypeError: self.scp54zhe3o is not a function',src:'https://internaclinic.kz/service/endo/',line:1,col:66,page:'/service/endo/'};
+  const kv = storage({a:{...robot,first:1,last:now,count:3,pages:['/']}});
+  assert.equal(await saveError(kv,robot,now),null);
+  assert.deepEqual(await recentErrors(kv,now),[]);
+  for (const real of [{col:4600},{line:63},{src:'https://internaclinic.kz/scripts/site.js'},
+    {msg:'Uncaught TypeError: self.openModal is not a function'},{msg:'Uncaught TypeError: e.target.closest is not a function'}])
+    assert.ok(await saveError(storage(),{...robot,...real},now),JSON.stringify(real));
+});
 test('старые счётчики не суммируются целиком за несколько дней', async () => {
   const kv = storage({a:{...bug,first:1,last:now-100,count:23,pages:['/old/']}});
   await saveError(kv,bug,now);

@@ -1,9 +1,13 @@
 // Отдельный ключ на событие: одновременные записи не перетирают общий счётчик.
 const DAY = 86400000;
 const PREFIX = 'err-event:';
-const ignored = e => e.kind === 'js' &&
+// Скрипт робота, запущенный поверх страницы: случайное имя функции (буквы и цифры) и место
+// в самом начале HTML, где у нас только <meta> (первый <script> — дальше 2000-го символа).
+const injected = e => /\bself\.(?=[a-z_]*\d)[a-z0-9_]{8,} is not a function$/i.test(e.msg) &&
+  e.line === 1 && e.col > 0 && e.col <= 200 && /^https?:\/\/[^/]+\/(?:.*\/)?$/.test(e.src);
+const ignored = e => e.kind === 'js' && (injected(e) ||
   /^iabjs:\/\/navigation_performance_logger_android\/?$/i.test(e.src) &&
-  /Error invoking postMessage: Java object is gone/.test(e.msg);
+  /Error invoking postMessage: Java object is gone/.test(e.msg));
 const identity = e => JSON.stringify([e.kind, e.msg, e.src, e.line]);
 const clean = (v, n) => String(v ?? '').replace(/[\r\n]/g, ' ').slice(0, n);
 const pos = v => Number.isSafeInteger(v) && v > 0 ? v : 0;
