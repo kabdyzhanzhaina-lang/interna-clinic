@@ -46,6 +46,17 @@ test('скрипт робота поверх страницы отсеивает
     {msg:'Uncaught TypeError: self.openModal is not a function'},{msg:'Uncaught TypeError: e.target.closest is not a function'}])
     assert.ok(await saveError(storage(),{...robot,...real},now),JSON.stringify(real));
 });
+test('скрипт Instagram на iPhone отсеивается, остальные ошибки оттуда — нет', async () => {
+  const insta = {kind:'js',msg:"TypeError: undefined is not an object (evaluating 'window.webkit.messageHandlers')",src:'https://internaclinic.kz/kids/pediatr/',line:1,col:724,page:'/kids/pediatr/',
+    ua:'(iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22F76 Instagram 412.0.0.17.89 (iPhone15,3; iOS 18_5; ru_RU)'};
+  const kv = storage({a:{...insta,first:1,last:now,count:3,pages:['/']}});
+  assert.equal(await saveError(kv,insta,now),null);
+  assert.deepEqual(await recentErrors(kv,now),[]);
+  for (const real of [{msg:"TypeError: undefined is not an object (evaluating 'a.style')"},{src:'https://internaclinic.kz/scripts/site.js'},
+    {ua:'(iPhone; CPU iPhone OS 18_5 like Mac OS X) Version/18.5 Mobile/15E148 Safari/604.1'}])
+    assert.ok(await saveError(storage(),{...insta,...real},now),JSON.stringify(real));
+  assert.ok(await saveError(storage(),{...insta,kind:'form',msg:'Заявка не отправилась'},now));
+});
 test('старые счётчики не суммируются целиком за несколько дней', async () => {
   const kv = storage({a:{...bug,first:1,last:now-100,count:23,pages:['/old/']}});
   await saveError(kv,bug,now);

@@ -5,7 +5,10 @@ const PREFIX = 'err-event:';
 // в самом начале HTML, где у нас только <meta> (первый <script> — дальше 2000-го символа).
 const injected = e => /\bself\.(?=[a-z_]*\d)[a-z0-9_]{8,} is not a function$/i.test(e.msg) &&
   e.line === 1 && e.col > 0 && e.col <= 200 && /^https?:\/\/[^/]+\/(?:.*\/)?$/.test(e.src);
-const ignored = e => e.kind === 'js' && (injected(e) ||
+// Служебный скрипт встроенного браузера Instagram/Facebook на iPhone: нет связи с приложением.
+const inApp = e => /undefined is not an object \(evaluating 'window\.webkit\.messageHandlers/.test(e.msg) &&
+  /Instagram|FBAN|FBAV/.test(e.ua) && /^https?:\/\/[^/]+\/(?:.*\/)?$/.test(e.src);
+const ignored = e => e.kind === 'js' && (injected(e) || inApp(e) ||
   /^iabjs:\/\/navigation_performance_logger_android\/?$/i.test(e.src) &&
   /Error invoking postMessage: Java object is gone/.test(e.msg));
 const identity = e => JSON.stringify([e.kind, e.msg, e.src, e.line]);
