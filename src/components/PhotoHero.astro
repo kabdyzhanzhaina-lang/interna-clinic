@@ -1,9 +1,10 @@
 ---
 // Фото-хиро (макеты 03/06/09/13/19): фото во всю ширину, затемнение, айбрау, H1 72, подзаголовок и две белые кнопки по центру
 import { img } from '../lib/site.js';
-interface Props { image: string; eyebrow?: string; title: string; sub?: string; wide?: boolean; pos?: string; dim?: boolean; tall?: boolean; }
+interface Props { image: string; eyebrow?: string; title: string; tag?: string; sub?: string; wide?: boolean; pos?: string; dim?: boolean; tall?: boolean; }
+// tag — рекламная фраза обычным текстом под H1 (в H1 — название услуги и город, ТЗ SEO)
 // pos — фокус кадра на узком экране (люди на широких хиро-кадрах стоят справа, слева студийный фон под текст)
-const { image, eyebrow, title, sub, wide = false, pos, dim = false, tall = false } = Astro.props;
+const { image, eyebrow, title, tag, sub, wide = false, pos, dim = false, tall = false } = Astro.props;
 const src = image.startsWith('/') ? image : img(image);
 ---
 <section class={`photohero${wide ? ' wide' : ''}${dim ? ' dim' : ''}${tall ? ' tall' : ''}`}>
@@ -11,6 +12,7 @@ const src = image.startsWith('/') ? image : img(image);
   <div class="in">
     {eyebrow && <p class="eb rise d1">{eyebrow}</p>}
     <h1 class="rise d1" set:html={title} />
+    {tag && <p class="hero-tag rise d2" set:html={tag} />}
     {sub && <p class="sub rise d2" set:html={sub} />}
     <div class="btns rise d3"><slot /></div>
   </div>

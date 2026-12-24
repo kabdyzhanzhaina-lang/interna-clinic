@@ -13,7 +13,8 @@ import prices from '../data/prices.json';
 const minPrice = (rows) => `от ${Math.min(...rows.map((r) => +String(typeof r === 'string' ? r : r[2]).replace(/[^\d]/g, '')).filter(Boolean)).toLocaleString('ru-RU').replace(/[\u00a0\u202f,]/g, ' ')} ₸`;
 const svc = (k, t = services[k].t) => [`/service/${k}`, services[k].icon, t, services[k].cat, services[k].price];
 const MENU = [
-  svc('gastro'), svc('colonoscopy'), svc('fgds'), svc('ultrasound'), svc('fibroscan'), svc('endo', 'Профильные специалисты'),
+  svc('gastro'), svc('colonoscopy'), svc('fgds', 'ФГДС (ЭГДС)'), svc('ultrasound'), svc('fibroscan'), svc('endo'),
+  ['/services', 'stethoscope', 'Профильные специалисты', 'Приём врача', ''],
   ['/kids', 'pediatrics', 'Interna KIDS', 'Для детей', minPrice(Object.entries(prices).filter(([k]) => /детского|педиатра/.test(k)).flatMap(([, v]) => v).filter((r) => /^При[её]м/.test(r[0])))],
   ['/checkup', 'checklist', 'Check-up центр', 'Программы обследования', minPrice(checkups.programs.map((x) => x.price))],
   ['/uslugi/station', 'local_hospital', 'Лечебный стационар', 'Палаты и наблюдение', minPrice(prices['Услуги стационара без учёта медикаментов'].filter((r) => /^Пребывание/.test(r[0])))],
@@ -104,7 +105,7 @@ if(window.TRACK){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new D
                   <div class="dd-intro"><p class="kicker">Направления</p><h2>Услуги</h2><p>Диагностика и лечение ЖКТ, печени и эндокринной системы. Приём и обследование — в одной клинике.</p><a class="link" href="/services">Все услуги и цены <span class="msr ai">arrow_forward</span></a><div class="dd-info"><span><span class="msr">location_on</span>{SITE.address}</span><span><span class="msr">schedule</span>{SITE.hoursShort}</span></div></div>
                   <div class="dd-col"><h3>Направления</h3>
                     {MENU.map(([href, ic, t, cat, price]) => (
-                      <a class="dd-item" href={href}><span class="itile"><span class="msr">{ic}</span></span><span><b>{t}</b><small>{cat}</small></span><span class="price">{price}</span><span class="msr ai">arrow_outward</span></a>
+                      <a class="dd-item" href={href}><span class="itile"><span class="msr">{ic}</span></span><span><b>{t}</b><small>{cat}</small></span>{price && <span class="price">{price}</span>}<span class="msr ai">arrow_outward</span></a>
                     ))}
                   </div>
                   <div class="dd-side">
@@ -189,7 +190,7 @@ if(window.TRACK){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new D
           <div><p class="fh">Пациентам</p><a href="#" data-book>Записаться онлайн</a><a href="/patient">Гид пациента</a><a href="/prepare">Подготовка к исследованиям</a><a href="/promo">Акции</a><a href="/faq">Вопросы и ответы</a><a href="/reviews">Отзывы</a></div>
           <div><p class="fh">Услуги</p><a href="/service/colonoscopy">Эндоскопия</a><a href="/service/gastro">Гастроэнтерология</a><a href="/service/fibroscan">Гепатология</a><a href="/service/ultrasound">УЗИ и диагностика</a><a href="/checkup">Check-up программы</a><a href="/uslugi/station">Стационар</a><a href="/kids">Interna KIDS</a><a href="/kids/shkola-diabeta-dlya-detei-i-roditelei">Школы для пациентов</a></div>
           <div><p class="fh">Клиника</p><a href="/about">О клинике</a><a href="/doctors">Врачи</a><a href="/about#equip">Оборудование</a><a href="/prices">Цены</a><a href="/contacts">Контакты</a><a href="/vacancies">Вакансии</a></div>
-          <div><p class="fh">Новости и блог</p><a href="/media">Статьи</a><a href="/media?t=video">Видео</a><a href="/media?t=podcast">Подкасты</a><a href="/news">Новости и события</a><a href="/media?t=press">Пресса о нас</a></div>
+          <div><p class="fh"><a href="/media">Блог</a></p><a href="/media">Статьи</a><a href="/media?t=video">Видео</a><a href="/media?t=podcast">Подкасты</a><a href="/media?t=press">Пресса о нас</a><p class="fh fh2"><a href="/news">Новости</a></p></div>
         </div>
         <div class="flinks">
           <a href="#" data-book>Записаться на приём<span class="msr">arrow_forward</span></a>

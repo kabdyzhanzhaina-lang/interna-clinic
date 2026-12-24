@@ -12,6 +12,8 @@ import Faq from '../../components/Faq.astro';
 import Accordion from '../../components/Accordion.astro';
 import Cta from '../../components/Cta.astro';
 import ProfMemo from '../../components/ProfMemo.astro';
+import RelCards from '../../components/RelCards.astro';
+import { resolve } from '../../lib/links.js';
 import services from '../../data/services.json';
 import doctorsFile from '../../data/doctors.json';
 import promosFile from '../../data/promos.json';
@@ -40,15 +42,14 @@ const specs = s.equip.specs || [];
 // Подготовка (макет Prep): короткие шаги из данных услуги, полная памятка — на /prepare#id
 const prep = s.prep;
 // Связанные услуги (макет Related): три карточки по полю related
-const related = (s.related || []).map((k) => [k, services[k]]).filter(([, x]) => x).slice(0, 3);
+const related = (s.related || []).filter((k) => services[k]).slice(0, 3).map((k) => resolve(`/service/${k}`));
 // Акция, в которую входит услуга: карточка рядом с ценами (комбо «ЭГДС + видеоколоноскопия» — на обеих страницах)
 const promoKey = { colonoscopy: /колоноскоп/i, fgds: /ЭГДС/ }[slug];
 const promo = promoKey && activePromos(promosFile.items).find((p) => promoKey.test(p.t));
-const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагностика': 'Диагностика', 'Приём': 'Консультации' };
 ---
-<Base og="services" title={s.title || `${s.h1} — цена, запись | Interna Clinic`} description={s.sub} active="services" jsonld={jsonld}>
-  {/* heroImg — отдельный широкий кадр для хиро (s.img остаётся для карточек); heroEb/heroT/heroSub — свой заголовок хиро (страница эндокринолога посвящена междисциплинарному подходу — просьба клиники) */}
-  <PhotoHero image={s.heroImg || s.img} pos={s.heroPos} eyebrow={s.heroEb || s.cat} title={s.heroT || s.t} sub={s.heroSub || s.sub}>
+<Base og="services" title={s.title || `${s.h1} — цена, запись | Interna Clinic`} description={s.description || s.sub} active="services" jsonld={jsonld}>
+  {/* heroImg — отдельный широкий кадр для хиро (s.img остаётся для карточек); seoH1 — H1 с названием услуги и городом (ТЗ SEO), тогда heroT выводится под ним обычным текстом; heroEb/heroT/heroSub — свой заголовок хиро (страница эндокринолога посвящена междисциплинарному подходу — просьба клиники) */}
+  <PhotoHero image={s.heroImg || s.img} pos={s.heroPos} eyebrow={s.heroEb || s.cat} title={s.seoH1 || s.heroT || s.t} tag={s.seoH1 && s.heroT} sub={s.heroSub || s.sub}>
     <button class="btn btn-white" data-book data-svc={s.t}>Записаться</button><a class="btn btn-ghost" href="#price">Цены и подготовка</a>
   </PhotoHero>
   <SubNav items={[['Обзор', '#overview'], ['Показания', '#indications'], ['Как проходит', '#how'], ...(prep ? [['Подготовка', '#prep']] : []), ['Врачи', '#docs'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
@@ -125,14 +126,7 @@ const catShort = { 'Эндоскопия': 'Эндоскопия', 'Диагно
     <div class="main" id="faq"><Faq items={s.faq} /></div>
   </div></div></section>
 
-  {related.length > 0 && <section id="related" style="padding:0 0 96px"><div class="shell">
-    <SecHead eyebrow="Связанные услуги" title="Часто проходят вместе" link={['Все услуги', '/services']} />
-    <div class="relcards">{related.map(([k, x], i) => <a class={`relcard rv d${i + 1}`} href={`/service/${k}`}>
-      <span class="top"><span class="tile"><span class="msr">{x.icon}</span></span><span class="i"><b>{x.t}</b><small>{catShort[x.cat] || x.cat}</small></span></span>
-      <span class="d">{x.short}</span>
-      <span class="bot"><span class="pr">{/^от/i.test(x.price) ? x.price : `от ${x.price}`}</span><span class="msr">arrow_outward</span></span>
-    </a>)}</div>
-  </div></section>}
+  <RelCards items={related} />
 
   <Cta title={s.ctaT || w[2]} text={s.ctaText || 'Позвоните или оставьте заявку — администратор подберёт время.'} svc={s.t} />
 </Base>

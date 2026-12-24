@@ -1,0 +1,328 @@
+{
+ "related": {
+  "allergy": [
+   "/uslugi/derma",
+   "/uslugi/parasite"
+  ],
+  "baloon": [
+   "/uslugi/diet",
+   "/uslugi/sedation",
+   "/uslugi/inbody"
+  ],
+  "biopsia": [
+   "/uslugi/surgeon",
+   "/uslugi/endoscopist"
+  ],
+  "capsule": [
+   "/uslugi/endoscopist",
+   "/uslugi/ph-metr"
+  ],
+  "cardio_dia": [
+   "/uslugi/cardiologist",
+   "/uslugi/ultra"
+  ],
+  "cardiologist": [
+   "/uslugi/cardio_dia",
+   "/uslugi/uzdg-legs",
+   "/uslugi/uzdg-head"
+  ],
+  "derma": [
+   "/uslugi/allergy",
+   "/uslugi/surgeon"
+  ],
+  "diet": [
+   "/uslugi/inbody",
+   "/uslugi/baloon",
+   "/uslugi/psychologist"
+  ],
+  "endoscopist": [
+   "/uslugi/sedation",
+   "/uslugi/capsule",
+   "/uslugi/ph-metr",
+   "/uslugi/biopsia"
+  ],
+  "gematologist": [
+   "/uslugi/infection",
+   "/uslugi/proccab"
+  ],
+  "ginecologist": [
+   "/uslugi/urologist",
+   "/uslugi/biopsia"
+  ],
+  "inbody": [
+   "/uslugi/diet",
+   "/uslugi/cardiologist"
+  ],
+  "infection": [
+   "/uslugi/parasite",
+   "/uslugi/gematologist"
+  ],
+  "nefro": [
+   "/uslugi/urologist",
+   "/uslugi/cardiologist"
+  ],
+  "nevro": [
+   "/uslugi/uzdg-head",
+   "/uslugi/psychologist",
+   "/uslugi/revmo"
+  ],
+  "parasite": [
+   "/uslugi/infection",
+   "/uslugi/allergy"
+  ],
+  "ph-metr": [
+   "/uslugi/endoscopist",
+   "/uslugi/capsule"
+  ],
+  "proccab": [
+   "/uslugi/station",
+   "/uslugi/allergy"
+  ],
+  "psychologist": [
+   "/uslugi/nevro",
+   "/uslugi/diet"
+  ],
+  "revmo": [
+   "/uslugi/nevro",
+   "/uslugi/nefro"
+  ],
+  "sedation": [
+   "/uslugi/endoscopist",
+   "/uslugi/station"
+  ],
+  "station": [
+   "/uslugi/proccab",
+   "/uslugi/revmo"
+  ],
+  "surgeon": [
+   "/uslugi/station",
+   "/uslugi/proccab",
+   "/uslugi/derma"
+  ],
+  "ultra": [
+   "/uslugi/uzdg-head",
+   "/uslugi/uzdg-legs",
+   "/uslugi/ginecologist"
+  ],
+  "urologist": [
+   "/uslugi/nefro",
+   "/uslugi/ginecologist"
+  ],
+  "uzdg-head": [
+   "/uslugi/nevro",
+   "/uslugi/ultra",
+   "/uslugi/uzdg-legs"
+  ],
+  "uzdg-legs": [
+   "/uslugi/surgeon",
+   "/uslugi/ultra",
+   "/uslugi/cardio_dia"
+  ]
+ },
+ "doctors": {
+  "abdrakhmanov": [
+   "/kids/detskii-gastroenterolog"
+  ],
+  "abdullaeva-gulzuhram-umarzhanovna": [
+   "/service/gastro"
+  ],
+  "abdykadyrov-mazhit-kulikovich": [
+   "/service/colonoscopy",
+   "/service/fgds",
+   "/uslugi/biopsia",
+   "/uslugi/capsule",
+   "/uslugi/endoscopist",
+   "/uslugi/ph-metr"
+  ],
+  "aznabakieva-malika-malikovna": [
+   "/service/gastro"
+  ],
+  "akanova": [
+   "/uslugi/cardio_dia",
+   "/uslugi/cardiologist"
+  ],
+  "akbar-arailym": [
+   "/service/gastro"
+  ],
+  "alibaeva-laura-abdisattarovna": [
+   "/service/ultrasound"
+  ],
+  "anuarbekova-zhanna-nurdauletovna": [
+   "/service/ultrasound"
+  ],
+  "aralbek-kamshat": [
+   "/uslugi/psychologist"
+  ],
+  "ashimova-nazugum-adilzhanovna": [
+   "/kids/detskii-fibroskan",
+   "/service/fibroscan",
+   "/service/gastro"
+  ],
+  "ayupova-venera-samatovna": [
+   "/service/gastro"
+  ],
+  "baev": [
+   "/uslugi/derma"
+  ],
+  "begedaeva-madina-muratovna": [
+   "/service/fibroscan",
+   "/service/gastro"
+  ],
+  "bek-erenaiip-samatovich": [
+   "/service/colonoscopy",
+   "/service/fgds",
+   "/uslugi/biopsia",
+   "/uslugi/capsule",
+   "/uslugi/endoscopist",
+   "/uslugi/ph-metr"
+  ],
+  "bektar-nazim-maratizi": [
+   "/kids/detskii-dietolog",
+   "/kids/pediatr",
+   "/uslugi/diet"
+  ],
+  "grushevskii-vitalii-evgenevich": [
+   "/service/ultrasound"
+  ],
+  "dospanova-alina-askarovna": [
+   "/service/ultrasound"
+  ],
+  "erdalieva-laura-kerimbaevna": [
+   "/service/colonoscopy",
+   "/service/fgds",
+   "/uslugi/baloon",
+   "/uslugi/biopsia",
+   "/uslugi/capsule",
+   "/uslugi/endoscopist",
+   "/uslugi/ph-metr"
+  ],
+  "espotaeva-arina-sakenovna": [
+   "/uslugi/nefro"
+  ],
+  "ibragimov-ruslan": [
+   "/uslugi/urologist"
+  ],
+  "ismagulova-muldir-alibekovna": [
+   "/service/endo"
+  ],
+  "ismailova": [
+   "/kids/detskii-ginekolog",
+   "/uslugi/ginecologist"
+  ],
+  "ismailova-sholpan-mazhitovna": [
+   "/service/ultrasound"
+  ],
+  "karieva": [
+   "/service/gastro"
+  ],
+  "kasymova": [
+   "/kids/detskii-allergolog",
+   "/uslugi/allergy"
+  ],
+  "klipa-yuliya": [
+   "/service/colonoscopy",
+   "/service/fgds",
+   "/service/gastro"
+  ],
+  "kolpakova": [
+   "/kids/detskii-dietolog",
+   "/uslugi/diet"
+  ],
+  "kontorshchikov": [
+   "/kids/egds",
+   "/kids/kapsulnaya-endoskopiya-u-detei-v-interna",
+   "/kids/kolonoskopiya",
+   "/kids/ph-impedansometriya-u-detei-v-interna-ki",
+   "/service/colonoscopy",
+   "/service/fgds",
+   "/uslugi/baloon",
+   "/uslugi/biopsia",
+   "/uslugi/capsule",
+   "/uslugi/endoscopist",
+   "/uslugi/ph-metr"
+  ],
+  "kuptsova-aleksandra-abdrashitovna": [
+   "/kids/detskii-infektsionist",
+   "/uslugi/infection"
+  ],
+  "leonovich-tatyana-nikolaevna": [
+   "/kids/detskii-kardiolog",
+   "/service/ultrasound",
+   "/uslugi/cardio_dia",
+   "/uslugi/cardiologist"
+  ],
+  "madenova": [
+   "/service/gastro"
+  ],
+  "markelova-anna-mihailovna": [
+   "/service/ultrasound"
+  ],
+  "moldahmetova-gulnar-alihanovna": [
+   "/uslugi/nevro"
+  ],
+  "nersesov": [
+   "/service/gastro"
+  ],
+  "omar": [
+   "/kids/detskii-endokrinolog",
+   "/kids/shkola-diabeta-dlya-detei-i-roditelei",
+   "/service/endo"
+  ],
+  "ospanova-aleksandra-olegovna": [
+   "/kids/detskii-gematolog",
+   "/uslugi/gematologist"
+  ],
+  "raisova": [
+   "/service/endo"
+  ],
+  "rahmatalieva-muhaiya-nuralievna": [
+   "/service/gastro"
+  ],
+  "sadirova-erkezhan-kaimzhanovna": [
+   "/service/gastro"
+  ],
+  "toktarova-perizat-erkinovna": [
+   "/service/gastro"
+  ],
+  "usenova-tahmina-rustamovna": [
+   "/kids/detskii-gastroenterolog"
+  ],
+  "khabibullina-dina-albertovna": [
+   "/kids/detskii-endokrinolog"
+  ],
+  "hozhahmedova-moldr-kaldibekovna": [
+   "/service/gastro"
+  ],
+  "shamshidinova": [
+   "/service/gastro"
+  ],
+  "oirbaeva-nazira-bzhamiizi": [
+   "/service/gastro"
+  ],
+  "uantai-elmira-kirgizbaevna": [
+   "/service/gastro"
+  ]
+ },
+ "articles": {
+  "videokapsulnaya-endoskopiya": [
+   "/uslugi/capsule"
+  ],
+  "bariatriya": [
+   "/uslugi/baloon"
+  ],
+  "o-kazahstanskoi-meditsine-nersesov-aleks": [
+   "/doctor/nersesov",
+   "/service/gastro"
+  ],
+  "o-kazahstanskoi-meditsine-raisova-aigul": [
+   "/doctor/raisova",
+   "/service/endo"
+  ],
+  "rak-molochnoi-zhelezi": [
+   "/checkup"
+  ],
+  "rak-ne-prigovor": [
+   "/checkup"
+  ]
+ }
+}

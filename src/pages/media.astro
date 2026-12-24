@@ -1,10 +1,9 @@
 ---
 // Медиацентр (макет 14): колонка 1040 по центру — слайдер-хиро 1040×520, сетка из трёх колонок по 328
-// с фото разной высоты, карточка «Новости» в третьей колонке, ряд из четырёх материалов 239, «показать ещё».
+// с фото разной высоты (новости — только в /news, ТЗ SEO), ряд из четырёх материалов 239, «показать ещё».
 // Категории капсом 10–11px, заголовки 18/300 по центру. Анимации: автослайдер хиро, reveal колонок, зум фото при наведении.
 import Base from '../layouts/Base.astro';
 import { ALL_MEDIA, fmtDate } from '../lib/media.js';
-import newsFile from '../data/news.json';
 import { img } from '../lib/site.js';
 
 const byId = (id) => ALL_MEDIA.find((a) => a.id === id);
@@ -23,18 +22,17 @@ const kind = (a) => a.tag.split(' ')[0];
 const COLS = [
   [['chto-delat-pri-vzdutii-zhivota-simptomi', 420], ['rak-molochnoi-zhelezi', 328], ['bariatriya', 420]],
   [['insulinorezistentnost-skritaya-ugroza-ra', 328], ['kak-perezhit-utratu-blizkih', 480], ['chto-takoe-dispepsiya-pochemu-voznikaet', 328]],
-  [['videokapsulnaya-endoskopiya', 328], ['meditsina-kak-vizov', 420]],
+  [['videokapsulnaya-endoskopiya', 328], ['meditsina-kak-vizov', 420], ['o-kazahstanskoi-meditsine-nersesov-aleks', 328]],
 ];
 const ROW2 = ['o-kazahstanskoi-meditsine-raisova-aigul', 'o-kazahstanskoi-meditsine-nurgozhin-talg', 'o-kazahstanskoi-meditsine-lokshin-vyache', 'rak-ne-prigovor'];
 const heroIds = ['o-kazahstanskoi-meditsine-nersesov-aleks', 'meditsina-kak-vizov', 'kak-perezhit-utratu-blizkih', 'videokapsulnaya-endoskopiya', 'rak-molochnoi-zhelezi'];
 const slides = heroIds.map(byId).filter(Boolean);
 const used = new Set([...COLS.flat().map((x) => x[0]), ...ROW2, heroIds[0]]);
 const more = ALL_MEDIA.filter((a) => !used.has(a.id)); // материалы сверх макета — под «показать ещё»
-const news = (newsFile.items || newsFile).slice(0, 4);
 ---
-<Base og="media" title="Новости и блог клиники в Алматы — статьи, видео, подкасты | Interna Clinic" description="Врачи Interna Clinic объясняют сложное простыми словами: статьи, видео, подкасты и новости клиники." active="media">
+<Base og="media" title="Медицинский блог Interna Clinic | Статьи, видео и подкасты" description="Читайте статьи о пищеварении и методах диагностики, смотрите интервью с врачами и слушайте подкасты о медицине Казахстана." active="media">
   <section class="mv3"><div class="mv3-in">
-    <h1 class="media-title">Новости и блог</h1>
+    <h1 class="media-title">Блог клиники</h1>
     <div class="mhero rv" data-mslider>
       <div class="img">
         {slides.map((a, i) => <a class={`sl${i === 0 ? ' on' : ''}`} href={`/article/${a.id}`} aria-label={a.t}><img src={img(a.img)} alt={a.t} loading={i === 0 ? 'eager' : 'lazy'} /></a>)}
@@ -45,11 +43,6 @@ const news = (newsFile.items || newsFile).slice(0, 4);
 
     <div class="mgrid3">
       {COLS.map((col, ci) => <div class={`col rv d${ci + 1}`}>
-        {ci === 2 && <div class="newscard">
-          <span class="h">Новости</span>
-          {news.map((n) => <><a class="n" href={n.link || '/news'}>{n.title}</a><i class="ln"></i></>)}
-          <a class="m" href="/news">все новости →</a>
-        </div>}
         {col.map(([id, h]) => { const a = byId(id); return a && <a class="item" href={`/article/${a.id}`} data-kind={kind(a)}><span class="img" style={`height:${h}px`}><img src={img(a.img)} alt={a.t} loading="lazy" /></span><span class="mcat">{cat(a)}</span><b class="t">{a.t}</b></a>; })}
       </div>)}
     </div>

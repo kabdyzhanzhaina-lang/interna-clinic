@@ -8,6 +8,9 @@ import SecHead from '../../components/SecHead.astro';
 import Steps from '../../components/Steps.astro';
 import Faq from '../../components/Faq.astro';
 import Cta from '../../components/Cta.astro';
+import RelCards from '../../components/RelCards.astro';
+import { relatedOf } from '../../lib/links.js';
+import extra from '../../data/services_extra.json';
 import prices from '../../data/prices.json';
 import { img } from '../../lib/site.js';
 const PK = 'Услуги стационара без учёта медикаментов';
@@ -26,7 +29,7 @@ const faq = [
 ];
 ---
 <Base og="services" title="Платный стационар в Алматы — круглосуточно, с госпитализацией | Interna Clinic" description="Платный стационар в Алматы: лечебный стационар Interna Clinic, лечение под круглосуточным наблюдением врачей, от 25 000 ₸ за сутки. Запись онлайн." active="services">
-  <PhotoHero image="building" eyebrow="Стационар" title="Лечебный стационар" sub="Лечение заболеваний внутренних органов по индивидуальному плану под круглосуточным наблюдением медицинской команды.">
+  <PhotoHero image="building" eyebrow="Стационар" title={extra.station.seoH1} sub="Лечение заболеваний внутренних органов по индивидуальному плану под круглосуточным наблюдением медицинской команды.">
     <button class="btn btn-white" data-book data-svc="Стационар">Записаться</button><a class="btn btn-ghost" href="#price">Цены</a>
   </PhotoHero>
   <SubNav items={[['Кого лечим', '#lechebnyi'], ['Кто наблюдает', '#team'], ['Как проходит', '#how'], ['Цены', '#price'], ['Вопросы', '#faq']]} />
@@ -64,6 +67,8 @@ const faq = [
     </div>
     <div class="main" id="faq"><Faq items={faq} /></div>
   </div></div></section>
+
+  <RelCards items={relatedOf('station')} />
 
   <Cta title="Запишитесь в стационар" text="Позвоните или оставьте заявку — администратор ответит на вопросы и согласует время госпитализации." svc="Стационар" />
 </Base>

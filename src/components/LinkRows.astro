@@ -1,0 +1,6 @@
+---
+// Список ссылок строками: «Услуги врача» на странице врача и «По теме» в статьях
+interface Props { items: { href: string; t: string; icon: string; cat?: string }[]; }
+const { items } = Astro.props;
+---
+<div class="lrows">{items.map((x) => <a href={x.href}><span class="msr">{x.icon}</span><span class="i"><b>{x.t}</b>{x.cat && <small>{x.cat}</small>}</span><span class="msr ai">arrow_forward</span></a>)}</div>

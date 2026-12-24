@@ -6,6 +6,8 @@ import SubNav from '../../components/SubNav.astro';
 import DocRow from '../../components/DocRow.astro';
 import Cta from '../../components/Cta.astro';
 import ProfMemo from '../../components/ProfMemo.astro';
+import LinkRows from '../../components/LinkRows.astro';
+import { doctorServices } from '../../lib/links.js';
 import doctorsFile from '../../data/doctors.json';
 import reviewsFile from '../../data/reviews.json';
 import prices from '../../data/prices.json';
@@ -17,6 +19,7 @@ export function getStaticPaths() { return doctorsFile.items.filter((d) => !d.hid
 const d0 = doctors.find((x) => x.id === Astro.params.id);
 const d = { ...d0, tags: (d0.tags || []).filter((t) => t && t.trim() && !units(d0).includes(t)), exp: d0.exp || "", price: d0.price || "", bio: d0.bio || "", r: d0.r || "Врач" };
 const seo = doctorSeo(d);
+const svcLinks = doctorServices(d.id);
 const rel = doctors.filter((x) => x.cat === d.cat && x.id !== d.id).slice(0, 3);
 const [surname, ...rest] = d.n.split(' ');
 const short = `${surname} ${rest.filter(Boolean).map((w) => w[0] + '.').join(' ')}`;
@@ -87,6 +90,7 @@ const bookLabel = isProf ? 'Записаться к профессору' : 'З�
       </div>}
     </div>
     <aside class="dside">
+      {svcLinks.length > 0 && <div class="pcard p28 rv" id="services"><p class="kicker">Услуги врача</p><LinkRows items={svcLinks} /></div>}
       {priceRows.length > 0 && <div class="pcard p28 rv" id="price"><p class="kicker">Другие услуги врача</p>{priceRows.map((r) => <div class="r"><span>{r[0]}</span><span>{r[1]}</span></div>)}<div class="b"><button class="btn btn-dark" data-book data-svc={`Приём · ${d.n}`}>Записаться</button></div></div>}
       {rel.length > 0 && <div class="rv d2"><p class="kicker" style="margin-bottom:4px">Коллеги по направлению</p>{rel.map((x) => <DocRow d={x} />)}</div>}
     </aside>

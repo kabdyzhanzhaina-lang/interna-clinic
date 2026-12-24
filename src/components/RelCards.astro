@@ -1,0 +1,15 @@
+---
+// Связанные услуги (макет Related): карточки со ссылками на другие услуги — на /service/ и /uslugi/
+import SecHead from './SecHead.astro';
+interface Props { items: { href: string; t: string; icon: string; cat: string; short: string; price: string }[]; }
+const { items } = Astro.props;
+const catShort = { 'Приём': 'Консультации' };
+---
+{items.length > 0 && <section id="related" style="padding:0 0 96px"><div class="shell">
+  <SecHead eyebrow="Связанные услуги" title="Часто проходят вместе" link={['Все услуги', '/services']} />
+  <div class={`relcards n${items.length}`}>{items.map((x, i) => <a class={`relcard rv d${i + 1}`} href={x.href}>
+    <span class="top"><span class="tile"><span class="msr">{x.icon}</span></span><span class="i"><b>{x.t}</b><small>{catShort[x.cat] || x.cat}</small></span></span>
+    <span class="d">{x.short}</span>
+    <span class="bot"><span class="pr">{x.price || 'Подробнее'}</span><span class="msr">arrow_outward</span></span>
+  </a>)}</div>
+</div></section>}

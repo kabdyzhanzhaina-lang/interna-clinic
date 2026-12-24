@@ -4,6 +4,8 @@
 // пастельные пятна у цитат, липкий CTA после 600px прокрутки, каскадное появление «ещё по теме»
 import Base from '../../layouts/Base.astro';
 import Cta from '../../components/Cta.astro';
+import LinkRows from '../../components/LinkRows.astro';
+import { articleLinks } from '../../lib/links.js';
 import { ALL_MEDIA as articles, fmtDate, excerpt } from '../../lib/media.js';
 import doctorsFile from '../../data/doctors.json';
 const doctors = doctorsFile.items.filter((d) => !d.hidden);
@@ -18,6 +20,7 @@ const serviceLinks = {
   'insulinorezistentnost-skritaya-ugroza-ra': { start: 'Показатели могут немного варьироваться', text: 'врач-эндокринолог', href: '/service/endo/' },
 };
 const link = serviceLinks[a.id];
+const topicLinks = articleLinks(a.id);
 const d = a.doc ? doctors.find((x) => x.id === a.doc) : null;
 const others = articles.filter((x) => x.id !== a.id).slice(0, 3);
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -72,6 +75,7 @@ const topic = a.tag.split(' · ')[1] || 'Блог';
         return <p class={cls}>{b[1]}</p>;
       })}
       {a.video && <p class="small" style="margin-top:28px;font-weight:600"><a class="btn btn-line sm" href={`https://www.youtube.com/watch?v=${a.video}`} target="_blank" rel="noopener">Смотреть на YouTube-канале клиники <span class="msr ai">open_in_new</span></a></p>}
+      {topicLinks.length > 0 && <div class="atopic"><p class="kicker">По теме</p><LinkRows items={topicLinks} /></div>}
       <div class="share"><span>Поделиться</span><a href="#" data-share="copy">Скопировать ссылку</a><a href={`https://wa.me/?text=${encodeURIComponent(a.t)}`} target="_blank" rel="noopener">WhatsApp</a><a href={`https://t.me/share/url?url=&text=${encodeURIComponent(a.t)}`} target="_blank" rel="noopener" data-share-tg>Telegram</a></div>
       {d && <div class="author"><span class="ph">{d.img && <img src={img(d.img)} alt="" />}</span><span><b>{d.n}</b><small>{d.r}</small></span><button class="btn btn-primary sm" data-book data-ask data-svc="Вопрос по статье">Оставить вопрос</button></div>}
     </article>
