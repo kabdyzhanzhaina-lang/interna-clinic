@@ -87,3 +87,24 @@ test('браузер отбрасывает шум, не отправляет qu
   assert.equal(e.phase,'interactive');
   assert.deepEqual(e.frames,['https://example.org/tag.js:3:42']);
 });
+test('браузер не отправляет ошибки расширений, а ошибки сайта и ошибки без адреса отправляет', () => {
+  const code = readFileSync(new URL('../../src/components/ErrorReporter.astro',import.meta.url),'utf8').split('<script is:inline>')[1].split('</script>')[0];
+  const run = (type,event) => {
+    const handlers={}, sent=[];
+    runInNewContext(code,{ window:{SITE_API:'https://example.org'},location:{pathname:'/uslugi/station/'},document:{readyState:'complete'},
+      navigator:{userAgent:'test'},addEventListener:(k,f)=>handlers[k]=f,fetch:async (_,opts)=>sent.push(JSON.parse(opts.body)) });
+    handlers[type](event);
+    return sent.length;
+  };
+  const message = "Cannot read properties of undefined (reading 'M_ID')";
+  const promise = stack => run('unhandledrejection',{reason:{message,stack}});
+  const ext = '\n at a (chrome-extension://abc/content.js:1:20)', site = '\n at b (https://internaclinic.kz/scripts/site.js:10:5)';
+  assert.equal(promise('TypeError: '+message+ext),0);
+  assert.equal(promise('a@safari-web-extension://abc/content.js:1:20'),0);
+  assert.equal(promise('TypeError: '+message+site),1);
+  assert.equal(promise('TypeError: '+message+ext+site),1);
+  assert.equal(promise(undefined),1);
+  assert.equal(run('unhandledrejection',{reason:'текст'}),1);
+  assert.equal(run('error',{message,filename:'safari-web-extension://abc/content.js',lineno:1}),0);
+  assert.equal(run('error',{message,filename:'https://internaclinic.kz/scripts/site.js',lineno:1}),1);
+});

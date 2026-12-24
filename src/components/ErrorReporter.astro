@@ -13,6 +13,10 @@
     });
     return result;
   }
+  // Расширение браузера посетителя: в ошибке есть его адрес и нет ни одного обычного.
+  function foreign(text) {
+    return /(chrome|moz|safari|safari-web)-extension:\/\//.test(text) && !/https?:\/\//.test(text);
+  }
   window.reportBug = function (k, m, s, l, c, error) {
     var api = window.SITE_API || (window.GZ || {}).api;
     if (!api || n >= 5 || navigator.onLine === false) return;
@@ -41,10 +45,11 @@
     } catch (e) {}
   };
   addEventListener('error', function (e) {
-    if (e.message) window.reportBug('js', e.message, e.filename, e.lineno, e.colno, e.error);
+    if (e.message && !foreign(String(e.filename || ''))) window.reportBug('js', e.message, e.filename, e.lineno, e.colno, e.error);
   });
   addEventListener('unhandledrejection', function (e) {
     var r = e.reason;
+    if (foreign(String(r && r.stack || ''))) return;
     window.reportBug('js', 'Promise: ' + (r && r.message || r), frames(r)[0], 0, 0, r);
   });
 })();
