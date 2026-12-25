@@ -3,7 +3,7 @@ import { html } from 'htm/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RichText, wordCount } from './blocks.js';
 import { CATS, COLLECTIONS, KK_SOURCES, fmtDay, issues, missingKk, plural, rawOf, shortName, slugify, stringsOf } from './collections.js';
-import { can, changes, isAdmin, closeModal, dirtyKeys, get, imgSrc, isDirty, items, loadHistory, openModal, origItem, patchItem, rollback, setData, setItems, toast } from './store.js';
+import { can, changes, isAdmin, closeModal, dirtyKeys, get, imgSrc, items, loadHistory, openModal, origItem, patchItem, rollback, setData, setItems, toast } from './store.js';
 import { Empty, Field, Icon, ImagePick, PublishBtn, Toggle, Topbar, Unsaved, askPublish, askText, confirmDelete } from './ui.js';
 
 const go = (h) => { location.hash = h; };
@@ -228,8 +228,6 @@ export function Prices({ param }) {
   return html`<div class="page pr">
     <${Head} title="Прайс" cnt=${`${total} ${plural(total, 'позиция', 'позиции', 'позиций')}`}>
       <${Search} w=${320} value=${q} onInput=${(e) => { setQ(e.target.value); setEdit(null); }} placeholder="Найти услугу во всех разделах" />
-      ${isDirty('prices') && (() => { const n = changes(['prices']).length; return html`<span class="unsaved" style="padding:0 4px"><i></i>${n} ${plural(n, 'изменение', 'изменения', 'изменений')}</span>`; })()}
-      <button class="btn btn-primary" disabled=${!dirtyKeys().length} onClick=${askPublish}><${Icon} n="cloud_upload" />Опубликовать</button>
     </${Head}>
     <div class="pr-body">
       <div class="secs">

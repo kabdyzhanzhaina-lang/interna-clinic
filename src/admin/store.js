@@ -5,7 +5,7 @@ import { COLLECTIONS, PRICES_FILE, diffCollection, diffPrices, slugify } from '.
 import { buildRedirectMap, vercelRedirects } from '../lib/redirects-core.js';
 import { merge3 } from './merge.js';
 
-export const KEYS = ['doctors', 'prices', 'checkups', 'promos', 'news', 'events', 'media', 'reviews', 'faq', 'vacancies', 'services', 'equipment', 'extra', 'kids', 'free', 'prepare', 'legal', 'site', 'kk', 'kkskip', 'access'];
+export const KEYS = ['doctors', 'prices', 'checkups', 'promos', 'news', 'events', 'media', 'reviews', 'faq', 'vacancies', 'services', 'equipment', 'extra', 'kids', 'free', 'prepare', 'gastro', 'legal', 'site', 'kk', 'kkskip', 'access'];
 export const fileOf = (k) => (k === 'prices' ? PRICES_FILE : COLLECTIONS[k].file);
 const DRAFT_KEY = 'interna-admin-draft';
 

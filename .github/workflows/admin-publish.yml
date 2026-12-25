@@ -1,0 +1,40 @@
+name: Публикация из админки
+
+# Vercel не связан с GitHub: обычный push сайт не обновляет (выкладка — `vercel --prod --yes`).
+# Исключение — коммиты админки: api/gh.js ставит им автора <логин>@admin.invalid, их выкладываем сразу.
+# Нужен секрет VERCEL_TOKEN (GitHub → Settings → Secrets and variables → Actions).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# публикации подряд идут по очереди; каждая берёт свежий main, поэтому старая версия не затрёт новую
+concurrency:
+  group: admin-publish
+
+jobs:
+  deploy:
+    if: endsWith(github.event.head_commit.author.email, '@admin.invalid')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_AZ83w0kA94sGqeHFD5Aga253
+      VERCEL_PROJECT_ID: prj_axehOOr3VirfCvWJfHc2VttnHloJ
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Выложить на Vercel
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then echo "::error::Нет секрета VERCEL_TOKEN"; exit 1; fi
+          # без .git: иначе Vercel ищет автора коммита (редактора) среди участников команды и отказывает
+          rm -rf .git
+          npx --yes vercel@54.18.7 deploy --prod --yes --token "$VERCEL_TOKEN"
