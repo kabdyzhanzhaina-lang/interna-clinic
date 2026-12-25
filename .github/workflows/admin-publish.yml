@@ -2,7 +2,7 @@ name: Публикация из админки
 
 # Vercel не связан с GitHub: обычный push сайт не обновляет (выкладка — `vercel --prod --yes`).
 # Исключение — коммиты админки: api/gh.js ставит им автора <логин>@admin.invalid, их выкладываем сразу.
-# Нужен секрет VERCEL_TOKEN (GitHub → Settings → Secrets and variables → Actions).
+# Нужен секрет VERCEL_TOKEN или VERSEL_TOKEN — так он назван сейчас (GitHub → Settings → Secrets and variables → Actions).
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN || secrets.VERSEL_TOKEN }}
       VERCEL_ORG_ID: team_AZ83w0kA94sGqeHFD5Aga253
       VERCEL_PROJECT_ID: prj_axehOOr3VirfCvWJfHc2VttnHloJ
     steps:

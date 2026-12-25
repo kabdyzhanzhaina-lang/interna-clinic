@@ -49,7 +49,7 @@
 
 Репозиторий: https://github.com/kabdyzhanzhaina-lang/interna-clinic. Папки `docs/`, `content/`, `prototype/` в репозиторий **не попадают** (`.gitignore`).
 
-Выкладка — `git pull`, затем `vercel --prod --yes` из корня (без `git pull` затрёте правки, опубликованные клиникой). Обычный push сайт не обновляет; коммиты админки выкладывает `.github/workflows/admin-publish.yml` (секрет GitHub `VERCEL_TOKEN`) (`vercel.json`: сборка, `cleanUrls`, `trailingSlash`, кэш статики, 301-редиректы).
+Выкладка — `git pull`, затем `vercel --prod --yes` из корня (без `git pull` затрёте правки, опубликованные клиникой). Обычный push сайт не обновляет; коммиты админки выкладывает `.github/workflows/admin-publish.yml` (секрет GitHub `VERCEL_TOKEN`, сейчас записан как `VERSEL_TOKEN`) (`vercel.json`: сборка, `cleanUrls`, `trailingSlash`, кэш статики, 301-редиректы).
 Текущий адрес: **https://interna-clinic.vercel.app/** (временный, до привязки домена). Pull request получает свой preview-адрес.
 
 Переменные окружения (Vercel → проект → Settings → Environment Variables, после изменения — Redeploy):
